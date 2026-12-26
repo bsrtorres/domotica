@@ -44,8 +44,20 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:430px minmax(0,1fr)}
 #coach .t{color:#b9c8d4;font-size:13.5px} #coach p{margin:3px 0 10px;font-size:16px;line-height:1.4}
 #coach button{background:transparent;color:#fff;border-color:#7f95a6} #coach button.main{background:#fff;color:var(--ink);border-color:#fff}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+#coach{max-height:58%;overflow:auto;flex:none} #coach ol{margin:0 0 11px;padding-left:21px;font-size:14.5px;line-height:1.42} #coach li{padding:2px 0} #coach .why{border-left:3px solid #7f95a6;padding-left:10px;color:#d5e0e8;font-size:14px;margin-bottom:12px} #coach button.link{border:0;padding:4px 0;color:#d5e0e8}
+.g{border-bottom:1px solid var(--line);padding:11px 0} .g summary{cursor:pointer;font:600 18px/1.25 var(--dev)} .g p,.g ul,.g ol,.g dl{margin-top:8px} .g ul,.g ol{padding-left:20px} .g li{padding:2px 0} .g dt{font-weight:600;margin-top:8px} .g dd{margin:0}
+.addr{display:flex;gap:8px;margin-top:10px} .addr div{flex:1;background:var(--soft);border-top:4px solid var(--bus);padding:6px 9px;font-size:13.5px;line-height:1.3} .addr b{display:block;font:600 26px/1.1 var(--dev)} .addr.f div{border-color:var(--prog)}
+#map{border:0;border-radius:5px;padding:0;width:min(1180px,95vw);max-height:92vh;color:var(--ink);background:var(--panel);margin:auto} #map::backdrop{background:#17242fb8}
+#map .hd{position:sticky;top:0;background:var(--ink);color:#fff;display:flex;gap:10px;align-items:center;padding:12px 20px;z-index:1;flex-wrap:wrap} #map .hd h2{font-size:25px;margin-right:auto} #map .hd button{background:transparent;color:#fff;border-color:#7f95a6}
+#map .bd{padding:18px 20px 26px} #map h3{font:600 22px/1.2 var(--dev);margin:24px 0 4px} #map h3:first-child{margin-top:0} #map p{max-width:76ch}
+.topo{display:grid;gap:0;margin-top:12px} .ln{border-top:7px solid var(--c);display:flex;gap:10px;flex-wrap:wrap;position:relative;padding-top:0} .ln>span{flex-basis:100%;padding:5px 0 8px;font-size:14px;color:var(--c);font-weight:600}
+.nd{flex:1 1 128px;border:1.5px solid #96a4af;border-radius:4px;background:#fff;padding:7px 10px;text-align:left;line-height:1.25} .nd b{display:block;font:600 23px/1.1 var(--dev)} .nd i{font-style:normal;font-size:13px;color:var(--muted)} .nd.ok{border-color:#21702b} .nd.ok i{color:#21702b}
+.rt{display:flex;justify-content:center;position:relative;padding:12px 0} .rt::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:7px;margin-left:-3px;background:linear-gradient(var(--ip) 50%,var(--bus) 50%)} .rt .nd{flex:0 1 270px;position:relative;text-align:center}
+.mt{width:100%;margin-top:10px;font-size:15px} .mt th{top:52px;padding:6px 8px} .mt td{white-space:normal!important;max-width:none!important;padding:7px 8px;vertical-align:top} .mt tbody tr{cursor:default} .mt .gr td{font:600 18px/1.2 var(--dev);background:var(--soft);padding-top:9px} .mt .a{font:600 21px/1.1 var(--dev);color:#21702b;white-space:nowrap!important}
+.leg{display:flex;gap:6px 18px;flex-wrap:wrap;margin-top:8px;font-size:14px} .es{font-weight:600;white-space:nowrap} .es::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;border:2px solid currentColor;vertical-align:-1px;background:var(--b,transparent)} .e0{color:#6b7b87}.e1{color:#9a5200;--b:linear-gradient(90deg,currentColor 50%,transparent 50%)}.e2{color:#1f5fc4;--b:currentColor}.e3{color:#21702b;--b:currentColor}
+@media print{body>*:not(#map){display:none!important} html,body{height:auto!important;display:block!important} *{print-color-adjust:exact;-webkit-print-color-adjust:exact} #map{position:absolute;inset:0 auto auto 0;margin:0;width:100%;max-width:none;max-height:none;overflow:visible;background:#fff} #map tr,.nd{break-inside:avoid} .gr{break-after:avoid} #map .hd{position:static;background:none;color:#000;padding:0 0 8px} #map .hd button{display:none} .mt th{position:static}}
 #tabs{display:flex;border-bottom:1px solid var(--line);padding:0 8px}
-#tabs button{border:0;background:none;border-radius:0;padding:11px 10px 9px;border-bottom:3px solid transparent;color:var(--muted)}
+#tabs button{border:0;background:none;border-radius:0;padding:11px 9px 9px;border-bottom:3px solid transparent;color:var(--muted)}
 #tabs button[aria-selected=true]{color:var(--ink);border-color:var(--ink);font-weight:600}
 #view{flex:1;overflow:auto;padding:14px 16px 24px}
 #view h2{margin-bottom:4px}
@@ -107,7 +119,7 @@ tbody tr{cursor:pointer} tbody tr:hover{background:var(--soft)} tr.on{background
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:3px;max-width:min(560px,92vw);box-shadow:0 4px 16px #17242f66;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
 #toast.on{opacity:1}
 @media(max-width:1180px){#mon{grid-template-columns:1fr}#insp{border-left:0;border-top:1px solid var(--line)}#right{grid-template-rows:minmax(0,1fr) 330px}main{grid-template-columns:380px minmax(0,1fr)}#insp{max-height:130px}}
-@media(max-width:900px){html,body{height:auto}main{display:flex;flex-direction:column}#right{display:contents}#coach{position:sticky;top:0;z-index:3}#proj{display:contents}#coach{order:0}#scene{order:1;overflow-x:auto;flex:none}#scene svg{width:860px;height:545px}#banner{position:sticky;left:12px;transform:none;top:0;width:fit-content;max-width:calc(100vw - 24px)}#tabs{order:2;background:var(--panel)}#view{order:3;background:var(--panel);flex:none}#mon{order:4}.tw{max-height:320px;min-height:140px}#insp{max-height:none}.param{grid-template-columns:1fr}}
+@media(max-width:900px){html,body{height:auto}main{display:flex;flex-direction:column}#right{display:contents}#coach{position:sticky;top:0;z-index:3;max-height:46vh}#proj{display:contents}#coach{order:0}#scene{order:1;overflow-x:auto;flex:none}#scene svg{width:860px;height:545px}#banner{position:sticky;left:12px;transform:none;top:0;width:fit-content;max-width:calc(100vw - 24px)}#tabs{order:2;background:var(--panel)}#view{order:3;background:var(--panel);flex:none}#mon{order:4}.tw{max-height:320px;min-height:140px}#insp{max-height:none}.param{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){#person,#toast{transition:none}.want .pb{animation:none;fill:var(--prog)}}
 </style>
 </head>
@@ -117,6 +129,7 @@ tbody tr{cursor:pointer} tbody tr:hover{background:var(--soft)} tr.on{background
   <h1>Simulador KNX</h1>
   <span id="volt"><i></i><span></span></span>
   <span class="sp"></span>
+  <button class="main" data-a="map">Mapa de direcciones</button>
   <button data-a="example">Cargar ejemplo programado</button>
   <button data-a="reset">Vaciar proyecto</button>
 </header>
@@ -124,8 +137,9 @@ tbody tr{cursor:pointer} tbody tr:hover{background:var(--soft)} tr.on{background
   <section id="proj" aria-label="Proyecto">
     <div id="coach" aria-live="polite"></div>
     <nav id="tabs" role="tablist">
+      <button role="tab" data-a="tab" data-v="guia">Guía</button>
       <button role="tab" data-a="tab" data-v="dev">Equipos</button>
-      <button role="tab" data-a="tab" data-v="ga">Direcciones de grupo</button>
+      <button role="tab" data-a="tab" data-v="ga">Direcciones</button>
       <button role="tab" data-a="tab" data-v="prac">Prácticas</button>
     </nav>
     <div id="view"></div>
@@ -147,6 +161,7 @@ tbody tr{cursor:pointer} tbody tr:hover{background:var(--soft)} tr.on{background
     </section>
   </div>
 </main>
+<dialog id="map" aria-label="Mapa de la instalación"></dialog>
 <div id="toast" role="status"></div>
 <script>
 'use strict';
@@ -169,11 +184,21 @@ const DEV={
  sh1:{n:'Shelly Pro 1',ia:'1.0.50',m:'ip',o:[O('Relé, control','1.001','W','5/0/1','Televisión, enchufe'),O('Relé, estado','1.001','RT','5/0/3','Televisión, estado')],p:{}},
  sh4:{n:'Shelly Pro 4PM',ia:'1.0.51',m:'ip',o:[O('Canal 1, control','1.001','W',...H),O('Canal 1, estado','1.001','RT','4/0/4','Radiador, estado'),O('Canal 1, potencia','14.056','RT','5/0/2','Radiador, potencia')],p:{}}
 };
+const QUE={
+ push:'Es quien da las órdenes. Al tocar una tecla envía un telegrama; no enciende nada por sí mismo.',
+ pir:'Avisa cuando entra alguien en el salón y, pasado el retardo, cuando se queda vacío.',
+ thermo:'Compara la temperatura de la sala con la consigna y pide calor o deja de pedirlo.',
+ act:'Es el relé que corta y da la luz del techo. Escucha órdenes y contesta con su estado.',
+ dim:'Regula la lámpara de pie entre 0 y 100 %.',
+ blind:'Mueve el motor de la persiana. Sigue bajando hasta el final si nadie le manda parar.',
+ router:'Une el cable verde (TP) con la red (IP). Sin él, los equipos KNX y los Shelly no se oyen.',
+ sh1:'Relé por red que da corriente a la tele. Entiende KNX, pero escucha por IP, no por el cable verde.',
+ sh4:'Relé de cuatro canales con medida. Aquí el canal 1 alimenta el radiador.'};
 const IDS=Object.keys(DEV), W_RAD=800;
 const mainT=d=>d.split('.')[0];
 
 /* ---------- Estado ---------- */
-let P,R,ui={tab:'dev',dev:null,form:null,err:''},log=[],selLog=null,ev=new Set(),dl=null;
+let P,R,how=true,ui={tab:'dev',dev:null,form:null,err:''},log=[],selLog=null,ev=new Set(),dl=null;
 const newP=()=>({devs:{},gas:[],seq:1,ev:[]});
 const newR=()=>({bus:true,light:false,led:false,lastKey:false,dim:0,dimStep:0,pos:20,mv:0,target:null,keyMv:0,person:false,pres:false,pirOff:0,stair:0,set:21,amb:20,ambSent:20,dem:null,tv:false,rad:false,prog:{}});
 const KEY='sim-knx-v1';
@@ -377,10 +402,30 @@ function fly(a,b,cb){const segs=[];route(a,b).forEach(([p,i])=>{for(let k=1;k<p.
 
 /* ---------- Prácticas ---------- */
 const shared=(a,i,b,j)=>P.devs[a]&&P.devs[b]&&(P.devs[a].links[i]||[]).slice(0,1).some(x=>(P.devs[b].links[j]||[]).includes(x));
-const S={add:(...d)=>({t:'Añade al proyecto: '+d.map(x=>DEV[x].n).join(' y ')+'.',ok:()=>d.every(x=>P.devs[x]),go:()=>open(null),auto:()=>d.forEach(addDev)}),
- link:(a,i,b,j)=>({t:`Vincula a la misma dirección de grupo «${DEV[a].o[i].n}» del ${DEV[a].n} y «${DEV[b].o[j].n}» del ${DEV[b].n}.`,ok:()=>shared(a,i,b,j),go:()=>open((P.devs[a]&&(P.devs[a].links[i]||[]).length)?b:a),auto(){[a,b].forEach(addDev);let l=P.devs[a].links[i]||[];let id=l[0];if(!id){const o=DEV[a].o[i],e=gaAddr(o.a),t=e&&gaType(e.id);const g=e&&(!t||mainT(t)===mainT(o.dpt))?e:addGA(nextFree(o.a),o.g);id=g.id;link(a,i,id)}link(b,j,id)}}),
- dl:(...d)=>({t:'Descarga la programación en: '+d.map(x=>DEV[x].n).join(', ')+'.',ok:()=>d.every(x=>status(x)==='ok'),go:()=>open(null),auto(){d.forEach(x=>{addDev(x);commit(x)})}}),
- ev:(t,...e)=>({t,ok:()=>e.every(x=>ev.has(x))})};
+const nom=(d,i)=>`objeto ${i}, «${DEV[d].o[i].n}»`;
+const EVH={'push>act.0':['El telegrama sale del pulsador, recorre el cable verde y lo recoge el actuador. Haz clic en su fila del monitor para ver los bytes.'],
+ 'act>push.1':['Fíjate en el monitor: hay dos telegramas, la orden del pulsador y la respuesta del actuador. El LED solo se enciende con el segundo, por eso no miente.'],
+ 'pir>act.0':['El actuador escucha ahora dos direcciones: la del pulsador y la del sensor. Obedece a la última que llegue.'],
+ 'push>blind.0':['La misma tecla envía «mover» la primera vez y «parar» si la persiana todavía se está moviendo.'],
+ 'push>dim.1':['Aquí ya no viaja un 0 o un 1, sino un porcentaje. Compara en el monitor la trama con la de la luz: lleva un byte más.'],
+ 'thermo>sh4.0':['El telegrama sale por el cable verde, cruza el router y sigue por el cable azul. Míralo en el dibujo.'],
+ 'pir>sh1.0':['Si la tele no se enciende, comprueba en el monitor la columna «Lo atiende»: te dice quién ha escuchado.'],
+ fault:['La fuente es el primer módulo del cuadro. Pulsa «Cortar».'],
+ cut:['Sin los 30 V el pulsador no tiene ni alimentación: no puede enviar nada.'],
+ localcut:['El Shelly se alimenta de la red eléctrica, no del bus. Lo que se pierde es la comunicación, no el equipo.'],
+ back:['Al volver la tensión, los equipos conservan su programa: no hay que descargar de nuevo.']};
+const S={add:(...d)=>({t:'Añade al proyecto: '+d.map(x=>DEV[x].n).join(' y ').replace(/ y (?=.* y )/g,', ')+'.',ok:()=>d.every(x=>P.devs[x]),go:()=>open(null),auto:()=>d.forEach(addDev),
+  how:()=>['Abre la pestaña <b>Equipos</b>.',...d.filter(x=>!P.devs[x]).map(x=>`En el catálogo, pulsa <b>Añadir</b> en ${DEV[x].n}. Recibe la dirección física ${DEV[x].ia}.`)],
+  why:'Los equipos ya están atornillados en la casa, pero el proyecto aún no los conoce. La dirección física es su nombre propio: única para cada uno.'}),
+ link:(a,i,b,j)=>({l:[a,i,b,j],t:`Vincula «${DEV[a].o[i].n}» (${DEV[a].n}) con «${DEV[b].o[j].n}» (${DEV[b].n}) mediante la misma dirección de grupo.`,ok:()=>shared(a,i,b,j),go:()=>open((P.devs[a]&&(P.devs[a].links[i]||[]).length)?b:a),auto(){[a,b].forEach(addDev);let l=P.devs[a].links[i]||[];let id=l[0];if(!id){const o=DEV[a].o[i],e=gaAddr(o.a),t=e&&gaType(e.id);const g=e&&(!t||mainT(t)===mainT(o.dpt))?e:addGA(nextFree(o.a),o.g);id=g.id;link(a,i,id)}link(b,j,id)},
+  how(){const id=P.devs[a]&&(P.devs[a].links[i]||[])[0],g=id&&gaBy(id),o=DEV[a].o[i],ad=g?g.addr:o.a;return[
+   ...(g?[`El ${DEV[a].n} ya envía por <b>${ad}</b>. Falta que alguien escuche.`]:[`En <b>Equipos</b>, abre ${DEV[a].n} y busca el ${nom(a,i)}.`,gaAddr(ad)?`En el desplegable <b>Vincular dirección…</b>, elige ${ad}.`:`En <b>Vincular dirección…</b>, elige <b>Crear dirección nueva…</b>. Te propone ${ad}, «${o.g}». Pulsa <b>Crear y vincular</b>.`]),
+   `${g?'En <b>Equipos</b>, abre':'Pulsa <b>Volver a equipos</b> y abre'} ${DEV[b].n}. Busca el ${nom(b,j)}.`,`En su desplegable, elige esa misma dirección, <b>${ad}</b>.`]},
+  why:'Emisor y receptor no se conocen. El primero habla por una dirección de grupo y responde quien la esté escuchando: es lo que en una instalación clásica haría el cable de mando.'}),
+ dl:(...d)=>({t:'Descarga la programación en: '+d.map(x=>DEV[x].n).join(', ')+'.',ok:()=>d.every(x=>status(x)==='ok'),go:()=>open(null),auto(){d.forEach(x=>{addDev(x);commit(x)})},
+  how(){const n=d.filter(x=>DEV[x].m==='tp'&&P.devs[x]&&(!mem(x)||mem(x).ia!==P.devs[x].ia));return['En la lista de <b>Equipos</b>, pulsa <b>Descargar pendientes</b>.',...(n.length?[`Pulsa el botón <b>Prog.</b> que parpadea en la casa: ${n.map(x=>DEV[x].n).join(', ')}. El aviso te dice cuál toca.`]:['Estos equipos ya tienen su dirección, así que no hace falta el botón Prog.']),'Espera a que ponga <b>Descargado</b>.']},
+  why:'Hasta ahora solo has cambiado el proyecto. El equipo sigue como estaba hasta que le envías el programa. El botón Prog. sirve para decirle: «esta dirección es para ti».'}),
+ ev:(t,...e)=>({t,ok:()=>e.every(x=>ev.has(x)),why:(EVH[e[0]]||[''])[0]})};
 const PR=[
  ['Encender la luz con el pulsador',S.add('push','act'),S.link('push',0,'act',0),S.dl('push','act'),S.ev('Pulsa la tecla Luz en la pared del salón.','push>act.0')],
  ['Que el LED del pulsador diga la verdad',S.link('act',1,'push',1),S.dl('push','act'),S.ev('Pulsa Luz y mira el LED: ahora lo enciende la respuesta del actuador.','act>push.1')],
@@ -390,22 +435,57 @@ const PR=[
  ['Calefacción por Shelly, a través del router',S.add('thermo','router','sh4'),S.link('thermo',2,'sh4',0),S.dl('thermo','router','sh4'),S.ev('Sube la consigna con + hasta que el termostato pida calor y se encienda el radiador.','thermo>sh4.0')],
  ['Un sensor, dos equipos: encender también la tele',S.add('sh1'),S.link('pir',0,'sh1',0),S.dl('pir','sh1','router'),S.ev('Entra en el salón. Un solo telegrama enciende la luz y la tele.','pir>sh1.0')],
  ['Qué pasa si falla la fuente',S.ev('Corta la fuente KNX en el cuadro.','fault'),S.ev('Prueba una tecla de la pared: no responde.','cut'),S.ev('Con el bus cortado, usa el botón local de un Shelly: funciona, porque no depende del bus.','localcut'),S.ev('Vuelve a conectar la fuente.','back')]];
+const APR=['Una orden sencilla: una tecla, una dirección de grupo y un relé. Es la base de todo lo demás.','El estado viaja en sentido contrario a la orden, por su propia dirección. Así el pulsador sabe si la luz está encendida aunque la encienda otro.','Un equipo puede escuchar varias direcciones. Añades un sensor sin tocar lo que ya funcionaba.','Mover y parar son dos órdenes distintas, cada una con su dirección.','Direcciones que llevan un valor y no solo encendido o apagado.','Dos medios distintos, cable y red, unidos por un router.','Una dirección con dos oyentes: un solo telegrama, dos efectos.','Qué depende del bus y qué no. Sirve para entender una avería real.'];
 const cur=()=>{for(let i=0;i<PR.length;i++){const st=PR[i].slice(1);if(st[st.length-1].ok())continue;const k=st.findIndex(s=>!s.ok());return[i,st[k]]}return null};
-function coach(){const c=cur();const h=c?`<div class="t">Práctica ${c[0]+1} de ${PR.length}: ${PR[c[0]][0]}</div><p>${c[1].t}</p>${c[1].auto?`<div class="row"><button class="main" data-a="go">Ir al sitio</button><button data-a="auto">Hazlo por mí</button></div>`:''}`:'<div class="t">Prácticas completadas</div><p>La instalación es tuya: cambia vínculos y parámetros, descarga y mira qué ocurre.</p>';
+function coach(){const c=cur();let h;if(c){const x=c[1],hw=x.how?x.how():null;
+  h=`<div class="t">Práctica ${c[0]+1} de ${PR.length}: ${PR[c[0]][0]}</div><p>${x.t}</p>${how&&hw?`<ol>${hw.map(y=>`<li>${y}</li>`).join('')}</ol>`:''}${how&&x.why?`<div class="why">${x.why}</div>`:''}<div class="row">${x.auto?'<button class="main" data-a="go">Ir al sitio</button><button data-a="auto">Hazlo por mí</button>':''}<button class="link" data-a="how" aria-expanded="${how}">${how?'Ocultar explicación':'Cómo se hace'}</button></div>`}
+ else h='<div class="t">Prácticas completadas</div><p>La instalación es tuya: cambia vínculos y parámetros, descarga y mira qué ocurre.</p>';
  if($('#coach')._h!==h){$('#coach')._h=h;$('#coach').innerHTML=h}}
+
+/* ---------- Mapa de la instalación: el plan sale de los objetos y de las prácticas ---------- */
+const PLAN=(()=>{const m={};const add=(a,k,d,i)=>{if(!m[a][k].some(x=>x[0]===d&&x[1]===i))m[a][k].push([d,i])};
+ for(const d in DEV)DEV[d].o.forEach((o,i)=>{const e=m[o.a]||(m[o.a]={a:o.a,n:o.g,dpt:o.dpt,tx:[],rx:[],pr:null});add(o.a,o.f.includes('T')&&!o.f.includes('U')?'tx':'rx',d,i)});
+ PR.forEach((p,n)=>p.slice(1).forEach(x=>{if(!x.l)return;const[a,i,b,j]=x.l,e=m[DEV[a].o[i].a];add(e.a,'rx',b,j);if(e.pr===null)e.pr=n+1}));
+ return Object.values(m).sort((x,y)=>num(x.a)-num(y.a))})();
+const PARA={'1.001':'Encendido o apagado (1 bit)','1.007':'Parar (1 bit)','1.008':'Subir o bajar (1 bit)','5.001':'Porcentaje (1 byte)','9.001':'Temperatura (2 bytes)','14.056':'Potencia en W (4 bytes)'};
+const EST=['Falta','A medias','Vinculada','Descargada'];
+function planSt(e){const all=[...e.tx,...e.rx],own=e.tx.length&&P.devs[e.tx[0][0]]&&(P.devs[e.tx[0][0]].links[e.tx[0][1]]||[])[0],g=own?gaBy(own):gaAddr(e.a);if(!g)return[0,null];
+ const n=all.filter(([d,i])=>P.devs[d]&&(P.devs[d].links[i]||[]).includes(g.id)).length;if(n<all.length)return[1,g,n,all.length];
+ return[all.every(([d,i])=>mem(d)&&mem(d).links[i].includes(g.addr))?3:2,g]}
+function drawMap(){const nd=d=>{const p=P.devs[d],k=status(d);return`<button class="nd ${k==='ok'?'ok':''}" data-a="mapdev" data-v="${d}"><b>${p?p.ia:DEV[d].ia}</b>${DEV[d].n}<br><i>${ST[k][0]}</i></button>`};
+ const who2=l=>l.map(([d,i])=>`${DEV[d].n}: ${DEV[d].o[i].n.replace(/^Tecla /,'tecla ').replace(/^Canal/,'canal')}`).join('<br>');let last='',rows='',cnt=[0,0,0,0];
+ for(const e of PLAN){const[k,g,n,t]=planSt(e);cnt[k]++;const m=e.a.split('/')[0];if(m!==last){last=m;rows+=`<tr class="gr"><td colspan="6">${m} ${GR[m]}</td></tr>`}
+  rows+=`<tr><td class="a">${e.a}</td><td><b>${esc(e.n)}</b>${g&&g.addr!==e.a?`<br><span class="small">En tu proyecto: ${g.addr} ${esc(g.name)}</span>`:''}<br><span class="small muted">${e.pr?'Práctica '+e.pr:'Opcional'}</span></td><td>${e.tx.length?who2(e.tx):'<span class="muted">Tú, desde el monitor. En una casa real, una app</span>'}</td><td>${e.rx.length?who2(e.rx):'<span class="muted">Nadie todavía: se ve en el monitor o en una pantalla</span>'}</td><td>${PARA[e.dpt]}<br><span class="small muted">DPT ${e.dpt}</span></td><td><span class="es e${k}">${EST[k]}</span>${k===1?`<br><span class="small muted">${n} de ${t} objetos</span>`:''}</td></tr>`}
+ const mias=sorted().filter(g=>!PLAN.some(e=>{const q=planSt(e)[1];return e.a===g.addr||q&&q.id===g.id}));
+ $('#map').innerHTML=`<div class="hd"><h2>Mapa de la instalación</h2><button data-a="print">Imprimir</button><button data-a="mapclose">Cerrar</button></div><div class="bd">
+ <h3>Direcciones físicas: quién es cada equipo</h3><p>Así queda la casa terminada. El primer número es el área, el segundo la línea y el tercero el equipo. Pulsa un equipo para abrirlo.</p>
+ <div class="topo"><div class="ln" style="--c:var(--ip);flex-direction:row"><span>Red IP, línea principal 1.0</span>${nd('sh1')}${nd('sh4')}</div><div class="rt">${nd('router')}</div><div class="ln" style="--c:var(--bus)"><span>Cable KNX TP, línea 1.1</span>${['push','pir','thermo','act','dim','blind'].map(nd).join('')}</div></div>
+ <h3>Direcciones de grupo: quién habla con quién</h3><p>Cada fila es una función de la casa. El primer número agrupa por tipo, el segundo separa zonas o usos y el tercero es la función concreta. Puedes usar otras direcciones: lo que importa es que quien envía y quien recibe compartan la misma.</p>
+ <div class="leg">${EST.map((x,i)=>`<span><span class="es e${i}">${x}</span>: ${cnt[i]}</span>`).join('')}</div>
+ <div style="overflow-x:auto"><table class="mt"><thead><tr><th style="position:static">Dirección<th style="position:static">Función<th style="position:static">Envía<th style="position:static">Reciben<th style="position:static">Qué viaja<th style="position:static">Tu proyecto</tr></thead><tbody>${rows}</tbody></table></div>
+ ${mias.length?`<h3>Otras direcciones que has creado</h3><p>${mias.map(g=>g.addr+' '+esc(g.name)).join('<br>')}</p>`:''}</div>`}
 
 /* ---------- Vistas ---------- */
 const ST={no:['Sin añadir',''],new:['Sin descargar','warn'],chg:['Cambios sin descargar','warn'],ok:['Descargado','ok']};
 function view(){document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===ui.tab));
- $('#view').innerHTML=ui.tab==='ga'?vGA():ui.tab==='prac'?vPrac():ui.dev?vDev(ui.dev):vList();
+ $('#view').innerHTML=ui.tab==='guia'?vGuia():ui.tab==='ga'?vGA():ui.tab==='prac'?vPrac():ui.dev?vDev(ui.dev):vList();
  const s=$('#sga'),v=s.value;s.innerHTML=P.gas.length?sorted().map(g=>`<option value="${g.id}">${g.addr} ${esc(g.name)}</option>`).join(''):'<option value="">Sin direcciones</option>';if(gaBy(+v))s.value=v;sval()}
+function vGuia(){const d=(t,b,o)=>`<details class="g" ${o?'open':''}><summary>${t}</summary>${b}</details>`;
+ return`<h2>Cómo se programa una casa KNX</h2><p>En KNX los interruptores no cortan la corriente de las lámparas. Todos los equipos cuelgan de un mismo cable de datos, el bus, y se envían mensajes. Programar es decidir <b>quién escucha a quién</b>.</p>
+ <div class="row" style="margin:12px 0 6px"><button class="main" data-a="map">Ver cómo quedará</button><button data-a="tab" data-v="dev">Empezar</button></div>
+ ${d('Los cinco pasos, siempre los mismos',`<ol><li><b>Añadir</b> los equipos al proyecto. Pestaña Equipos, botón Añadir.</li><li><b>Crear</b> una dirección de grupo por cada función: «Luz salón, encender».</li><li><b>Vincular</b> a esa dirección el objeto que envía y el que recibe. Abre cada equipo y usa «Vincular dirección…».</li><li><b>Descargar</b>. La primera vez hay que pulsar el botón Prog. de cada equipo, para darle su dirección física.</li><li><b>Probar</b> en la casa y mirar el monitor de grupo.</li></ol><p>Si cambias algo, vuelve al paso 4: sin descargar, la casa sigue igual.</p>`,1)}
+ ${d('Los dos tipos de dirección',`<p><b>Física</b>, con puntos. Dice qué equipo es. No se repite nunca.</p><div class="addr f"><div><b>1</b>Área</div><div><b>1</b>Línea</div><div><b>20</b>Equipo: actuador de luz</div></div><p><b>De grupo</b>, con barras. Dice qué función es. La comparten todos los que participan en ella.</p><div class="addr"><div><b>1</b>Tipo: iluminación</div><div><b>0</b>Uso: encendidos</div><div><b>1</b>Función: luz del salón</div></div><p>Los equipos funcionan con las de grupo. Las físicas sirven para descargar y para saber quién ha enviado cada telegrama.</p>`,1)}
+ ${d('Palabras que vas a ver',`<dl><dt>Objeto de comunicación</dt><dd>Cada cosa que un equipo sabe decir o escuchar. Una tecla tiene varios: conmutar, LED, regular.</dd><dt>Telegrama</dt><dd>El mensaje que viaja por el bus: quién lo envía, a qué dirección y con qué valor.</dd><dt>DPT</dt><dd>El tipo de dato: un encendido, un porcentaje, una temperatura. Solo se pueden unir objetos del mismo tamaño.</dd><dt>Orden y estado</dt><dd>La orden va del pulsador al actuador. El estado vuelve del actuador al pulsador, por otra dirección.</dd><dt>TP e IP</dt><dd>Dos medios para los mismos mensajes: el cable verde y la red. Los une el router.</dd></dl>`)}
+ ${d('Un ejemplo de principio a fin',`<p>Quieres encender la luz del techo con el pulsador:</p><ol><li>La tecla izquierda <b>envía</b> por 1/0/1.</li><li>El actuador de luz <b>escucha</b> 1/0/1 y cierra el relé.</li><li>El actuador <b>avisa</b> por 1/0/2 de que está encendido.</li><li>El LED del pulsador <b>escucha</b> 1/0/2 y se ilumina.</li></ol><p>Mañana quieres que también la encienda un sensor: basta con que el actuador escuche una dirección más. No hay que tirar ningún cable.</p>`)}
+ ${d('Si algo no funciona',`<dl><dt>Pulso una tecla y no aparece ningún telegrama</dt><dd>El pulsador no está descargado, su objeto no tiene dirección o el bus no tiene tensión.</dd><dt>Hay telegrama, pero «Lo atiende: Nadie»</dt><dd>Ningún equipo descargado escucha esa dirección. Revisa que sea la misma en los dos y descarga el receptor.</dd><dt>Pone «No llega»</dt><dd>El receptor está al otro lado del router. Comprueba que el router esté descargado y que deje pasar telegramas.</dd><dt>Tengo que pulsar dos veces para apagar</dt><dd>El pulsador no conoce el estado real. Vincula su LED a la dirección de estado del actuador.</dd><dt>He cambiado algo y todo sigue igual</dt><dd>Mira si el equipo pone «Cambios sin descargar».</dd><dt>Una dirección no sale en el desplegable</dt><dd>Lleva otro tipo de dato y no se puede unir a ese objeto.</dd></dl>`)}
+ ${d('Partes de la pantalla',`<ul><li><b>Franja oscura:</b> el paso que toca ahora y cómo hacerlo.</li><li><b>Dibujo:</b> arriba, la casa; abajo, el cuadro eléctrico. Se puede tocar casi todo.</li><li><b>Monitor de grupo:</b> cada telegrama que circula. También puedes enviar o leer valores tú mismo.</li><li><b>Mapa de direcciones:</b> cómo quedará todo y qué te falta.</li></ul>`)}`}
 function vList(){const inn=IDS.filter(d=>P.devs[d]),out=IDS.filter(d=>!P.devs[d]),pend=inn.filter(d=>status(d)!=='ok');
  return`${inn.length?`<div class="row" style="justify-content:space-between"><h2>En el proyecto</h2><button class="main" data-a="dlall" ${pend.length&&!dl?'':'disabled'}>Descargar pendientes${pend.length?` (${pend.length})`:''}</button></div>${inn.map(d=>{const s=ST[status(d)];return`<button class="dev" data-a="open" data-v="${d}"><span class="ia">${P.devs[d].ia}</span><b>${DEV[d].n}</b><span class="st ${s[1]}">${s[0]}</span></button>`}).join('')}`:''}
  ${out.length?`<div class="row" style="justify-content:space-between;margin-top:${inn.length?22:0}px"><h2>Catálogo</h2><button data-a="addall">Añadir todos</button></div><p class="muted small">Ya están montados en la vivienda. Añádelos al proyecto para poder programarlos.</p>${out.map(d=>`<button class="dev" data-a="add" data-v="${d}" aria-label="Añadir ${DEV[d].n}"><span class="muted">${DEV[d].m==='tp'?'TP':'IP'}</span><b>${DEV[d].n}</b><span style="text-decoration:underline">Añadir</span></button>`).join('')}`:''}
  <p class="muted small" style="margin-top:16px">La fuente de alimentación no aparece porque no lleva dirección ni se programa: solo da tensión al bus.</p>`}
 function vDev(d){const D=DEV[d],p=P.devs[d];if(!p)return`<button class="link" data-a="list">Volver a equipos</button><h2 style="margin-top:10px">${D.n}</h2><p style="margin:6px 0 12px">Este equipo está montado, pero no forma parte del proyecto.</p><button class="main" data-a="add" data-v="${d}">Añadir al proyecto</button>`;
  const s=status(d);
- return`<button class="link" data-a="list">Volver a equipos</button><div class="row" style="justify-content:space-between;margin:10px 0 2px"><h2>${D.n}</h2><button class="main" data-a="dl" data-v="${d}" ${s==='ok'||dl?'disabled':''}>${D.m==='ip'?'Guardar en el Shelly':'Descargar'}</button></div><div class="st ${ST[s][1]}">${ST[s][0]}</div>
+ return`<button class="link" data-a="list">Volver a equipos</button><div class="row" style="justify-content:space-between;margin:10px 0 2px"><h2>${D.n}</h2><button class="main" data-a="dl" data-v="${d}" ${s==='ok'||dl?'disabled':''}>${D.m==='ip'?'Guardar en el Shelly':'Descargar'}</button></div><div class="st ${ST[s][1]}">${ST[s][0]}</div><p style="margin-top:6px">${QUE[d]}</p>
  ${D.m==='ip'?'<p class="muted small" style="margin-top:6px">Un Shelly real se configura en su propia página web, no con el botón de programación.</p>':''}
  <label class="param" style="margin-top:8px"><span>Dirección física</span><input data-c="ia" data-v="${d}" value="${p.ia}"></label>${ui.err&&ui.errAt==='ia'?`<div class="err">${esc(ui.err)}</div>`:''}
  ${Object.entries(D.p).map(([k,[l,o]])=>`<label class="param"><span>${l}</span><select data-c="par" data-v="${d}" data-k="${k}">${Object.entries(o).map(([v,t])=>`<option value="${v}" ${p.par[k]===v?'selected':''}>${t}</option>`).join('')}</select></label>`).join('')}
@@ -420,9 +500,9 @@ function vObj(d,o,i){const l=P.devs[d].links[i]||[],k=d+i,av=sorted().filter(g=>
 const GR={0:'Central',1:'Iluminación',2:'Persianas',3:'Sensores',4:'Clima',5:'Enchufes y energía'};
 function vGA(){let h='',last=null;for(const g of sorted()){const m=g.addr.split('/')[0];if(m!==last){h+=`<div class="grp">${m} ${GR[m]||'Grupo '+m}</div>`;last=m}
   const u=users(g.id);h+=`<div class="ga"><div class="top"><input data-c="gaddr" data-v="${g.id}" value="${g.addr}" aria-label="Dirección"><input data-c="gname" data-v="${g.id}" value="${esc(g.name)}" aria-label="Nombre de ${g.addr}"><button data-a="delga" data-v="${g.id}" aria-label="Borrar ${g.addr}">Borrar</button></div><ul>${u.length?u.map(([d,i,o])=>`<li>${o.f.includes('T')?'Envía':'Recibe'}: ${DEV[d].n}, ${o.n.toLowerCase()}</li>`).join(''):'<li>Sin objetos vinculados</li>'}</ul></div>`}
- return`<h2>Direcciones de grupo</h2><p class="muted small">Cada dirección es una función de la casa. Todos los objetos vinculados a ella se entienden entre sí.</p>
+ return`<h2>Direcciones de grupo</h2><p class="muted small">Cada dirección es una función de la casa. Todos los objetos vinculados a ella se entienden entre sí. <button class="link" data-a="map">Ver las del mapa</button></p>
  <div class="form"><input id="fa" aria-label="Dirección" value="${esc(ui.fa&&ui.form==='ga'?ui.fa:nextFree('1/0/1'))}"><input id="fn" aria-label="Nombre" placeholder="Nombre, por ejemplo Luz salón" value="${ui.form==='ga'?esc(ui.fn):''}">${ui.err?`<div class="err">${esc(ui.err)}</div>`:''}<div class="row"><button class="main" data-a="mkga">Crear dirección</button></div></div>${h}`}
-function vPrac(){const c=cur();return PR.map((p,i)=>{const st=p.slice(1),d=st[st.length-1].ok(),n=st.filter(s=>s.ok()).length;return`<details class="prac" ${c&&c[0]===i?'open':''}><summary>${i+1}. ${p[0]}<span>${d?'Hecha':n+' de '+st.length}</span></summary><ol>${st.map(s=>`<li class="${s.ok()?'done':''}">${s.t}</li>`).join('')}</ol></details>`}).join('')}
+function vPrac(){const c=cur();return PR.map((p,i)=>{const st=p.slice(1),d=st[st.length-1].ok(),n=st.filter(s=>s.ok()).length;return`<details class="prac" ${c&&c[0]===i?'open':''}><summary>${i+1}. ${p[0]}<span>${d?'Hecha':n+' de '+st.length}</span></summary><p style="margin-top:7px">${APR[i]}</p><ol>${st.map(s=>`<li class="${s.ok()?'done':''}">${s.t}</li>`).join('')}</ol></details>`}).join('')}
 function sval(){const g=gaBy(+$('#sga').value),t=g?gaType(g.id)||'1.001':'1.001',m=mainT(t),o=t==='1.008'?['Subir (0)','Bajar (1)']:['Apagar (0)','Encender (1)'];
  $('#sval').innerHTML=m==='1'?`<select id="sv" aria-label="Valor"><option value="1">${t==='1.007'?'Parar (1)':o[1]}</option><option value="0">${o[0]}</option></select>`:`<input id="sv" type="number" aria-label="Valor" value="${m==='5'?50:m==='9'?22:100}" ${m==='5'?'min="0" max="100"':''}> ${m==='5'?'%':m==='9'?'°C':'W'}`;document.querySelectorAll('[data-a=mwrite],[data-a=mread]').forEach(b=>b.disabled=!g)}
 function drawLog(){const q=$('#filt').value.trim().toLowerCase(),l=log.filter(e=>!q||[e.ia,e.ga,e.name,who(e.src),TY[e.ty],fmt(e)].join(' ').toLowerCase().includes(q)).slice(0,80);
@@ -440,6 +520,7 @@ function runAuto(s){s.auto()}
 /* ---------- Eventos ---------- */
 let armed=0,long=0,skip=false;
 const A={
+ how:()=>{how=!how;coach()},map:()=>{drawMap();const m=$('#map');if(!m.open)m.showModal();m.scrollTop=0},mapclose:()=>$('#map').close(),mapdev:v=>{$('#map').close();open(v)},print:()=>print(),
  tab:v=>{ui.tab=v;ui.form=null;ui.err='';if(v==='dev')ui.dev=null;view();paint()},open,list:()=>open(null),
  add:v=>{addDev(v);all()},addall:()=>{IDS.forEach(addDev);all()},
  deldev:v=>{if(dl)return toast('Espera a que termine la descarga.');delete P.devs[v];ui.dev=null;if(v==='blind'){R.mv=0}all()},
@@ -450,8 +531,8 @@ const A={
  mkga:()=>{const a=$('#fa').value,n=$('#fn').value,g=addGA(a,n);if(typeof g==='string'){ui.form='ga';ui.fa=a;ui.fn=n;ui.err=g;return view()}ui.form='ga';ui.fa=nextFree(g.addr);ui.fn='';ui.err='';all();$('#fn').focus()},
  delga:v=>{P.gas=P.gas.filter(g=>g.id!==+v);for(const d in P.devs)for(const i in P.devs[d].links)P.devs[d].links[i]=P.devs[d].links[i].filter(x=>x!==+v);all()},
  go:()=>{const c=cur();c&&c[1].go()},auto:()=>{if(dl)return toast('Termina o cancela antes la descarga en curso.');const c=cur();if(c){runAuto(c[1]);all()}},
- example:()=>{if(dl)return toast('Termina o cancela antes la descarga en curso.');if(IDS.some(d=>P.devs[d])&&!sure('example','Se sustituirá tu proyecto. Pulsa otra vez para confirmarlo.'))return;P=newP();R=newR();ev=new Set();IDS.forEach(addDev);PR.forEach(p=>p.slice(1).forEach(s=>s.auto&&s.t.startsWith('Vincula')&&s.auto()));
-  DEV.dim&&IDS.forEach(d=>DEV[d].o.forEach((o,i)=>{if((P.devs[d].links[i]||[]).length)return;const g=gaAddr(o.a)||addGA(o.a,o.g);link(d,i,g.id)}));IDS.forEach(commit);log=[];selLog=null;ui={tab:'dev',dev:null,form:null,err:''};drawLog();all();toast('Ejemplo programado. Usa las teclas, la puerta y el termostato.')},
+ example:()=>{if(dl)return toast('Termina o cancela antes la descarga en curso.');if(IDS.some(d=>P.devs[d])&&!sure('example','Se sustituirá tu proyecto. Pulsa otra vez para confirmarlo.'))return;P=newP();R=newR();ev=new Set();IDS.forEach(addDev);PR.forEach(p=>p.slice(1).forEach(s=>s.auto&&s.l&&s.auto()));
+  DEV.dim&&IDS.forEach(d=>DEV[d].o.forEach((o,i)=>{const g=gaAddr(o.a)||addGA(o.a,o.g);link(d,i,g.id)}));IDS.forEach(commit);log=[];selLog=null;ui={tab:'dev',dev:null,form:null,err:''};drawLog();all();toast('Ejemplo programado. Usa las teclas, la puerta y el termostato.')},
  reset:()=>{if(!sure('reset','Se borrará todo el proyecto. Pulsa otra vez para confirmarlo.'))return;P=newP();R=newR();ev=new Set();dl=null;log=[];selLog=null;ui={tab:'dev',dev:null,form:null,err:''};drawLog();all()},
  mwrite:()=>{const g=gaBy(+$('#sga').value);if(!g)return;const t=gaType(g.id)||'1.001';let v=+$('#sv').value;if(mainT(t)==='5')v=Math.max(0,Math.min(100,Math.round(v)));if(!isFinite(v))return;emit('ets','1.1.250',g.addr,t,v,'write')},
  mread:()=>{const g=gaBy(+$('#sga').value);if(g)emit('ets','1.1.250',g.addr,gaType(g.id)||'1.001',0,'read')},
@@ -471,8 +552,9 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.c,v=t.datase
  if(c==='gaddr'){const x=t.value.trim(),g=gaBy(+v);if(x!==g.addr){if(!okGA(x))toast('La dirección va de 0/0/1 a 31/7/255.');else if(gaAddr(x))toast(x+' ya existe en el proyecto.');else g.addr=x}}
  if(c==='gname')gaBy(+v).name=t.value.trim()||'Sin nombre';all()});
 $('#filt').addEventListener('input',drawLog);
+$('#map').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 
-P=load();R=newR();ev=new Set(P.ev||[]);scene();drawLog();all();
+P=load();R=newR();ev=new Set(P.ev||[]);if(!Object.keys(P.devs).length)ui.tab='guia';scene();drawLog();all();
 </script>
 </body>
 </html>
