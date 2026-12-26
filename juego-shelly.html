@@ -43,8 +43,8 @@ main{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr)}
 #msg{border-left:5px solid var(--line);padding:3px 0 3px 12px;min-height:74px}
 #msg.bad{border-color:var(--bad)}#msg.ok{border-color:var(--ok)}#msg b{display:block;font-size:17px}
 .small{font-size:14px;color:var(--muted)}
-#stage{min-width:0;display:flex;align-items:center;justify-content:center;overflow:auto;background:#e7e0d3 linear-gradient(#e9e5dc,#ddd8cd)}
-#stage svg{display:block;width:100%;height:100%;max-height:calc(100vh - 66px);touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
+#stage{min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#ececea}
+#stage svg{display:block;width:100%;height:100%;max-height:calc(100vh - 66px);overflow:visible;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none}
 svg text{font-family:var(--dev);fill:var(--ink)} svg .w{fill:#fff}
 .t{cursor:pointer}.t:focus{outline:none}.t:focus-visible .ring,.t:hover .ring{stroke:var(--sel);stroke-width:4}
 .t.sel .ring{stroke:var(--sel);stroke-width:6}.t.hint .ring{stroke:#e4002b;stroke-width:6;animation:p .5s infinite alternate}@keyframes p{to{stroke-width:12;stroke-opacity:.4}}
@@ -54,7 +54,7 @@ svg text{font-family:var(--dev);fill:var(--ink)} svg .w{fill:#fff}
 .boom{animation:b .5s}@keyframes b{0%{opacity:1}100%{opacity:0}}
 #end{position:fixed;inset:0;background:#17242fcc;display:grid;place-items:center;z-index:2000;padding:16px}#end[hidden]{display:none}
 #end>div{background:var(--panel);padding:28px;max-width:470px;border-radius:4px;display:grid;gap:14px}#end h2{font:600 32px/1.1 var(--dev)}
-@media(max-width:900px){main{display:flex;flex-direction:column}#side{display:contents}#side>*{margin:0 16px}#head{order:0;padding-top:14px}.spools{order:1;margin-top:12px!important}#stage{order:2;justify-content:flex-start;margin-top:12px}#stage svg{width:800px;height:528px;flex:none;max-height:none}#msg{order:3;margin-top:14px!important}#btns{order:4;margin-top:12px!important}#foot{order:5;margin:12px 16px 24px!important}#map{margin-left:0}#game #map button{width:33px}#map i{font-size:9px;letter-spacing:0}}
+@media(max-width:900px){main{display:flex;flex-direction:column}#side{display:contents}#side>*{margin:0 16px}#head{order:0;padding-top:14px}.spools{order:1;margin-top:12px!important}#stage{order:2;justify-content:flex-start;margin-top:12px}#stage{overflow-x:auto}#stage svg{width:780px;height:698px;flex:none;max-height:none}#msg{order:3;margin-top:14px!important}#btns{order:4;margin-top:12px!important}#foot{order:5;margin:12px 16px 24px!important}#map{margin-left:0}#game #map button{width:33px}#map i{font-size:9px;letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){.mv,#lever{transition:none}.spin,.t.hint .ring,.boom{animation:none}}
 </style>
 </head>
@@ -85,51 +85,61 @@ const row=(p,l,x0,x1,y,d)=>l.map(([i,t],k)=>[p+'.'+i,t,l.length>1?x0+(x1-x0)*k/(
 const SH={
  '1pm':['Shelly 1PM Gen3',[['N1','N'],['N2','N'],['L1','L'],['L2','L'],['L3','L'],['SW','SW'],['O','O']]],
  '1':['Shelly 1 Gen3',[['N','N'],['L','L'],['SW','SW'],['I','I'],['O','O']]],
+ i4:['Shelly i4 Gen3',[['N','N'],['L1','L'],['L2','L'],['S1','SW1'],['S2','SW2'],['S3','SW3'],['S4','SW4']]],
+ '1m':['Shelly 1 Mini Gen3',[['N','N'],['L','L'],['I','I'],['O','O'],['SW','SW']]],
  '2pm':['Shelly 2PM Gen3',[['N','N'],['L1','L'],['L2','L'],['S1','S1'],['S2','S2'],['O1','O1'],['O2','O2']]],
  dim:['Shelly Dimmer Gen3',[['N','N'],['L1','L'],['L2','L'],['S1','S1'],['S2','S2'],['Oa','O'],['Ob','O']]],
- rgbw:['Shelly Plus RGBW PM',[['P','+'],['M','⊥'],['R','R'],['G','G'],['B','B'],['W','W']]]};
-const BR={'1pm':[['sh.N1','sh.N2'],['sh.L1','sh.L2'],['sh.L2','sh.L3']],'2pm':[['sh.L1','sh.L2']],dim:[['sh.L1','sh.L2'],['sh.Oa','sh.Ob']],'1':[],rgbw:[]};
-const LOAD={
+ pmm:['Shelly 1PM Mini Gen3',[['N','N'],['L','L'],['SW','SW'],['O','O']]],
+ shu:['Shelly Shutter',[['N','N'],['L1','L'],['L2','L'],['S1','S1'],['S2','S2'],['O1','O1'],['O2','O2']]],
+ rgbw:['Shelly Plus RGBW PM',[['P','+'],['M','⊥'],['I1','I1'],['R','R'],['G','G'],['B','B'],['W','W']]],
+ pro:['Shelly Pro 1',[['N','N'],['L','L'],['S1','SW1'],['S2','SW2'],['I','I'],['O','O']]]};
+const SECO=['1','1m','pro']; // relé de contacto libre: I no está unido a L
+/* Color de carcasa, de los bornes y del texto de cada módulo real */
+const PIEL={'1':['#1b7fc6','#16191c','#fff'],'1pm':['#d0252d','#16191c','#fff'],'2pm':['#24282c','#0e1012','#fff'],dim:['#b7d433','#16191c','#14181b'],rgbw:['#f6cf1f','#2b8a47','#14181b'],i4:['#ee7d1a','#16191c','#14181b'],'1m':['#0b78d0','#16191c','#fff'],pmm:['#d9043f','#16191c','#fff'],shu:['#24282c','#0e1012','#fff'],pro:['#1b6fb5','#2b8a47','#fff']};
+const BR={'1pm':[['sh.N1','sh.N2'],['sh.L1','sh.L2'],['sh.L2','sh.L3']],'2pm':[['sh.L1','sh.L2']],shu:[['sh.L1','sh.L2']],i4:[['sh.L1','sh.L2']],'1m':[],pmm:[],pro:[],dim:[['sh.L1','sh.L2'],['sh.Oa','sh.Ob']],'1':[],rgbw:[]};
+const LOAD={scene:[],
  lamp:[['L','L'],['N','N']],hood:[['L','L'],['N','N'],['PE','⏚']],gate:[['COM','COM'],['IN','IN']],two:[['L1','L'],['N1','N'],['L2','L'],['N2','N']],
  blind:[['UP','▲'],['DN','▼'],['N','N'],['PE','⏚']],strip:[['V','+24'],['R','R'],['G','G'],['B','B'],['W','W']],tank:[['L','L'],['N','N'],['PE','⏚']]};
-const SWT={one:[['a',''],['b','']],push:[['a',''],['b','']],dbl:[['c','L'],['1','1'],['2','2']],ud:[['c','L'],['1','▲'],['2','▼']]};
+const SWT={one:[['a',''],['b','']],push:[['a',''],['b','']],dbl:[['c','L'],['1','1'],['2','2']],ud:[['c','L'],['1','▲'],['2','▼']],quad:[['c','L'],['1','1'],['2','2'],['3','3'],['4','4']]};
 const NM={'src.L':'la fase del cuadro','src.N':'el neutro del cuadro','src.PE':'la tierra del cuadro'};
 
 /* ---------- Pantallas. g: [conductor, bornes que deben quedar unidos, explicación si falta] ---------- */
 const N1=(...t)=>['N',['src.N',...t],'Falta neutro. Lo necesitan el Shelly para encenderse y la carga para cerrar el circuito.'];
 const PEg=['PE',['src.PE','ld.PE'],'El receptor tiene envolvente metálica: sin conductor de protección, una fuga la dejaría con tensión.'];
+const SWg=(b='SW')=>['S',['sw.b','sh.'+b],'El mecanismo de la pared no avisa al Shelly: su salida va a '+b+'.'];
+const AB=[['sw.a','sw.b']];
 const LV=[
- {n:'Tu primer Shelly',d:'1pm',l:'lamp',t:'Haz que la lámpara se encienda desde el móvil. El 1PM ya une por dentro su borne L con el relé, así que solo tienes que alimentarlo y sacar la vuelta de lámpara por O.',
-  g:[['L',['src.L','sh.L1'],'El Shelly no recibe fase en L.'],N1('sh.N1','ld.N'),['R',['sh.O','ld.L'],'La lámpara no recibe la salida O del relé.']]},
- {n:'Con el interruptor de siempre',d:'1pm',l:'lamp',s:'one',t:'La misma lámpara, pero ahora también con el interruptor de la pared. El interruptor no corta la lámpara: solo lleva fase a la entrada SW para avisar al Shelly.',
-  g:[['L',['src.L','sh.L1','sw.a'],'Falta fase en el Shelly o en el interruptor.'],N1('sh.N1','ld.N'),['S',['sw.b','sh.SW'],'El interruptor no avisa al Shelly: su salida va a SW.'],['R',['sh.O','ld.L'],'La lámpara no recibe la salida O del relé.']],sw:[['sw.a','sw.b']]},
- {n:'La campana extractora',d:'1pm',l:'hood',t:'Controla la campana y mide su consumo. Es un aparato con carcasa metálica, así que fíjate en qué conductor nuevo aparece.',
-  g:[['L',['src.L','sh.L1'],'El Shelly no recibe fase en L.'],N1('sh.N1','ld.N'),['R',['sh.O','ld.L'],'La campana no recibe la salida O.'],PEg]},
- {n:'Contacto libre de tensión',d:'1',l:'lamp',s:'one',t:'El Shelly 1 no da tensión por O: su relé es un contacto suelto entre I y O. Para encender una lámpara de 230 V tienes que llevar tú la fase hasta I.',
-  g:[['L',['src.L','sh.L','sh.I','sw.a'],'Falta fase en algún punto. Recuerda que en el Shelly 1 el borne I no está unido por dentro a L.'],N1('sh.N','ld.N'),['S',['sw.b','sh.SW'],'El interruptor no avisa al Shelly: su salida va a SW.'],['R',['sh.O','ld.L'],'La lámpara no recibe la salida O.']],sw:[['sw.a','sw.b']]},
- {n:'El brazo de la tele',d:'1',l:'gate',lv:['ld.COM','ld.IN'],t:'El controlador del brazo espera un pulsador entre COM e IN, a baja tensión. Aprovecha que el contacto I–O está libre: alimenta el Shelly a 230 V, pero no dejes que esos 230 V lleguen al controlador.',
-  g:[['L',['src.L','sh.L'],'El Shelly no recibe fase en L.'],N1('sh.N'),['C',['sh.I','ld.COM'],'Falta un lado del contacto: une I con COM.'],['R',['sh.O','ld.IN'],'Falta el otro lado del contacto: une O con IN.']],sw:[['sh.I','sh.O']]},
+ {n:'La luz del salón',d:'1pm',l:'lamp',s:'one',t:'La lámpara se manda desde el móvil y también con el interruptor de siempre: los dos trabajan en paralelo. El interruptor solo lleva fase a SW para avisar al Shelly; quien alimenta la lámpara es la salida O.',
+  g:[['L',['src.L','sh.L1','sw.a'],'Falta fase en el Shelly o en el interruptor.'],N1('sh.N1','ld.N'),SWg(),['R',['sh.O','ld.L'],'La lámpara no recibe la salida O del relé.']],sw:AB},
+ {n:'Contacto libre de tensión',d:'1',l:'lamp',s:'one',t:'El Shelly 1 no da tensión por O: su relé es un contacto suelto entre I y O. Para encender una lámpara de 230 V tienes que llevar tú la fase hasta I. El interruptor, como siempre, a SW.',
+  g:[['L',['src.L','sh.L','sh.I','sw.a'],'Falta fase en algún punto. En el Shelly 1 el borne I no está unido por dentro a L.'],N1('sh.N','ld.N'),SWg(),['R',['sh.O','ld.L'],'La lámpara no recibe la salida O.']],sw:AB},
+ {n:'Cuatro pulsadores, cuatro escenas',d:'i4',l:'scene',s:'quad',t:'El i4 no tiene relé ni salidas: solo escucha. Cada pulsador lanza por Wi-Fi una escena en otros Shelly. Aliméntalo y lleva cada tecla a su entrada.',
+  g:[['L',['src.L','sh.L1','sw.c'],'Falta fase en el Shelly o en el común de los pulsadores.'],['N',['src.N','sh.N'],'El i4 también necesita neutro para funcionar.'],...[1,2,3,4].map(k=>['S',['sw.'+k,'sh.S'+k],`La tecla ${k} tiene que ir a SW${k}.`])]},
+ {n:'El brazo de la tele',d:'1m',l:'gate',s:'push',lv:['ld.COM','ld.IN'],t:'El controlador del brazo espera un contacto entre COM e IN, a baja tensión. El Mini tiene el relé libre entre I y O: aliméntalo a 230 V, pero no dejes que esos 230 V lleguen al controlador.',
+  g:[['L',['src.L','sh.L','sw.a'],'Falta fase en el Shelly o en el pulsador.'],N1('sh.N'),SWg(),['C',['sh.I','ld.COM'],'Falta un lado del contacto: une I con COM.'],['R',['sh.O','ld.IN'],'Falta el otro lado del contacto: une O con IN.']],sw:[['sw.a','sw.b'],['sh.I','sh.O']]},
  {n:'Dos luces, un módulo',d:'2pm',l:'two',s:'dbl',t:'El 2PM tiene dos canales. La tecla 1 manda la lámpara de la izquierda y la tecla 2, la de la derecha.',
   g:[['L',['src.L','sh.L1','sw.c'],'Falta fase en el Shelly o en el común del interruptor doble.'],N1('sh.N','ld.N1','ld.N2'),['S',['sw.1','sh.S1'],'La tecla 1 tiene que ir a S1.'],['S',['sw.2','sh.S2'],'La tecla 2 tiene que ir a S2.'],['R',['sh.O1','ld.L1'],'La salida O1 es la de la lámpara izquierda.'],['R',['sh.O2','ld.L2'],'La salida O2 es la de la lámpara derecha.']]},
- {n:'La persiana',d:'2pm',l:'blind',s:'ud',t:'El mismo 2PM en modo cortina. O1 alimenta el devanado de subir y O2 el de bajar. El motor nunca debe recibir los dos a la vez.',
+ {n:'Luz regulable',d:'dim',l:'lamp',s:'push',t:'El Dimmer regula lámparas LED regulables. Un pulsador en S1 basta: pulsación corta para encender y larga para regular.',
+  g:[['L',['src.L','sh.L1','sw.a'],'Falta fase en el Dimmer o en el pulsador.'],N1('sh.N','ld.N'),SWg('S1'),['R',['sh.Oa','ld.L'],'La lámpara no recibe la salida O del Dimmer.']],sw:AB},
+ {n:'La campana extractora',d:'pmm',l:'hood',s:'one',t:'El Mini con medida cabe detrás de un mecanismo y admite hasta 8 A, de sobra para la campana. Es un aparato con carcasa metálica: fíjate en qué conductor nuevo aparece.',
+  g:[['L',['src.L','sh.L','sw.a'],'Falta fase en el Shelly o en el interruptor.'],N1('sh.N','ld.N'),SWg(),['R',['sh.O','ld.L'],'La campana no recibe la salida O.'],PEg],sw:AB},
+ {n:'La persiana',d:'shu',l:'blind',s:'ud',t:'O1 alimenta el devanado de subir y O2 el de bajar. El motor nunca debe recibir los dos a la vez. El pulsador doble va a S1 y S2, no al motor.',
   g:[['L',['src.L','sh.L1','sw.c'],'Falta fase en el Shelly o en el común del pulsador.'],N1('sh.N','ld.N'),['S',['sw.1','sh.S1'],'El pulsador de subir va a S1.'],['S',['sw.2','sh.S2'],'El pulsador de bajar va a S2.'],['R',['sh.O1','ld.UP'],'O1 tiene que alimentar el devanado de subir.'],['R',['sh.O2','ld.DN'],'O2 tiene que alimentar el devanado de bajar.'],PEg]},
- {n:'Luz regulable',d:'dim',l:'lamp',s:'push',t:'El Dimmer Gen3 regula lámparas LED regulables. Un pulsador en S1 basta: pulsación corta para encender y larga para regular.',
-  g:[['L',['src.L','sh.L1','sw.a'],'Falta fase en el Dimmer o en el pulsador.'],N1('sh.N','ld.N'),['S',['sw.b','sh.S1'],'En este montaje el pulsador va a S1.'],['R',['sh.Oa','ld.L'],'La lámpara no recibe la salida O del Dimmer.']],sw:[['sw.a','sw.b']]},
- {n:'La tira LED de colores',d:'rgbw',l:'strip',x:'psu',dc:1,lv:['sh.P','sh.M','sh.R','sh.G','sh.B','sh.W','ld.V','ld.R','ld.G','ld.B','ld.W','ax.V','ax.G'],t:'Aquí nada del módulo va a 230 V: la fuente baja a 24 V de continua. El positivo llega al Shelly y directo a la tira, y el módulo controla cada color por el lado negativo.',
-  g:[['L',['src.L','ax.L'],'La fuente no recibe fase.'],['N',['src.N','ax.N'],'La fuente no recibe neutro.'],['24',['ax.V','sh.P','ld.V'],'Falta el positivo de 24 V en el Shelly o en la tira.'],['0V',['ax.G','sh.M'],'Falta el negativo de la fuente en el borne ⊥ del Shelly.'],...['R','G','B','W'].map(c=>['C',['sh.'+c,'ld.'+c],'El canal '+c+' del Shelly va al hilo '+c+' de la tira.'])]},
- {n:'Mucha potencia: el contactor',d:'1',l:'tank',x:'kon',t:'Un termo grande no debe pasar por el relé del Shelly. El Shelly 1 mandará la bobina A1–A2 y los contactos 1–2 (fase) y 3–4 (neutro) del contactor alimentarán el termo.',
-  g:[['L',['src.L','sh.L','sh.I','ax.1'],'Falta fase en el Shelly (L e I) o en el contacto 1 del contactor.'],['N',['src.N','sh.N','ax.A2','ax.3'],'Falta neutro en el Shelly, en A2 o en el contacto 3 del contactor.'],['R',['sh.O','ax.A1'],'La salida O tiene que alimentar la bobina por A1.'],['V',['ax.2','ld.L'],'La fase del termo sale del contacto 2 del contactor.'],['VN',['ax.4','ld.N'],'El neutro del termo sale del contacto 4 del contactor.'],PEg]}
+ {n:'La tira LED de colores',d:'rgbw',l:'strip',s:'push',x:'psu',dc:1,lv:['sh.P','sh.M','sh.I1','sh.R','sh.G','sh.B','sh.W','sw.a','sw.b','ld.V','ld.R','ld.G','ld.B','ld.W','ax.V','ax.G'],t:'Aquí el módulo va a 24 V de continua, y el pulsador también. El positivo llega al Shelly y directo a la tira; cada color se controla por el lado negativo. El pulsador une I1 con el negativo (⊥), nunca con los 230 V.',
+  g:[['L',['src.L','ax.L'],'La fuente no recibe fase.'],['N',['src.N','ax.N'],'La fuente no recibe neutro.'],['24',['ax.V','sh.P','ld.V'],'Falta el positivo de 24 V en el Shelly o en la tira.'],['0V',['ax.G','sh.M','sw.a'],'Falta el negativo de la fuente en el borne ⊥ del Shelly o en el pulsador.'],SWg('I1'),...['R','G','B','W'].map(c=>['C',['sh.'+c,'ld.'+c],'El canal '+c+' del Shelly va al hilo '+c+' de la tira.'])],sw:AB},
+ {n:'Mucha potencia: el contactor',d:'pro',l:'tank',s:'one',x:'kon',t:'Un termo grande no debe pasar por el relé. El Shelly Pro 1 manda la bobina A1–A2, y los contactos 1–2 (fase) y 3–4 (neutro) alimentan el termo. El interruptor va a SW1. En un montaje real, añade un RC snubber a la bobina.',
+  g:[['L',['src.L','sh.L','sh.I','ax.1','sw.a'],'Falta fase en el Shelly (L e I), en el interruptor o en el contacto 1.'],['N',['src.N','sh.N','ax.A2','ax.3'],'Falta neutro en el Shelly, en A2 o en el contacto 3 del contactor.'],SWg('S1'),['R',['sh.O','ax.A1'],'La salida O tiene que alimentar la bobina por A1.'],['V',['ax.2','ld.L'],'La fase del termo sale del contacto 2 del contactor.'],['VN',['ax.4','ld.N'],'El neutro del termo sale del contacto 4 del contactor.'],PEg],sw:AB}
 ];
 const AUX={psu:[['ax.L','L',420,424,-1],['ax.N','N',465,424,-1],['ax.V','+V',530,424,-1],['ax.G','−V',575,424,-1]],
  kon:[['ax.A1','A1',395,424,-1],['ax.1','1',450,424,-1],['ax.3','3',505,424,-1],['ax.2','2',450,592,1],['ax.4','4',505,592,1],['ax.A2','A2',395,592,1]]};
 
 /* ---------- Estado ---------- */
-const KEY='conexiona-shelly-v1';let st={open:1,stars:{}};
+const KEY='conexiona-shelly-v2';let st={open:1,stars:{}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&s.open>=1&&s.stars)st=s}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 let cur,L,T,wires,spool,sel,live,won,fails,hints,on,msg,hint,tim=[];
-function terms(l){return[...src,...row('sh',SH[l.d][1],385,l.d==='1'?625:645,266,1),...(l.s?row('sw',SWT[l.s],l.s==='one'||l.s==='push'?90:75,l.s==='one'||l.s==='push'?160:175,424,-1):[]),...row('ld',LOAD[l.l],l.l==='lamp'?815:l.l==='gate'?800:770,l.l==='lamp'?885:l.l==='gate'?900:930,424,-1),...(l.x?AUX[l.x]:[])]}
-function start(i){tim.forEach(clearTimeout);tim=[];cur=i;L=LV[i-1];T=Object.fromEntries(terms(L).map(t=>[t[0],t]));wires=[];spool='marron';sel=null;live=won=false;fails=hints=0;on=[0,0];hint=null;
+function terms(l){return[...src,...row('sh',SH[l.d][1],SH[l.d][1].length<6?300:275,SH[l.d][1].length<6?670:695,262,1),...(l.s?row('sw',SWT[l.s],l.s==='quad'?52:l.s==='one'||l.s==='push'?90:75,l.s==='quad'?216:l.s==='one'||l.s==='push'?160:175,424,-1):[]),...row('ld',LOAD[l.l],l.l==='lamp'?815:l.l==='gate'?800:770,l.l==='lamp'?885:l.l==='gate'?900:930,424,-1),...(l.x?AUX[l.x]:[])]}
+function start(i){tim.forEach(clearTimeout);tim=[];cur=i;L=LV[i-1];T=Object.fromEntries(terms(L).map(t=>[t[0],t]));wires=[];spool='marron';sel=null;live=won=auto=false;fails=hints=0;on=[0,0];hint=null;
  msg=['','Cablea con el magnetotérmico bajado','Elige un cable, toca un borne y después otro. Para quitar un cable, tócalo.'];draw()}
 
 /* ---------- Comprobación eléctrica ---------- */
@@ -146,8 +156,10 @@ function check(ws=wires){const f=nets(ws),same=(a,b)=>T[a]&&T[b]&&f(a)===f(b);
  if(same('src.N','src.PE'))return['trip','Neutro unido a tierra','El diferencial salta en cuanto circula corriente. Neutro y tierra no se unen aguas abajo.'];
  for(const t of L.lv||[])for(const s of['src.L','src.N'])if(same(t,s))return['trip','230 V en un circuito de baja tensión',`${lab(t)[0].toUpperCase()+lab(t).slice(1)} ha quedado unido a ${NM[s]}. En la realidad habrías quemado el equipo.`];
  if(same('ax.V','ax.G'))return['trip','La fuente está en cortocircuito','Has unido el positivo y el negativo de 24 V.'];
- for(const o of['sh.O','sh.O1','sh.O2','sh.Oa'])if(same(o,'src.N')&&(L.d!=='1'||same('sh.I','src.L')))return['trip','Cortocircuito al cerrar el relé','La salida del Shelly está unida al neutro. Por O sale fase.'];
+ for(const o of['sh.O','sh.O1','sh.O2','sh.Oa'])if(same(o,'src.N')&&(!SECO.includes(L.d)||same('sh.I','src.L')))return['trip','Cortocircuito al cerrar el relé','La salida del Shelly está unida al neutro. Por O sale fase.'];
  if(same('sh.O1','sh.O2'))return['trip',L.l==='blind'?'Los dos devanados a la vez':'Las dos salidas están unidas',L.l==='blind'?'O1 y O2 están unidas: el motor recibiría la orden de subir y la de bajar.':'Cada salida manda su propia lámpara.'];
+ const pares=T['sw.a']?[['sw.a','sw.b']]:['1','2','3','4'].filter(k=>T['sw.'+k]).map(k=>['sw.c','sw.'+k]);
+ for(const[a,b]of pares)for(const o of['sh.O','sh.O1','sh.O2','sh.Oa'])if(same(a,'src.L')&&same(b,o)||same(b,'src.L')&&same(a,o))return['bad','El interruptor puentea el relé','Está en paralelo con el contacto: si lo dejas cerrado, el Shelly ya no puede apagar. Su salida tiene que ir a la entrada de mando, no a O.'];
  for(const o of['sh.O','sh.O1','sh.O2','sh.Oa'])if(same(o,'src.L'))return['bad','El relé no corta nada','La salida está unida a la fase, así que la carga quedaría siempre encendida.'];
  if(L.l==='blind'&&same('sh.O1','ld.DN')&&same('sh.O2','ld.UP'))return['bad','La persiana va al revés','Cuando pides subir, baja. Cruza los dos cables del motor.'];
  const g=goal(f);
@@ -174,13 +186,14 @@ function lever(){if(live){live=false;on=[0,0];tim.forEach(clearTimeout);msg=['',
  if(r[0]==='trip'){fails++;live=true;msg=['bad',r[1],r[2]];draw();boom();tim.push(setTimeout(()=>{live=false;draw()},420));return}
  live=true;if(r[0]==='bad'){fails++;msg=r;return draw()}
  won=true;const s=Math.max(1,3-fails-hints);st.stars[cur]=Math.max(st.stars[cur]||0,s);st.open=Math.max(st.open,Math.min(LV.length,cur+1));save();
- msg=['ok','¡Funciona!',OK[L.l]];draw();tim.push(setTimeout(()=>use(0),650))}
-const OK={lamp:'Pulsa el botón de la app o el mecanismo de la pared, si lo hay, y mira la lámpara.',hood:'La campana arranca, su carcasa está a tierra y el 1PM mide lo que gasta.',gate:'El Shelly cierra el contacto y el brazo se mueve sin haber recibido 230 V.',two:'Cada tecla manda su lámpara. Pruébalas.',blind:'Prueba a subir y bajar la persiana.',strip:'El módulo mezcla los colores. Pulsa el botón para cambiar.',tank:'El Shelly solo mueve la bobina; la potencia pasa por el contactor.'};
-function use(i){if(!live||!won){if(!live)msg=['','No hay tensión','Sube el magnetotérmico para probarlo.'];return draw()}
- if(L.l==='blind')on=i?[0,1]:[1,0];else if(L.l==='strip')on[0]=on[0]%4+1;else if(L.d==='dim')on[0]=(on[0]+1)%4;else on[i]=+!on[i];draw()}
+ msg=['ok','¡Funciona!',OK[L.l]+(cur<LV.length?' La siguiente Shelly se acerca.':'')];auto=cur<LV.length;draw();tim.push(setTimeout(()=>use(0,1),650));if(auto)tim.push(setTimeout(()=>{if(auto)advance()},4800))}
+let auto=false;
+const OK={scene:'Cada tecla lanza su escena por Wi-Fi. Pruébalas.',lamp:'Pulsa el botón de la app o el mecanismo de la pared, si lo hay, y mira la lámpara.',hood:'La campana arranca, su carcasa está a tierra y el 1PM mide lo que gasta.',gate:'El Shelly cierra el contacto y el brazo se mueve sin haber recibido 230 V.',two:'Cada tecla manda su lámpara. Pruébalas.',blind:'Prueba a subir y bajar la persiana.',strip:'El módulo mezcla los colores. Pulsa el botón para cambiar.',tank:'El Shelly solo mueve la bobina; la potencia pasa por el contactor.'};
+function use(i,self){if(moving)return;if(!self&&auto){auto=false;msg=['ok','Pruébalo con calma','La siguiente Shelly espera a que la llames.']}if(!live||!won){if(!live)msg=['','No hay tensión','Sube el magnetotérmico para probarlo.'];return draw()}
+ if(L.l==='blind')on=i?[0,1]:[1,0];else if(L.l==='scene')on[0]=self?1:i<0?on[0]%4+1:i+1;else if(L.l==='strip')on[0]=on[0]%4+1;else if(L.d==='dim')on[0]=(on[0]+1)%4;else on[i]=+!on[i];draw()}
 function giveHint(){if(live)return;const f=nets();for(const[c,t]of goal(f)){const b=t.find(x=>f(x)!==f(t[0]));if(b){hints++;hint=[t[0],b];spool=c==='N'||c==='VN'?'azul':c==='PE'?'va':c==='24'?'rojo':c==='0V'?'negro':c==='L'?'marron':'gris';msg=['','Pista',`Une ${lab(t[0])} con ${lab(b)}. Te he puesto el cable adecuado en la mano.`];return draw()}}
  msg=['','No falta ningún cable','Si no funciona, sobra alguno o hay un color cambiado. Sube el magnetotérmico y te lo digo.'];draw()}
-function boom(){const s=$('#stage svg');if(!s)return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','boom');g.innerHTML='<rect width="1000" height="660" fill="#fff" opacity=".75"/><path d="M118 60l22 34 38-14-16 36 34 20-39 9 6 40-30-28-30 28 5-40-40-9 34-20-16-36 38 14z" fill="#ffb300" stroke="#c01f31" stroke-width="4"/>';s.append(g);setTimeout(()=>g.remove(),480)}
+function boom(){const s=$('#stage svg');if(!s)return;const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('class','boom');g.innerHTML='<rect x="-1600" y="-300" width="4200" height="1300" fill="#fff" opacity=".75"/><path d="M118 60l22 34 38-14-16 36 34 20-39 9 6 40-30-28-30 28 5-40-40-9 34-20-16-36 38 14z" fill="#ffb300" stroke="#c01f31" stroke-width="4"/>';s.append(g);setTimeout(()=>g.remove(),480)}
 
 /* ---------- Dibujo ---------- */
 const X=(x,y,s,t,c='')=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" ${c}>${t}</text>`;
@@ -188,11 +201,27 @@ const act=(a,v,l,h)=>`<g class="act" data-a="${a}" data-v="${v}" tabindex="0" ro
 function wire(w,i){const a=T[w[0]],b=T[w[1]],q=54+(i*17)%62,s=a[4]!==b[4],dy=s?Math.max(60,Math.abs(a[3]-b[3])*.55)+(i*11)%36:q+Math.min(60,Math.abs(a[2]-b[2])*.14);
  const d=`M${a[2]} ${a[3]}C${a[2]} ${a[3]+a[4]*dy} ${b[2]} ${b[3]+b[4]*dy} ${b[2]} ${b[3]}`;
  return`<g class="wire" data-a="cut" data-v="${i}" tabindex="0" role="button" aria-label="Quitar cable ${CAB[w[2]][0]} entre ${lab(w[0])} y ${lab(w[1])}"><path class="h" d="${d}" fill="none" stroke="#000" stroke-opacity="0" stroke-width="18"/><path d="${d}" fill="none" stroke="#0003" stroke-width="10"/><path d="${d}" fill="none" stroke="${COL[w[2]]}" stroke-width="7" stroke-linecap="round"/>${w[2]==='va'?`<path d="${d}" fill="none" stroke="#f2d21b" stroke-width="7" stroke-dasharray="10 10"/>`:''}</g>`}
-function term(t){const[id,l,x,y,d]=t,dark=id.startsWith('sh')||id.startsWith('src'),h=hint&&hint.includes(id);
- return`<g class="t ${sel===id?'sel':''} ${h?'hint':''}" data-a="tap" data-v="${id}" tabindex="0" role="button" aria-label="Borne ${lab(id)}"><circle cx="${x}" cy="${y}" r="21" fill="#fff0"/><circle class="ring" cx="${x}" cy="${y}" r="13" fill="#d9dfe3" stroke="#5c6a75" stroke-width="2.5"/><path d="M${x-7} ${y-4}L${x+7} ${y+4}" stroke="#5c6a75" stroke-width="3"/>${X(x,d>0?y-21:y+33,18,l,`font-weight="600" ${dark?'class="w"':''}`)}</g>`}
+function term(t){const[id,l,x,y,d]=t,big=id.startsWith('sh'),dark=big||id.startsWith('src'),h=hint&&hint.includes(id),q=big?18:13;
+ return`<g class="t ${sel===id?'sel':''} ${h?'hint':''}" data-a="tap" data-v="${id}" tabindex="0" role="button" aria-label="Borne ${lab(id)}"><circle cx="${x}" cy="${y}" r="${big?28:21}" fill="#fff0"/><circle class="ring" cx="${x}" cy="${y}" r="${q}" fill="#d9dfe3" stroke="#5c6a75" stroke-width="2.5"/><path d="M${x-q*.55} ${y-q*.32}L${x+q*.55} ${y+q*.32}" stroke="#5c6a75" stroke-width="${big?4:3}"/>${X(x,d>0?y-(big?29:21):y+33,big?25:18,l,`font-weight="600" ${dark?'class="w"':''}`)}</g>`}
+/* ---------- Cola en perspectiva: punto de fuga (485,-290); k es la distancia en puestos ---------- */
+const esc=k=>1/(1+.8*k),VX=485,VY=-290,HZ='#ececea';
+function shelly(l,on){const[c,b,t]=PIEL[l.d];
+ return`<path d="M246 -6L292 -56q4-5 11-5H667q7 0 11 5L724 -6z" fill="${c}"/><path d="M246 -6L292 -56q4-5 11-5H667q7 0 11 5L724 -6z" fill="#fff" opacity=".28"/><rect x="230" y="-12" width="510" height="300" rx="20" fill="${c}"/><path d="M230 205h510v63a20 20 0 0 1-20 20h-470a20 20 0 0 1-20-20z" fill="${b}"/><path d="M250 -11h470" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><rect x="230" y="-12" width="510" height="300" rx="20" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="2"/>${X(485,58,46,SH[l.d][0],`style="fill:${t}" font-weight="600"`)}<circle cx="485" cy="100" r="11" fill="${on?'#fff':'#0005'}" stroke="${t}" stroke-width="2.5"/>${on===null?'':X(485,150,24,on?'Conectado':'Apagado',`style="fill:${t}"`)}`}
+function pose(g,k){const e=esc(k),n=+Math.max(0,k);g.setAttribute('transform',`translate(${VX} ${VY}) scale(${e}) translate(${-VX} ${-VY})`);g.lastElementChild.setAttribute('opacity',Math.min(.86,n*.19).toFixed(3));g.style.filter=n>.6?`blur(${((n-.6)*2.1).toFixed(2)}px)`:''}
+function queue(){return LV.slice(cur,cur+6).map((l,i)=>`<g class="q" data-k="${i+1}"><ellipse cx="485" cy="292" rx="275" ry="15" fill="#000" opacity=".22"/>${shelly(l,null)}<path d="M228 -10L290 -64H680L742 -10V270a20 20 0 0 1-20 20H248a20 20 0 0 1-20-20z" fill="${HZ}"/></g>`).reverse().join('')}
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+let moving=false;
+function advance(){if(moving||cur>=LV.length)return;tim.forEach(clearTimeout);tim=[];const n=cur+1;if(calm())return start(n);moving=true;live=false;sel=null;
+ document.querySelectorAll('#btns button').forEach(b=>b.disabled=true);
+ const qs=[...document.querySelectorAll('.q')],f=$('#front'),rest=$('#rest'),t0=performance.now(),D=1250;
+ const step=t=>{const p=Math.min(1,Math.max(0,(t-t0)/D)),e=p<.5?4*p*p*p:1-Math.pow(-2*p+2,3)/2;
+  rest.style.opacity=Math.max(0,1-p*4);f.setAttribute('transform',`translate(${-1250*Math.pow(p,1.7)} ${60*p}) rotate(${-7*p} 485 140)`);qs.forEach(g=>pose(g,+g.dataset.k-e));
+  if(p<1)requestAnimationFrame(step);else{moving=false;start(n)}};requestAnimationFrame(step)}
+
 function loadArt(){const o=won&&live,a=o&&on[0],b=o&&on[1],box=(x,w)=>`<rect x="${x}" y="406" width="${w}" height="60" rx="4" fill="#f3f5f6" stroke="#9aa7b1" stroke-width="1.5"/>`;
  const bulb=(x,y,v,op=1)=>`<circle cx="${x}" cy="${y}" r="88" fill="url(#gl)" opacity="${v?op:0}"/><path d="M${x} 466V${y-38}" stroke="#17242f" stroke-width="4"/><path d="M${x-22} ${y-20}q0-20 22-20t22 20z" fill="#17242f"/><circle cx="${x}" cy="${y}" r="25" fill="${v?'#fff0b8':'#b9c3ca'}" stroke="#7c8a95" stroke-width="2"/>`;
  switch(L.l){
+ case'scene':{const N=['Cine','Cena','Noche','Fuera'],C=['#5b6cc9','#ffcf5c','#33434f','#c9c9c6'],k=o?on[0]-1:-1;return`<rect x="742" y="420" width="216" height="200" rx="6" fill="#f3f5f6" stroke="#9aa7b1" stroke-width="1.5"/>${X(850,447,18,'Otros Shelly, por Wi-Fi')}${N.map((n,i)=>{const x=754+i%2*100,y=460+(i>>1)*78;return`<rect x="${x}" y="${y}" width="92" height="68" rx="4" fill="${k===i?C[i]:'#dfe4e8'}" stroke="${k===i?'#111':'#b4bec6'}" stroke-width="${k===i?3:1.5}"/>${X(x+46,y+41,20,n,k===i?`font-weight="600" ${i===0||i===2?'class="w"':''}`:'')}`}).join('')}`}
  case'lamp':return bulb(850,560,a,L.d==='dim'?on[0]/3:1)+box(780,140)+(L.d==='dim'&&o?X(850,640,20,Math.round(on[0]*100/3)+' %','font-weight="600"'):'');
  case'two':return bulb(790,560,a)+bulb(905,560,b)+box(745,210);
  case'hood':return`<path d="M800 466h100v40l50 60H750l50-60z" fill="#c3ccd2" stroke="#7f8d97" stroke-width="2"/><rect x="742" y="566" width="216" height="26" fill="#a9b5bd" stroke="#7f8d97" stroke-width="2"/><g class="${a?'spin':''}"><circle cx="850" cy="518" r="26" fill="#eef1f3" stroke="#5c6a75" stroke-width="2"/><path d="M850 518l0-22M850 518l19 11M850 518l-19 11" stroke="#5c6a75" stroke-width="8" stroke-linecap="round"/></g>${X(850,628,20,a?'184 W':'0 W','font-weight="600"')}`+box(742,216);
@@ -205,29 +234,29 @@ function draw(focus){
  $('#head').innerHTML=`<div class="n">Pantalla ${cur} de ${LV.length}</div><h2>${L.n}</h2><p style="margin-top:6px">${L.t}</p>`;
  $('.spools').innerHTML=Object.keys(CAB).filter(c=>L.dc?c!=='va':c!=='rojo'&&c!=='negro').map(c=>`<button data-a="spool" data-v="${c}" aria-pressed="${spool===c}"><i class="${c}" style="--c:${COL[c]}"></i><span>${CAB[c][0]}<br><span class="small">${CAB[c][1]}</span></span></button>`).join('');
  $('#msg').className=msg[0];$('#msg').innerHTML=`<b>${msg[1]}</b>${msg[2]}`+(won&&live?`<div style="color:#b06a00;font-size:22px" aria-label="${st.stars[cur]} estrellas">${'★'.repeat(Math.max(1,3-fails-hints))}</div>`:'');
- $('#btns').innerHTML=(won?`<button class="main" data-a="next">${cur<LV.length?'Siguiente pantalla':'Terminar'}</button>`:`<button class="main" data-a="lever">${live?'Cortar la tensión':'Dar tensión'}</button><button data-a="hint" ${live?'disabled':''}>Pista</button>`)+`<button data-a="again">Empezar de nuevo</button>`;
- const sx=L.d==='1'?355:355,sw=320,o=won&&live;
- const sy=L.s&&`<g><rect x="50" y="406" width="150" height="210" rx="8" fill="#f8f9fa" stroke="#aab5bd" stroke-width="2"/>${(L.s==='one'||L.s==='push'?[[62,126,0]]:L.s==='dbl'?[[62,61,0],[127,61,1]]:[[62,61,0],[127,61,1]]).map(([x,w,i])=>act('use',i,'Accionar '+(L.s==='push'?'pulsador':'tecla '+(i+1)),`<rect class="o" x="${x}" y="476" width="${w}" height="126" rx="5" fill="${o&&on[i]?'#fff3d1':'#fff'}" stroke="#aab5bd" stroke-width="1.5"/>${X(x+w/2,548,L.s==='ud'?30:22,L.s==='one'?'Interruptor':L.s==='push'?'Pulsador':L.s==='dbl'?i+1:i?'▼':'▲')}`)).join('')}</g>`||'';
+ $('#btns').innerHTML=(won?`<button class="main" data-a="next">${cur<LV.length?'Siguiente Shelly':'Terminar'}</button>`:`<button class="main" data-a="lever">${live?'Cortar la tensión':'Dar tensión'}</button><button data-a="hint" ${live?'disabled':''}>Pista</button>`)+(won&&auto?'<button data-a="stay">Quedarme aquí</button>':'')+`<button data-a="again">Empezar de nuevo</button>`;
+ const o=won&&live;
+ const pw=L.s==='quad'?200:150,px=L.s==='quad'?34:50,nt=L.s==='quad'?4:L.s==='one'||L.s==='push'?1:2,kw=(pw-24-(nt-1)*4)/nt;
+ const sy=L.s?`<g><rect x="${px}" y="406" width="${pw}" height="210" rx="8" fill="#f8f9fa" stroke="#aab5bd" stroke-width="2"/>${Array.from({length:nt},(_,i)=>{const x=px+12+i*(kw+4),lit=o&&(L.s==='quad'?on[0]===i+1:on[i]);return act('use',i,'Accionar '+(nt===1?'mecanismo':'tecla '+(i+1)),`<rect class="o" x="${x}" y="476" width="${kw}" height="126" rx="5" fill="${lit?'#fff3d1':'#fff'}" stroke="#aab5bd" stroke-width="1.5"/>${X(x+kw/2,548,L.s==='ud'?30:22,L.s==='one'?'Interruptor':L.s==='push'?'Pulsador':L.s==='ud'?(i?'▼':'▲'):i+1)}`)}).join('')}</g>`:'';
  const ax=L.x==='psu'?`<rect x="392" y="406" width="212" height="130" rx="5" fill="#c9d1d6" stroke="#8c99a3" stroke-width="2"/>${X(498,500,21,'Fuente 24 V','font-weight="600"')}<circle cx="498" cy="518" r="6" fill="${live&&o?'#2fa53d':'#87949d'}"/>`:L.x==='kon'?`<rect x="368" y="406" width="166" height="204" rx="5" fill="#e6eaed" stroke="#8c99a3" stroke-width="2"/>${X(451,502,21,'Contactor','font-weight="600"')}<rect x="425" y="516" width="52" height="24" rx="3" fill="${o&&on[0]?'#2fa53d':'#7c8a95'}"/>`:'';
  const el=document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#stage [data-a]'),key=el&&[el.dataset.a,el.dataset.v],keep=$('#stage').scrollLeft;
- $('#stage').innerHTML=`<svg viewBox="0 0 1000 660" preserveAspectRatio="xMidYMid meet"><defs><radialGradient id="gl"><stop offset="0" stop-color="#ffdf80"/><stop offset="1" stop-color="#ffc933" stop-opacity="0"/></radialGradient><pattern id="sl" width="20" height="13" patternUnits="userSpaceOnUse"><rect width="20" height="13" fill="#dbe0e4"/><path d="M0 12h20" stroke="#8c99a3" stroke-width="2"/></pattern></defs>
- <rect x="35" y="35" width="160" height="250" rx="6" fill="#33434f"/>${X(115,62,19,'Cuadro','class="w" font-weight="600"')}
+ $('#stage').innerHTML=`<svg viewBox="0 -236 1000 886" preserveAspectRatio="xMidYMid meet"><defs><linearGradient id="fl" x2="0" y2="1"><stop offset="0" stop-color="#ececea"/><stop offset="1" stop-color="#d2d2ce"/></linearGradient><linearGradient id="mist" x2="0" y2="1"><stop offset="0" stop-color="#ececea"/><stop offset=".7" stop-color="#ececea"/><stop offset="1" stop-color="#ececea" stop-opacity="0"/></linearGradient><radialGradient id="gl"><stop offset="0" stop-color="#ffdf80"/><stop offset="1" stop-color="#ffc933" stop-opacity="0"/></radialGradient><pattern id="sl" width="20" height="13" patternUnits="userSpaceOnUse"><rect width="20" height="13" fill="#dbe0e4"/><path d="M0 12h20" stroke="#8c99a3" stroke-width="2"/></pattern></defs>
+ <path d="M-1600 -290H2600V-60H-1600z" fill="${HZ}"/><path d="M-1600 -262H2600V292H-1600z" fill="url(#fl)"/><path d="M485 -290L150 296H820z" fill="#c9c9c6" opacity=".75"/><path d="M485 -290L176 296M485 -290L794 296" stroke="#8f8f8c" stroke-width="4" opacity=".55"/><path d="M-1600 292H2600V900H-1600z" fill="#dededb"/><path d="M-1600 292H2600v12H-1600z" fill="#b9b9b5"/>
+ <g id="qs">${queue()}</g><path d="M-1600 -420H2600V-150H-1600z" fill="url(#mist)" pointer-events="none"/><g id="front"><ellipse cx="485" cy="294" rx="280" ry="14" fill="#000" opacity=".28"/>${shelly(L,o)}</g><g id="rest"><rect x="35" y="35" width="160" height="250" rx="6" fill="#33434f"/>${X(115,62,19,'Cuadro','class="w" font-weight="600"')}
  ${act('lever','','Magnetotérmico, '+(live?'subido':'bajado'),`<rect class="o" x="72" y="76" width="86" height="132" rx="4" fill="#f5f7f8" stroke="#fff" stroke-width="1"/>${X(115,96,16,L.l==='tank'?'C16':'C10')}<rect x="98" y="104" width="34" height="72" rx="3" fill="#ccd4da"/><g id="lever" style="transform:translateY(${live?0:34}px)"><rect x="94" y="106" width="42" height="34" rx="4" fill="${live?'#c01f31':'#17242f'}"/></g>${X(115,197,16,live?'I, con tensión':'0, sin tensión')}`)}
- <rect x="${sx}" y="60" width="${sw}" height="226" rx="16" fill="#1c2227"/><rect x="${sx}" y="60" width="${sw}" height="226" rx="16" fill="none" stroke="#fff" stroke-opacity=".15" stroke-width="2"/>${X(515,112,28,SH[L.d][0],'class="w" font-weight="600"')}<circle cx="515" cy="136" r="7" fill="${o?'#38b6ff':'#46525b'}"/>
- ${X(515,168,17,o?'Conectado':'Apagado','style="fill:#aebbc5"')}
  <rect x="775" y="50" width="150" height="250" rx="20" fill="#1c2227"/><rect x="784" y="64" width="132" height="222" rx="10" fill="${o?'#eef5fb':'#5b6872'}"/>${X(850,96,19,'App',o?'font-weight="600"':'class="w" font-weight="600"')}
- ${(L.l==='two'?['Luz 1','Luz 2']:L.l==='blind'?['Subir','Bajar']:[L.l==='strip'?'Color':L.d==='dim'?'Regular':L.l==='gate'?'Mover brazo':'Encender']).map((t,i,z)=>act('use',i,'App, '+t,`<rect class="o" x="796" y="${z.length>1?116+i*78:140}" width="108" height="64" rx="8" fill="${o?(on[i]?'#ffcf5c':'#fff'):'#7d8b96'}" stroke="#94a3ae" stroke-width="1.5"/>${X(850,(z.length>1?116+i*78:140)+39,19,t,o?'':'class="w"')}`)).join('')}
- ${sy}${ax}${loadArt()}<g id="ws">${wires.map(wire).join('')}</g><path id="drag" fill="none" stroke="${COL[spool]}" stroke-width="7" stroke-linecap="round" opacity=".7" pointer-events="none"/>${Object.values(T).map(term).join('')}</svg>`;
+ ${(L.l==='two'?['Luz 1','Luz 2']:L.l==='blind'?['Subir','Bajar']:[L.l==='strip'?'Color':L.d==='dim'?'Regular':L.l==='gate'?'Mover brazo':L.l==='scene'?'Escena':'Encender']).map((t,i,z)=>act('use',L.l==='scene'?-1:i,'App, '+t,`<rect class="o" x="796" y="${z.length>1?116+i*78:140}" width="108" height="64" rx="8" fill="${o?((L.l==='scene'?on[0]:on[i])?'#ffcf5c':'#fff'):'#7d8b96'}" stroke="#94a3ae" stroke-width="1.5"/>${X(850,(z.length>1?116+i*78:140)+39,19,t,o?'':'class="w"')}`)).join('')}
+ ${sy}${ax}${loadArt()}<g id="ws">${wires.map(wire).join('')}</g><path id="drag" fill="none" stroke="${COL[spool]}" stroke-width="7" stroke-linecap="round" opacity=".7" pointer-events="none"/>${Object.values(T).map(term).join('')}</g></svg>`;document.querySelectorAll('.q').forEach(g=>pose(g,+g.dataset.k-(won?.28:0)));
  $('#stage').scrollLeft=keep;if(key){const n=[...document.querySelectorAll('#stage [data-a]')].find(e=>e.dataset.a===key[0]&&e.dataset.v===key[1]);n&&n.focus({preventScroll:true})}}
 
 /* ---------- Eventos ---------- */
 const A={tap,cut:v=>cut(+v),lever,use:v=>use(+v),hint:giveHint,again:()=>start(cur),spool:v=>{spool=v;draw();document.querySelector(`[data-v="${v}"][data-a=spool]`).focus()},lvl:v=>start(+v),
- next:()=>{if(cur<LV.length)return start(cur+1);const s=Object.values(st.stars).reduce((a,b)=>a+b,0);$('#end').hidden=false;$('#end').innerHTML=`<div role="dialog" aria-modal="true"><h2>Has conexionado los ${LV.length} montajes</h2><p>Tienes ${s} de ${LV.length*3} estrellas. ${s<LV.length*3?'Repite las pantallas en las que te falte alguna: cuentan los fallos al dar tensión y las pistas.':'Todas a la primera y sin pistas.'}</p><div class="row"><button class="main" data-a="close">Volver a las pantallas</button><button data-a="wipe">Borrar mi progreso</button></div></div>`;$('#end button').focus()},
+ stay:()=>{auto=false;msg=['ok','Pruébalo con calma','La siguiente Shelly espera a que la llames.'];draw()},next:()=>{if(cur<LV.length)return advance();const s=Object.values(st.stars).reduce((a,b)=>a+b,0);$('#end').hidden=false;$('#end').innerHTML=`<div role="dialog" aria-modal="true"><h2>Has conexionado los ${LV.length} montajes</h2><p>Tienes ${s} de ${LV.length*3} estrellas. ${s<LV.length*3?'Repite las pantallas en las que te falte alguna: cuentan los fallos al dar tensión y las pistas.':'Todas a la primera y sin pistas.'}</p><div class="row"><button class="main" data-a="close">Volver a las pantallas</button><button data-a="wipe">Borrar mi progreso</button></div></div>`;$('#end button').focus()},
  close:()=>{$('#end').hidden=true},wipe:()=>{st={open:1,stars:{}};save();$('#end').hidden=true;start(1)}};
 let drag=null,skip=0;
-document.addEventListener('click',e=>{if(Date.now()<skip&&e.target.closest('#stage'))return;const b=e.target.closest('#game [data-a]');if(b&&!b.disabled)A[b.dataset.a](b.dataset.v)});
+document.addEventListener('click',e=>{if(Date.now()<skip&&e.target.closest('#stage'))return;const b=e.target.closest('#game [data-a]');if(b&&!b.disabled&&!moving)A[b.dataset.a](b.dataset.v)});
 document.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('#stage [data-a]');if(b&&(e.key==='Enter'||e.key===' ')){e.preventDefault();A[b.dataset.a](b.dataset.v)}if(e.key==='Escape'&&sel){sel=null;draw()}});
-document.addEventListener('pointerdown',e=>{const b=e.target.closest('#stage .t');if(b&&e.pointerType==='mouse'&&e.button===0&&!live)drag={k:b.dataset.v,x:e.clientX,y:e.clientY,m:0}});
+document.addEventListener('pointerdown',e=>{const b=e.target.closest('#stage .t');if(b&&e.pointerType==='mouse'&&e.button===0&&!live&&!moving)drag={k:b.dataset.v,x:e.clientX,y:e.clientY,m:0}});
 document.addEventListener('pointermove',e=>{if(!drag)return;if(!drag.m&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<9)return;drag.m=1;const s=$('#stage svg'),p=new DOMPoint(e.clientX,e.clientY).matrixTransform(s.getScreenCTM().inverse()),a=T[drag.k];$('#drag').setAttribute('d',`M${a[2]} ${a[3]}Q${(a[2]+p.x)/2} ${Math.max(a[3],p.y)+50} ${p.x} ${p.y}`)});
 document.addEventListener('pointerup',e=>{const d=drag;drag=null;if(!d||!d.m)return;skip=Date.now()+60;sel=null;const n=document.elementFromPoint(e.clientX,e.clientY),b=n&&n.closest('#stage .t');if(b)addWire(d.k,b.dataset.v);draw()});
 start(Math.min(st.open,LV.length));
