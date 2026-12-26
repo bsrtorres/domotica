@@ -40,6 +40,7 @@ main{flex:1;display:grid;grid-template-columns:340px minmax(0,1fr)}
 .spools i.va{border-color:var(--va);border-top-color:#f2d21b;border-bottom-color:#f2d21b}
 #game .spools button[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .row{display:flex;gap:8px;flex-wrap:wrap}
+a.ficha{color:inherit;font-weight:500;text-underline-offset:3px} a.ficha:hover{color:#1f5fc4}
 #msg{border-left:5px solid var(--line);padding:3px 0 3px 12px;min-height:74px}
 #msg.bad{border-color:var(--bad)}#msg.ok{border-color:var(--ok)}#msg b{display:block;font-size:17px}
 .small{font-size:14px;color:var(--muted)}
@@ -53,7 +54,7 @@ svg text{font-family:var(--dev);fill:var(--ink)} svg .w{fill:#fff}
 #lever{transition:transform .18s}.mv{transition:all 1.6s linear}.spin{animation:s .6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes s{to{transform:rotate(360deg)}}
 .boom{animation:b .5s}@keyframes b{0%{opacity:1}100%{opacity:0}}
 #end{position:fixed;inset:0;background:#17242fcc;display:grid;place-items:center;z-index:2000;padding:16px}#end[hidden]{display:none}
-#end>div{background:var(--panel);padding:28px;max-width:470px;border-radius:4px;display:grid;gap:14px}#end h2{font:600 32px/1.1 var(--dev)}
+#end>div{max-height:92vh;overflow:auto;background:var(--panel);padding:28px;max-width:470px;border-radius:4px;display:grid;gap:14px}#end h2{font:600 32px/1.1 var(--dev)}
 @media(max-width:900px){main{display:flex;flex-direction:column}#side{display:contents}#side>*{margin:0 16px}#head{order:0;padding-top:14px}.spools{order:1;margin-top:12px!important}#stage{order:2;justify-content:flex-start;margin-top:12px}#stage{overflow-x:auto}#stage svg{width:780px;height:698px;flex:none;max-height:none}#msg{order:3;margin-top:14px!important}#btns{order:4;margin-top:12px!important}#foot{order:5;margin:12px 16px 24px!important}#map{margin-left:0}#game #map button{width:33px}#map i{font-size:9px;letter-spacing:0}}
 @media(prefers-reduced-motion:reduce){.mv,#lever{transition:none}.spin,.t.hint .ring,.boom{animation:none}}
 </style>
@@ -93,6 +94,9 @@ const SH={
  shu:['Shelly Shutter',[['N','N'],['L1','L'],['L2','L'],['S1','S1'],['S2','S2'],['O1','O1'],['O2','O2']]],
  rgbw:['Shelly Plus RGBW PM',[['P','+'],['M','⊥'],['I1','I1'],['R','R'],['G','G'],['B','B'],['W','W']]],
  pro:['Shelly Pro 1',[['N','N'],['L','L'],['S1','SW1'],['S2','SW2'],['I','I'],['O','O']]]};
+/* Ficha técnica oficial de cada módulo */
+const DOC={'1pm':'shelly-1pm-gen3','1':'shelly-1-gen3',i4:'shelly-i4-gen3','1m':'shelly-1-mini-gen3','2pm':'shelly-2pm-gen3',dim:'shelly-dimmer-gen3',pmm:'shelly-1pm-mini-gen3',shu:'shelly-shutter',rgbw:'shelly-plus-rgbw-pm',pro:'shelly-pro-1-v1'};
+const ficha=(d,t)=>`<a class="ficha" href="https://www.shelly.com/blogs/documentation/${DOC[d]}" target="_blank" rel="noopener" title="Se abre en otra pestaña">${t}</a>`;
 const SECO=['1','1m','pro']; // relé de contacto libre: I no está unido a L
 /* Color de carcasa, de los bornes y del texto de cada módulo real */
 const PIEL={'1':['#1b7fc6','#16191c','#fff'],'1pm':['#d0252d','#16191c','#fff'],'2pm':['#24282c','#0e1012','#fff'],dim:['#b7d433','#16191c','#14181b'],rgbw:['#f6cf1f','#2b8a47','#14181b'],i4:['#ee7d1a','#16191c','#14181b'],'1m':['#0b78d0','#16191c','#fff'],pmm:['#d9043f','#16191c','#fff'],shu:['#24282c','#0e1012','#fff'],pro:['#1b6fb5','#2b8a47','#fff']};
@@ -231,7 +235,7 @@ function loadArt(){const o=won&&live,a=o&&on[0],b=o&&on[1],box=(x,w)=>`<rect x="
  case'tank':return`<rect x="775" y="466" width="150" height="160" rx="26" fill="#f7f9fa" stroke="#9aa7b1" stroke-width="2"/><circle cx="850" cy="540" r="24" fill="#fff" stroke="#5c6a75" stroke-width="3"/><path class="mv" d="M850 540V522" stroke="#d62839" stroke-width="4" style="transform-origin:850px 540px;transform:rotate(${a?70:-60}deg)"/><circle cx="850" cy="592" r="8" fill="${a?'#ff7b00':'#b9c3ca'}"/>${X(850,616,16,'3000 W')}`+box(742,216)}}
 function draw(focus){
  $('#map').innerHTML=LV.map((l,i)=>{const n=i+1,k=n>st.open;return`<button data-a="lvl" data-v="${n}" ${k?'disabled':''} ${n===cur?'aria-current="step"':''} aria-label="Pantalla ${n}, ${k?'bloqueada':l.n+', '+(st.stars[n]||0)+' estrellas'}">${n}<i>${k?'<svg viewBox="0 0 12 12"><rect x="1" y="5" width="10" height="7" rx="1" fill="#51616e"/><path d="M3 5V4a3 3 0 0 1 6 0v1" fill="none" stroke="#51616e" stroke-width="1.6"/></svg>':'★'.repeat(st.stars[n]||0)}</i></button>`}).join('');
- $('#head').innerHTML=`<div class="n">Pantalla ${cur} de ${LV.length}</div><h2>${L.n}</h2><p style="margin-top:6px">${L.t}</p>`;
+ $('#head').innerHTML=`<div class="n">Pantalla ${cur} de ${LV.length}</div><h2>${L.n}</h2><p style="margin-top:6px">${L.t}</p><p style="margin-top:8px">${ficha(L.d,"Ficha técnica del "+SH[L.d][0])}</p>`;
  $('.spools').innerHTML=Object.keys(CAB).filter(c=>L.dc?c!=='va':c!=='rojo'&&c!=='negro').map(c=>`<button data-a="spool" data-v="${c}" aria-pressed="${spool===c}"><i class="${c}" style="--c:${COL[c]}"></i><span>${CAB[c][0]}<br><span class="small">${CAB[c][1]}</span></span></button>`).join('');
  $('#msg').className=msg[0];$('#msg').innerHTML=`<b>${msg[1]}</b>${msg[2]}`+(won&&live?`<div style="color:#b06a00;font-size:22px" aria-label="${st.stars[cur]} estrellas">${'★'.repeat(Math.max(1,3-fails-hints))}</div>`:'');
  $('#btns').innerHTML=(won?`<button class="main" data-a="next">${cur<LV.length?'Siguiente Shelly':'Terminar'}</button>`:`<button class="main" data-a="lever">${live?'Cortar la tensión':'Dar tensión'}</button><button data-a="hint" ${live?'disabled':''}>Pista</button>`)+(won&&auto?'<button data-a="stay">Quedarme aquí</button>':'')+`<button data-a="again">Empezar de nuevo</button>`;
@@ -251,7 +255,7 @@ function draw(focus){
 
 /* ---------- Eventos ---------- */
 const A={tap,cut:v=>cut(+v),lever,use:v=>use(+v),hint:giveHint,again:()=>start(cur),spool:v=>{spool=v;draw();document.querySelector(`[data-v="${v}"][data-a=spool]`).focus()},lvl:v=>start(+v),
- stay:()=>{auto=false;msg=['ok','Pruébalo con calma','La siguiente Shelly espera a que la llames.'];draw()},next:()=>{if(cur<LV.length)return advance();const s=Object.values(st.stars).reduce((a,b)=>a+b,0);$('#end').hidden=false;$('#end').innerHTML=`<div role="dialog" aria-modal="true"><h2>Has conexionado los ${LV.length} montajes</h2><p>Tienes ${s} de ${LV.length*3} estrellas. ${s<LV.length*3?'Repite las pantallas en las que te falte alguna: cuentan los fallos al dar tensión y las pistas.':'Todas a la primera y sin pistas.'}</p><div class="row"><button class="main" data-a="close">Volver a las pantallas</button><button data-a="wipe">Borrar mi progreso</button></div></div>`;$('#end button').focus()},
+ stay:()=>{auto=false;msg=['ok','Pruébalo con calma','La siguiente Shelly espera a que la llames.'];draw()},next:()=>{if(cur<LV.length)return advance();const s=Object.values(st.stars).reduce((a,b)=>a+b,0);$('#end').hidden=false;$('#end').innerHTML=`<div role="dialog" aria-modal="true"><h2>Has conexionado los ${LV.length} montajes</h2><p>Tienes ${s} de ${LV.length*3} estrellas. ${s<LV.length*3?'Repite las pantallas en las que te falte alguna: cuentan los fallos al dar tensión y las pistas.':'Todas a la primera y sin pistas.'}</p><p>Fichas técnicas: ${LV.map(l=>ficha(l.d,SH[l.d][0].replace('Shelly ',''))).join(', ')}.</p><div class="row"><button class="main" data-a="close">Volver a las pantallas</button><button data-a="wipe">Borrar mi progreso</button></div></div>`;$('#end button').focus()},
  close:()=>{$('#end').hidden=true},wipe:()=>{st={open:1,stars:{}};save();$('#end').hidden=true;start(1)}};
 let drag=null,skip=0;
 document.addEventListener('click',e=>{if(Date.now()<skip&&e.target.closest('#stage'))return;const b=e.target.closest('#game [data-a]');if(b&&!b.disabled&&!moving)A[b.dataset.a](b.dataset.v)});
