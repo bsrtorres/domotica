@@ -18,29 +18,40 @@ body{font:400 18px/1.5 "Barlow",system-ui,sans-serif;color:#17242f;background:#d
 .top{background:#17242f;color:#fff;padding:clamp(28px,5vw,60px) clamp(18px,5vw,72px) clamp(30px,4vw,48px)}
 h1{font:600 clamp(52px,9vw,112px)/.95 "Barlow Condensed","Arial Narrow",sans-serif}
 .top p{max-width:34em;margin-top:14px;color:#cfdae2;font-size:20px}
-.bus{height:14px;background:#2f8f3a}
-main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3vw,44px);padding:0 clamp(18px,5vw,72px) 48px}
-a.go{display:flex;flex-direction:column;color:inherit;text-decoration:none;position:relative;padding-top:44px}
-a.go::before{content:"";position:absolute;top:0;left:44px;width:10px;height:44px;background:#2f8f3a}
-a.go.ip::before{background:#1f5fc4}
-.box{background:#f6f8f9;border:2px solid #94a3ae;border-radius:5px;overflow:hidden;flex:1;display:flex;flex-direction:column}
-.box img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;object-position:top;border-bottom:2px solid #c0cbd3}
-.tx{padding:20px 24px 24px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;flex:1}
-h2{font:600 34px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}
-.tx p{max-width:36em;flex:1}
-.b{background:#17242f;color:#fff;border-radius:3px;padding:10px 20px;font-weight:600;margin-top:8px}
-a.go:hover .box{border-color:#17242f}a.go:focus-visible{outline:none}a.go:focus-visible .box{outline:4px solid #e98a00;outline-offset:3px}
+.tabs{display:flex;gap:6px;background:#17242f;padding:0 clamp(18px,5vw,72px)}
+.tabs button{font:600 30px/1 "Barlow Condensed","Arial Narrow",sans-serif;color:#cfdae2;background:#2a3b49;border:0;border-top:8px solid var(--c);border-radius:4px 4px 0 0;padding:14px 34px 16px;cursor:pointer}
+.tabs button:hover{color:#fff}
+.tabs button[aria-selected=true]{background:#d3dce2;color:#17242f}
+.tabs button:focus-visible{outline:4px solid #e98a00;outline-offset:-4px}
+.sh{--c:#3f86ea}.kn{--c:#3aa648}
+main{flex:1;padding:clamp(20px,3vw,40px) clamp(18px,5vw,72px) 44px}
+.p{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);background:#f6f8f9;border:2px solid #94a3ae;border-radius:5px;overflow:hidden;max-width:1360px}
+.p[hidden]{display:none}
+.p img{display:block;width:100%;height:100%;aspect-ratio:16/10;object-fit:cover;object-position:top}
+.tx{padding:clamp(20px,3vw,40px);display:flex;flex-direction:column;gap:14px;align-items:flex-start;justify-content:center}
+h2{font:600 clamp(34px,4vw,48px)/1.05 "Barlow Condensed","Arial Narrow",sans-serif}
+.b{background:#17242f;color:#fff;border-radius:3px;padding:12px 24px;font-weight:600;text-decoration:none;margin-top:6px}
+.b:hover{background:#2b3f50}.b:focus-visible{outline:4px solid #e98a00;outline-offset:3px}
+@media(max-width:860px){.p{grid-template-columns:1fr}.p img{height:auto}.tabs button{flex:1;padding-inline:10px}}
 footer{padding:0 clamp(18px,5vw,72px) 28px;color:#46555f;font-size:16px}
-@media(max-width:800px){main{grid-template-columns:1fr;gap:0}}
 </style>
 </head>
 <body>
 <div class="top"><h1>Domótica</h1><p>Programa una vivienda KNX y aprende a conexionar módulos Shelly sin tocar un cable real.</p></div>
-<div class="bus"></div>
+<div class="tabs" role="tablist" aria-label="Apartados">
+<button class="sh" role="tab" id="t-shelly" aria-controls="shelly-panel" aria-selected="true">Shelly</button>
+<button class="kn" role="tab" id="t-knx" aria-controls="knx-panel" aria-selected="false" tabindex="-1">KNX</button>
+</div>
 <main>
-<a class="go" href="simulador-knx.html"><div class="box"><img src="knx.jpg" width="1200" height="750" alt="Salón simulado con la luz encendida y el cuadro KNX debajo"><div class="tx"><h2>Simulador KNX</h2><p>Añade equipos, crea direcciones de grupo, vincula y descarga. Después pulsa las teclas de la casa y mira qué telegramas circulan. Incluye 8 prácticas guiadas.</p><span class="b">Abrir el simulador</span></div></div></a>
-<a class="go ip" href="juego-shelly.html"><div class="box"><img src="shelly.jpg" width="1200" height="750" alt="Shelly 2PM cableado a un pulsador y a una persiana"><div class="tx"><h2>Conexiona Shelly</h2><p>Diez montajes, del primer relé al contactor. Cablea, sube el magnetotérmico y, si funciona, pasas a la siguiente pantalla.</p><span class="b">Jugar</span></div></div></a>
+<section class="p" id="shelly-panel" role="tabpanel" aria-labelledby="t-shelly"><img src="shelly.jpg" width="1200" height="750" alt="Shelly 2PM cableado a un pulsador y a una persiana"><div class="tx"><h2>Conexiona Shelly</h2><p>Un juego de diez pantallas, del primer relé al contactor. Cablea el módulo, sube el magnetotérmico y, si funciona, pasas a la siguiente.</p><a class="b" href="juego-shelly.html">Jugar</a></div></section>
+<section class="p" id="knx-panel" role="tabpanel" aria-labelledby="t-knx" hidden><img src="knx.jpg" width="1200" height="750" alt="Salón simulado con la luz encendida y el cuadro KNX debajo"><div class="tx"><h2>Simulador KNX</h2><p>Añade equipos, crea direcciones de grupo, vincula y descarga. Después pulsa las teclas de la casa y mira qué telegramas circulan. Incluye 8 prácticas guiadas.</p><a class="b" href="simulador-knx.html">Abrir el simulador</a></div></section>
 </main>
 <footer>© 2026 Benito Sánchez</footer>
+<script>
+const ids=['shelly','knx'];
+function show(id,push){if(!ids.includes(id))id='shelly';ids.forEach(x=>{const on=x===id,t=document.getElementById('t-'+x);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(x+'-panel').hidden=!on});if(push)history.replaceState(null,'','#'+id)}
+ids.forEach((x,i)=>{const t=document.getElementById('t-'+x);t.onclick=()=>show(x,1);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=ids[(i+1)%2];show(n,1);document.getElementById('t-'+n).focus()}}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));show(location.hash.slice(1));
+</script>
 </body>
 </html>
