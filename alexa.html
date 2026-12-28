@@ -4,15 +4,279 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Alexa e interruptores virtuales · Domótica</title>
-<meta name="description" content="Maneja tus montajes con la voz y haz que Alexa avise.">
+<meta name="description" content="Crea aparatos que no existen, enlázalos con Alexa y haz que muevan los de verdad.">
 <link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="fuentes.css">
 <link rel="stylesheet" href="estilo.css">
 <link rel="stylesheet" href="extra.css">
 </head>
 <body>
-<header class="cab"><nav class="nav"><a href="index.html#alexa">Inicio</a><a href="mqtt.html">MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html" aria-current=page>Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html">Test</a></nav><h1>Alexa e interruptores virtuales</h1><p>Maneja tus montajes con la voz y haz que Alexa avise.</p></header>
+<header class="cab"><nav class="nav"><a href="index.html#alexa">Inicio</a><a href="mqtt.html">MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html" aria-current=page>Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html">Test</a></nav><h1>Alexa e interruptores virtuales</h1><p>Crea aparatos que no existen, enlázalos con Alexa y haz que muevan los de verdad.</p></header>
 <script src="cadena.js"></script>
+<style>.taller{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));margin-bottom:14px}.app{display:flex;flex-wrap:wrap;gap:14px;align-items:center;background:#e8eef6;border-radius:12px;padding:14px 16px;margin-bottom:4px}.app .bola{width:54px;height:54px;border-radius:50%;background:#b8c6d9;flex:none;transition:background .3s,box-shadow .3s}.app .bola.on{background:#ffd34d;box-shadow:0 0 0 6px #fff1bd}.app div{flex:1 1 180px}.app b{font-size:20px}.modo{border-bottom:2px solid #c5d3e6;padding-bottom:14px}</style>
+<section class="juego"><h2>Taller de interruptores virtuales</h2><p>Crea uno, úsalo y mira qué ocurre por dentro.</p>
+<div class="fila modo"><button data-m="a" aria-pressed="true">Alexa manda</button><button data-m="b" aria-pressed="false">Mi montaje avisa a Alexa</button></div>
+<div id="ma"><div class="taller"><div><label for="nom">Nombre que dirás</label><input type="text" id="nom" value="Modo noche" maxlength="30" autocomplete="off"></div><div><label for="tip">Tipo</label><select id="tip"><option value="SWITCH">Interruptor</option><option value="DIMMABLE_LIGHT_BULB">Luz regulable</option><option value="BLINDS">Persiana</option></select></div><div><label for="hac">Qué hará Node-RED</label><select id="hac"><option value="noche">Apagar la lámpara y bajar la persiana</option><option value="lamp">Encender o apagar la lámpara</option><option value="nada">Solo recordar el estado</option></select></div></div>
+<div class="fila" id="ord"></div></div>
+<div id="mb" hidden><div class="taller"><div><label for="nomb">Nombre del sensor</label><input type="text" id="nomb" value="Puerta del taller" maxlength="30" autocomplete="off"></div><div><label for="tipb">Tipo</label><select id="tipb"><option value="CONTACT_SENSOR">Sensor de contacto</option><option value="MOTION_SENSOR">Sensor de movimiento</option><option value="DOORBELL_EVENT_SOURCE">Timbre</option></select></div><div><label for="fra">La rutina dice</label><input type="text" id="fra" value="Se ha abierto el taller" maxlength="60" autocomplete="off"></div></div>
+<div class="fila" id="ordb"></div></div>
+<div class="app"><span class="bola" id="bola"></span><div><b id="an"></b><br><span id="ae"></span></div><span style="color:#4a5d7c">Así se ve en la aplicación Alexa</span></div>
+<div id="cadv"></div><p class="sale" id="salv" aria-live="polite">Pulsa un botón.</p></section>
+<script>{
+const $=i=>document.getElementById(i),A='#1f9bb5',R='#c8102e';let m='a',st=false,val=0,det=false,ult=-1e9,env;
+const TA=[{n:'Tu voz',t:'o la aplicación Alexa',c:'#4a5d7c'},{n:'Amazon',t:'entiende y avisa a la skill',c:A},{n:'Nodo virtual',t:'saca un mensaje en Node-RED',c:R},{n:'Tu flujo',t:'hace lo que has dibujado',c:'#d9a400'}],TB=[{n:'Node-RED',t:'recibe el aviso del sensor real',c:'#d9a400'},{n:'Nodo virtual',t:'cambia de estado',c:R},{n:'Amazon',t:'busca una rutina',c:A},{n:'Echo',t:'ejecuta la rutina',c:A}];
+const nombre=()=>($(m==='a'?'nom':'nomb').value.trim()||'Sin nombre'),tip=()=>$(m==='a'?'tip':'tipb').value;
+function pinta(){$('an').textContent=nombre();const t=tip(),on=m==='a'?st:det;$('bola').classList.toggle('on',on);$('ae').textContent=m==='a'?t==='SWITCH'?(st?'Encendido':'Apagado'):t==='BLINDS'?(val===0?'Cerrada':val===100?'Abierta':`Al ${val} %`):st?`Encendida al ${val} %`:'Apagada':t==='CONTACT_SENSOR'?(det?'Abierto':'Cerrado'):t==='MOTION_SENSOR'?(det?'Movimiento':'Sin movimiento'):(det?'Llamando':'En espera')}
+function botones(){const t=tip();$('ord').innerHTML=(t==='SWITCH'?[['1','enciende'],['0','apaga']]:t==='BLINDS'?[['100','abre'],['0','cierra'],['40','pon al 40 %']]:[['100','enciende'],['0','apaga'],['40','pon al 40 %']]).map(([v,x])=>`<button data-v="${v}">«Alexa, ${x}…»</button>`).join('');
+ $('ordb').innerHTML=(t==='CONTACT_SENSOR'?[['1','Se abre'],['0','Se cierra']]:t==='MOTION_SENSOR'?[['1','Hay movimiento'],['0','Ya no hay']]:[['1','Alguien llama']]).map(([v,x])=>`<button data-v="${v}">${x}</button>`).join('')}
+function modo(x){m=x;document.querySelectorAll('[data-m]').forEach(b=>b.ariaPressed=b.dataset.m===x);$('ma').hidden=x!=='a';$('mb').hidden=x!=='b';env=cadena($('cadv'),x==='a'?TA:TB);$('salv').textContent='Pulsa un botón.';botones();pinta()}
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>modo(b.dataset.m));
+for(const i of['nom','nomb'])$(i).oninput=pinta;
+$('tip').onchange=$('tipb').onchange=()=>{st=det=false;val=0;ult=-1e9;botones();pinta()};
+const fin=t=>()=>{$('salv').textContent=t};
+$('ord').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=tip(),n=nombre(),v=+b.dataset.v,on=v>0,h=$('hac').value,verbo=v===40?'pon':t==='BLINDS'?(on?'abre':'cierra'):on?'enciende':'apaga';
+ const pay=t==='SWITCH'?{powerState:on?'ON':'OFF'}:t==='BLINDS'?{percentage:v}:v===40?{brightness:40,powerState:'ON'}:{powerState:on?'ON':'OFF'};
+ if(t==='SWITCH')st=on;else{st=on;val=v}
+ const hace=h==='nada'?`guarda ${t==='BLINDS'?v+' %':on?'ON':'OFF'}`:h==='lamp'?`Shelly .50\nSwitch.Set on=${on}`:on?'Shelly .50\nSwitch.Set on=false\nShelly .52\nCover.Close':'no hace nada al apagarlo';
+ $('salv').textContent='…';env([`«Alexa, ${verbo} ${n}${v===40?' al 40 %':''}»`,`${n}:\n${on?'encender o abrir':'apagar o cerrar'}${v===40?' al 40 %':''}`,`msg.payload:\n${JSON.stringify(pay)}`,hace],()=>{pinta();fin(h==='nada'?`No se ha movido ningún aparato, pero «${n}» ha cambiado de estado. Otros flujos pueden consultarlo antes de actuar.`:h==='noche'?on?'Una sola orden ha movido dos aparatos. Por eso es virtual: no representa a ninguno en concreto.':`«${n}» queda apagado. El flujo solo actúa al encenderlo.`:'El interruptor virtual hace de mando de la lámpara real.')()})};
+$('ordb').onclick=e=>{const b=e.target.closest('button');if(!b)return;const t=tip(),n=nombre(),on=b.dataset.v==='1',f=$('fra').value.trim()||'Aviso',d=`detectionState:\n"${on?'DETECTED':'NOT_DETECTED'}"`;$('salv').textContent='…';
+ if(t==='DOORBELL_EVENT_SOURCE'){const q=30-Math.floor((performance.now()-ult)/1000);if(q>0)return env(['alguien pulsa',d,{mal:'demasiado pronto'}],fin(`Amazon solo admite una llamada de timbre cada 30 segundos. Faltan ${q}.`));ult=performance.now();det=true;setTimeout(()=>{det=false;if(m==='b')pinta()},5000);return env(['alguien pulsa',d,'rutina: «Alguien llama»',`«${f}»`],()=>{pinta();fin('A los 5 segundos el flujo devuelve el timbre a NOT_DETECTED, para que la próxima llamada cuente como un cambio.')()})}
+ if(on===det)return env(['llega el mismo aviso',{mal:'ya estaba así: no hay cambio'}],fin('Alexa reacciona a los cambios de estado. Si no cambia nada, la rutina no se repite.'));
+ det=on;if(!on)return env(['el sensor vuelve a reposo',d,{mal:'ninguna rutina para esto'}],()=>{pinta();fin('El estado se actualiza. La rutina solo está puesta para cuando se activa.')()});
+ env(['llega el aviso',d,'rutina encontrada',`«${f}»`],()=>{pinta();fin('El sensor real puede ser cualquiera: para Alexa solo existe el virtual.')()})};
+modo('a');
+}</script>
+<main class="doc">
+<h2 id="qué-es-un-interruptor-virtual">Qué es un interruptor virtual</h2>
+<p>Es un aparato que <strong>no existe físicamente</strong>, pero que Alexa ve en su lista como si fuera real. Solo tiene dos cosas: un <strong>nombre</strong> y un <strong>estado</strong>. Lo que ocurre al cambiar ese estado lo decides tú.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Interruptor de pared</th>
+<th>Interruptor virtual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Corta o deja pasar la corriente</td>
+<td>Cambia un dato: <code>ON</code> u <code>OFF</code></td>
+</tr>
+<tr>
+<td>Manda sobre lo que tiene cableado</td>
+<td>Manda sobre lo que tú programes</td>
+</tr>
+<tr>
+<td>Para añadir otro, hay que hacer obra</td>
+<td>Se crea en un minuto</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="para-qué-sirve">Para qué sirve</h2>
+<ul>
+<li><strong>Dar nombre a algo que Alexa no conoce.</strong> Un LOGO!, un relé con ESP32 o un aparato antiguo.</li>
+<li><strong>Mover varios aparatos con una orden.</strong> «Alexa, enciende Modo noche» apaga la lámpara y baja la persiana.</li>
+<li><strong>Guardar una situación.</strong> Con «Vacaciones» encendido, los demás flujos se comportan de otra forma.</li>
+<li><strong>Que Alexa reaccione.</strong> Un sensor tuyo cambia de estado y Alexa ejecuta una rutina.</li>
+</ul>
+<h2 id="los-tipos-que-hay">Los tipos que hay</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Qué le dices o qué hace</th>
+<th>Sentido</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Interruptor</strong> o enchufe</td>
+<td>«Enciende…», «apaga…»</td>
+<td>Alexa manda</td>
+</tr>
+<tr>
+<td><strong>Luz regulable</strong></td>
+<td>«Pon… al 40 %»</td>
+<td>Alexa manda</td>
+</tr>
+<tr>
+<td><strong>Persiana</strong></td>
+<td>«Abre…», «cierra…»</td>
+<td>Alexa manda</td>
+</tr>
+<tr>
+<td><strong>Escena</strong></td>
+<td>«Activa…»</td>
+<td>Alexa manda</td>
+</tr>
+<tr>
+<td><strong>Sensor de contacto</strong></td>
+<td>Puerta abierta o cerrada</td>
+<td>Tu montaje avisa</td>
+</tr>
+<tr>
+<td><strong>Sensor de movimiento</strong></td>
+<td>Hay alguien o no</td>
+<td>Tu montaje avisa</td>
+</tr>
+<tr>
+<td><strong>Timbre</strong></td>
+<td>Alguien llama</td>
+<td>Tu montaje avisa</td>
+</tr>
+</tbody>
+</table></div>
+<p>La regla: para <strong>recibir órdenes</strong>, un interruptor. Para <strong>poner en marcha una rutina</strong>, un sensor o un timbre.</p>
+<h2 id="tres-formas-de-crearlo">Tres formas de crearlo</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>A. Node-RED</th>
+<th>B. ESP32</th>
+<th>C. Una URL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Necesitas</td>
+<td>Node-RED y la skill</td>
+<td>Un ESP32 y un Echo</td>
+<td>Una cuenta en el servicio</td>
+</tr>
+<tr>
+<td>¿Hace falta un Echo?</td>
+<td>No: vale la aplicación Alexa</td>
+<td>Sí</td>
+<td>Para oír el aviso, sí</td>
+</tr>
+<tr>
+<td>¿Funciona sin cuenta externa?</td>
+<td>No</td>
+<td>Sí</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Alexa manda</td>
+<td>Sí</td>
+<td>Sí</td>
+<td>No</td>
+</tr>
+<tr>
+<td>Alexa reacciona</td>
+<td>Sí</td>
+<td>No</td>
+<td>Sí</td>
+</tr>
+<tr>
+<td>Cuándo elegirla</td>
+<td><strong>Casi siempre</strong></td>
+<td>Para aprender cómo funciona Hue</td>
+<td>Para avisos desde cualquier programa</td>
+</tr>
+</tbody>
+</table></div>
+<p>Las tres necesitan internet para entender la voz.</p>
+<h2 id="forma-a-interruptores-virtuales-en-node-red">Forma A: interruptores virtuales en Node-RED</h2>
+<p>Usa la skill <strong>Virtual Smart Home</strong>, disponible en España. El plan gratuito permite 7 aparatos virtuales.</p>
+<style>.enl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:4px 0 16px;padding:0;list-style:none}.enl li{border-top:6px solid #c5d3e6;padding-top:8px;line-height:1.25;font-size:16px;color:#4a5d7c;margin:0}.enl li.si{border-color:#14713b;color:#10264a;font-weight:600}.pas{display:grid;gap:18px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;min-height:300px}.pas h3{margin:0 0 8px!important}.pant{border:3px solid #10264a;border-radius:12px;overflow:hidden;background:#fff}.pant>b{display:block;background:#10264a;color:#fff;padding:7px 14px;font-size:16px}.pant>div{padding:14px;display:grid;gap:10px;font-size:16.5px;line-height:1.35}.cam{border:1px solid #c5d3e6;border-radius:8px;padding:7px 10px;background:#e8eef6;overflow-wrap:anywhere}.cam small{display:block;color:#4a5d7c;font-size:14.5px}.btn2{justify-self:start;background:#0f5fc9;color:#fff;border-radius:8px;padding:7px 14px;font-weight:600}.bien{background:#dff3e6;border-radius:8px;padding:9px 12px;margin:12px 0 0!important}@media(max-width:700px){.pas{grid-template-columns:minmax(0,1fr)}.enl{grid-template-columns:minmax(0,1fr)}.enl li{border-top:0;border-left:6px solid #c5d3e6;padding:3px 0 3px 10px}}</style>
+<section class="juego" id="enlazar"><h2>Crear y enlazar, pantalla a pantalla</h2><p>Como el interruptor no es un objeto, lo importante es la <b>cadena de enlaces</b>. Si falta uno, no funciona.</p>
+<ol class="enl" id="enl"></ol><div class="pas"><div id="pt"></div><div class="pant" id="pp" aria-hidden="true"></div></div>
+<div class="fila" style="margin:14px 0 0"><button id="pa">Anterior</button><button class="b1" id="ps">Siguiente</button><span id="pn" aria-live="polite"></span></div></section>
+<script>{
+const $=i=>document.getElementById(i),c=(e,v)=>`<div class="cam"><small>${e}</small>${v}</div>`,b=t=>`<span class="btn2">${t}</span>`;
+const E=['Cuenta de Amazon','Skill','Conexión de Node-RED','Interruptor virtual','Aparato real'];
+/* título, texto, comprobación, ventana, contenido, enlaces hechos */
+const P=[
+['Activa la skill','En la aplicación Alexa, busca <b>Virtual Smart Home</b> y actívala. Te pide entrar con tu cuenta de Amazon: es el permiso para que esa skill hable con tu Alexa.','La skill sale como activada. Todavía no hay ningún aparato nuevo, y es normal.','Aplicación Alexa','<b>Virtual Smart Home</b><span>Skill</span>'+b('Activar para usar'),2],
+['Crea el interruptor en Node-RED','Arrastra un nodo <b>virtual device</b> y haz doble clic. El <b>nombre</b> es lo que dirás en voz alta. El <b>tipo</b> decide qué órdenes acepta: elige <b>Switch</b>.','Ya existe, pero solo dentro de Node-RED. Alexa aún no sabe nada de él.','Node-RED · virtual device',c('Name','Modo noche')+c('Connection','Add new… ✎')+c('Type','Switch'),2],
+['Pide un código para enlazar','Pulsa el lápiz que hay junto a <b>Connection</b>. Node-RED te enseña una dirección de Amazon y un código. Es el mismo sistema que se usa para enlazar una tele.','Tienes en pantalla la dirección y el código.','Node-RED · Account Linking',c('1. Abre esta dirección','la que aparezca en pantalla')+c('2. Escribe este código','AB3-9KX (ejemplo)')+'<span>3. Espera a que aparezca tu cuenta</span>',2],
+['Escribe el código en Amazon','Abre esa dirección en el navegador, entra con <b>la misma cuenta de Amazon</b> del primer paso, escribe el código y da permiso. Si usas otra cuenta, el interruptor no aparecerá nunca en tu Alexa.','En Node-RED aparece solo el correo de tu cuenta. Entonces pulsa <b>Add</b>.','Navegador · Amazon',c('Código','AB3-9KX (ejemplo)')+b('Continuar'),3],
+['Pulsa Deploy','Cierra el nodo con <b>Done</b> y pulsa <b>Deploy</b>. En ese momento, Node-RED se conecta y presenta el interruptor a Alexa.','En la aplicación Alexa, en Dispositivos, aparece <b>Modo noche</b>. No hace falta pedirle que busque.','Aplicación Alexa · Dispositivos',c('Interruptor','Modo noche')+'<span>Nuevo dispositivo encontrado</span>',4],
+['Enlázalo con algo real','El interruptor ya funciona, pero no mueve nada. Une su salida a un <b>http request</b> que hable con el Shelly. Ese cable es lo que convierte un dato en una luz que se apaga.','Di «Alexa, enciende Modo noche». El mensaje sale del nodo y la lámpara se apaga.','Node-RED · tu flujo',c('Nodo virtual','Modo noche → ON')+'<span style="text-align:center">↓</span>'+c('switch','¿ON?')+'<span style="text-align:center">↓</span>'+c('http request','Shelly: lámpara'),5]];
+let i=0;function ver(){const[t,x,k,v,h,n]=P[i];$('enl').innerHTML=E.map((e,j)=>`<li class="${j<n?'si':''}">${e}${j<n?' ✓':''}</li>`).join('');$('pt').innerHTML=`<h3>${i+1}. ${t}</h3><p>${x}</p><p class="bien"><b>Cómo sabes que va bien:</b> ${k}</p>`;$('pp').innerHTML=`<b>${v}</b><div>${h}</div>`;$('pa').disabled=!i;$('ps').textContent=i===P.length-1?'Volver a empezar':'Siguiente';$('pn').textContent=`Paso ${i+1} de ${P.length}`}
+$('pa').onclick=()=>{i--;ver()};$('ps').onclick=()=>{i=(i+1)%P.length;ver()};ver();
+}</script>
+
+<h3 id="paso-1-activar-la-skill">Paso 1. Activar la skill</h3>
+<p>En la aplicación Alexa, busca la skill <strong>Virtual Smart Home</strong>, actívala y entra con tu cuenta de Amazon.</p>
+<h3 id="paso-2-instalar-el-nodo">Paso 2. Instalar el nodo</h3>
+<p>En Node-RED, abre el menú, elige <strong>Manage palette</strong> (Administrar paleta) y busca en la pestaña de instalar:</p>
+<pre><code>@virtual-smart-home/node-red-virtual-smart-home
+</code></pre>
+<p>Es para Node-RED 4 o posterior. Con una versión 2 o 3, instala <code>node-red-contrib-virtual-smart-home</code>.</p>
+<h3 id="paso-3-crear-el-interruptor">Paso 3. Crear el interruptor</h3>
+<ol>
+<li>Arrastra un nodo <strong>virtual device</strong> y haz doble clic.</li>
+<li>En el nombre, escribe <code>Modo noche</code>. Es lo que dirás en voz alta.</li>
+<li>En el tipo, elige <strong>Switch</strong> (interruptor).</li>
+<li>Une el nodo a un <strong>debug</strong>. El enlace con Alexa se hace en el paso siguiente.</li>
+</ol>
+<h3 id="paso-4-enlazarlo-con-tu-cuenta">Paso 4. Enlazarlo con tu cuenta</h3>
+<p>Este es el paso que más falla. Solo se hace una vez, y vale para todos los interruptores que crees después.</p>
+<ol>
+<li>Dentro del nodo, pulsa el lápiz que hay junto a <strong>Connection</strong>.</li>
+<li>Node-RED enseña una <strong>dirección de Amazon</strong> y un <strong>código</strong>.</li>
+<li>Abre esa dirección en el navegador y entra con <strong>la misma cuenta de Amazon</strong> de la skill.</li>
+<li>Escribe el código y da permiso.</li>
+<li>Vuelve a Node-RED y espera unos segundos, hasta que aparezca el correo de tu cuenta.</li>
+<li>Pulsa <strong>Add</strong> (Añadir), después <strong>Done</strong> (Hecho) y por último <strong>Deploy</strong>.</li>
+</ol>
+<p>En los siguientes interruptores, elige en <strong>Connection</strong> la que ya tienes. No crees otra.</p>
+<blockquote>
+<p>En clase, usa una cuenta de Amazon del aula, no la personal de un alumno. Todos los interruptores de esa cuenta los ve cualquiera que la use.</p>
+</blockquote>
+<p>Alexa lo encuentra sola: no hace falta pedirle que busque dispositivos.</p>
+<h3 id="paso-5-probarlo">Paso 5. Probarlo</h3>
+<p>Di «Alexa, enciende Modo noche», o púlsalo en la aplicación. En el panel de depuración aparece:</p>
+<pre><code class="language-json">{
+  &quot;powerState&quot;: &quot;ON&quot;,
+  &quot;source&quot;: &quot;alexa&quot;,
+  &quot;directive&quot;: &quot;TurnOn&quot;,
+  &quot;name&quot;: &quot;Modo noche&quot;,
+  &quot;type&quot;: &quot;SWITCH&quot;
+}
+</code></pre>
+<p>El dato que interesa es <code>msg.payload.powerState</code>, que vale <code>&quot;ON&quot;</code> u <code>&quot;OFF&quot;</code>. En una luz regulable llega además <code>brightness</code>, y en una persiana, <code>percentage</code>, los dos de 0 a 100.</p>
+<h3 id="paso-6-enlazarlo-con-un-aparato-real">Paso 6. Enlazarlo con un aparato real</h3>
+<p>Hasta aquí solo cambia un dato. Para que se mueva algo, une la salida del nodo a lo que quieras manejar. Para el modo noche:</p>
+<ol>
+<li>Un <strong>switch</strong> que deje pasar solo si <code>payload.powerState</code> es <code>ON</code>.</li>
+<li>Un <strong>http request</strong> que apague la lámpara: <code>http://IP/rpc/Switch.Set?id=0&amp;on=false</code></li>
+<li>Otro que baje la persiana: <code>http://IP/rpc/Cover.Close?id=0</code></li>
+</ol>
+<blockquote>
+<p><strong>Flujo listo para importar:</strong> <a download href="node-red-alexa.json">node-red-alexa.json</a>. Trae Lámpara, Persiana, Modo noche y un sensor de puerta, con botones para probarlo <strong>sin Alexa</strong> contra el <a download href="practicas-shelly.zip">simulador</a>. Antes de importarlo, instala el nodo del paso 2. Después, elige tu conexión en los cuatro nodos virtuales.</p>
+</blockquote>
+<h3 id="paso-7-que-alexa-reaccione">Paso 7. Que Alexa reaccione</h3>
+<ol>
+<li>Añade otro nodo <strong>virtual device</strong>, de tipo <strong>Contact Sensor</strong>, con el nombre <code>Puerta del taller</code>.</li>
+<li>Envíale este payload cuando se abra, y <code>NOT_DETECTED</code> cuando se cierre:</li>
+</ol>
+<pre><code class="language-json">{&quot;detectionState&quot;: &quot;DETECTED&quot;}
+</code></pre>
+<ol start="3">
+<li>En la aplicación Alexa, crea una <strong>rutina</strong>.</li>
+<li><strong>Cuando:</strong> hogar digital → <em>Puerta del taller</em> → se abra.</li>
+<li><strong>Acción:</strong> Alexa dice → personalizado → «Se ha abierto el taller».</li>
+<li>Elige en qué altavoz debe sonar y guarda.</li>
+</ol>
+<p>Los nombres de los menús pueden variar según la versión de la aplicación.</p>
+<p>Tres límites que conviene saber:</p>
+<ul>
+<li>Alexa reacciona a los <strong>cambios</strong>. Dos <code>DETECTED</code> seguidos cuentan como uno.</li>
+<li>El <strong>timbre</strong> admite una llamada cada 30 segundos, y hay que devolverlo a <code>NOT_DETECTED</code>.</li>
+<li>No envíes datos sin parar, por ejemplo una medida cada segundo: el servicio puede bloquear la cuenta.</li>
+</ul>
+<blockquote>
+<p>Si Node-RED pasa 30 días sin conectarse, el servicio borra los aparatos y hay que crear la conexión otra vez. Tenlo en cuenta después de las vacaciones.</p>
+</blockquote>
+<h2 id="forma-b-un-esp32-que-imita-a-philips-hue">Forma B: un ESP32 que imita a Philips Hue</h2>
+<p>Alexa sabe hablar con el Bridge de <a href="philips-hue.html">Philips Hue</a>. La librería <strong>Espalexa</strong> hace que el ESP32 imite uno. Alexa le envía las mismas órdenes <code>PUT</code> que ya conoces, y el ESP32 las convierte en lo que quieras.</p>
+<ul>
+<li>No hace falta crear cuentas ni instalar skills.</li>
+<li>Las órdenes van por tu propia red. Internet solo hace falta para que Alexa entienda la voz.</li>
+<li>Necesitas un <strong>altavoz Echo de verdad</strong>. La aplicación del móvil sola probablemente no lo encuentre.</li>
+</ul>
 <section class="juego"><h2>Alexa virtual</h2><p>Escribe lo que le dirías al altavoz, o usa un ejemplo, y mira qué viaja en cada tramo. Hay dos aparatos: la <b>lámpara</b> y la <b>persiana</b>.</p>
 <div class="fila"><label for="fr">Alexa,</label><input id="fr" type="text" value="enciende la lámpara" style="flex:1 1 220px;width:auto" autocomplete="off"><button class="b1" id="di">Decir</button></div><div class="fila" id="ej"></div>
 <div id="cad"></div><p class="sale" id="sal" aria-live="polite">Pulsa Decir.</p></section>
@@ -35,37 +299,7 @@ function di(){const f=$('fr').value.trim().replace(/^alexa[,\s]*/i,''),s=sin(f),
  fin(lam?n!==null&&a>0?'La lámpara de este Shelly solo se enciende o se apaga, así que el programa ignora el porcentaje.':'El Echo cree que habla con un Hue. El ESP32 traduce el PUT en un GET para el Shelly.':'Alexa habla de brillo, y el ESP32 lo usa como posición de la persiana.'))}
 $('di').onclick=di;$('fr').onkeydown=e=>{if(e.key==='Enter')di()};$('ej').onclick=e=>{const b=e.target.closest('button');if(b){$('fr').value=b.textContent;di()}};
 }</script>
-<main class="doc">
-<h2 id="qué-es-un-interruptor-virtual">Qué es un interruptor virtual</h2>
-<p>Es un aparato que <strong>no existe físicamente</strong>, pero que Alexa ve como si fuera real. Hay dos formas de usarlo:</p>
-<div class="tabla"><table>
-<thead>
-<tr>
-<th></th>
-<th>Quién manda</th>
-<th>Ejemplo</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td><strong>1</strong></td>
-<td>Alexa manda sobre tu montaje</td>
-<td>«Alexa, enciende la lámpara»</td>
-</tr>
-<tr>
-<td><strong>2</strong></td>
-<td>Tu montaje manda sobre Alexa</td>
-<td>Un sensor detecta a alguien y Alexa lo dice en voz alta</td>
-</tr>
-</tbody>
-</table></div>
-<h2 id="forma-1-el-esp32-se-hace-pasar-por-un-hue">Forma 1: el ESP32 se hace pasar por un Hue</h2>
-<p>Alexa sabe hablar con el Bridge de <a href="philips-hue.html">Philips Hue</a>. La librería <strong>Espalexa</strong> hace que el ESP32 imite uno. Alexa le envía las mismas órdenes <code>PUT</code> que ya conoces, y el ESP32 las convierte en lo que quieras.</p>
-<ul>
-<li>No hace falta crear cuentas ni instalar skills.</li>
-<li>Las órdenes van por tu propia red. Internet solo hace falta para que Alexa entienda la voz.</li>
-<li>Necesitas un <strong>altavoz Echo de verdad</strong>. La aplicación del móvil sola probablemente no lo encuentre.</li>
-</ul>
+
 <h3 id="preparar-la-librería">Preparar la librería</h3>
 <p>Descarga Espalexa desde su <a href="https://github.com/Aircoookie/Espalexa">página de GitHub</a> con <strong>Code → Download ZIP</strong>. En Arduino, ve a <strong>Programa → Incluir librería → Añadir biblioteca .ZIP</strong>.</p>
 <blockquote>
@@ -129,30 +363,75 @@ void loop() {
 <blockquote>
 <p>Este sistema imita a Hue, no es algo oficial de Amazon. Con algunos Echo recientes puede dejar de funcionar. Vale para aprender, no para una instalación que tenga que durar.</p>
 </blockquote>
-<p><strong>Con Node-RED:</strong> el nodo <code>node-red-contrib-amazon-echo</code> hace lo mismo sin ESP32.</p>
-<h2 id="forma-2-que-tu-montaje-ponga-en-marcha-a-alexa">Forma 2: que tu montaje ponga en marcha a Alexa</h2>
-<p>Aquí se usa un servicio de internet que te da un interruptor virtual con su propia dirección. Al abrir esa URL, Alexa ejecuta una rutina.</p>
+<h2 id="forma-c-poner-en-marcha-una-rutina-abriendo-una-url">Forma C: poner en marcha una rutina abriendo una URL</h2>
+<p>Aquí el interruptor virtual es un timbre con su propia dirección. Al abrirla, Alexa ejecuta la rutina. Vale cualquier programa que sepa hacer una petición HTTP.</p>
 <ol>
-<li>Crea un disparador en <a href="https://www.virtualsmarthome.xyz/url_routine_trigger/">Virtual Smart Home</a> o en <a href="https://voicemonkey.io">Voice Monkey</a>.</li>
-<li>Activa su skill en la aplicación Alexa y busca dispositivos.</li>
-<li>Crea una rutina. <strong>Cuando:</strong> se active ese disparador. <strong>Acción:</strong> que Alexa diga una frase.</li>
-<li>Pide la URL desde Node-RED, con un nodo <strong>http request</strong>, o desde el ESP32.</li>
+<li>Entra en <a href="https://www.virtualsmarthome.xyz/url_routine_trigger/">URL Routine Trigger</a> con tu cuenta de Amazon.</li>
+<li>Crea un disparador, por ejemplo <code>Pasillo</code>. La página te da su URL.</li>
+<li>En la aplicación Alexa, activa la skill <strong>URL Routine Trigger</strong> y busca dispositivos. Aparece como un timbre.</li>
+<li>Crea la rutina. <strong>Cuando:</strong> se pulse el timbre <em>Pasillo</em>. <strong>Acción:</strong> Alexa dice «Hay alguien en el pasillo».</li>
+<li>Abre la URL en el navegador para probarla. Después, pídela desde Node-RED con un <strong>http request</strong> o desde el ESP32.</li>
 </ol>
+<p><a href="https://voicemonkey.io">Voice Monkey</a> hace lo mismo y además permite cambiar la frase en cada llamada.</p>
 <blockquote>
-<p><strong>Esa URL es una llave.</strong> Quien la tenga puede activar tu rutina: no la publiques ni la dejes en un programa compartido. No la uses para abrir puertas ni para nada relacionado con la seguridad.</p>
+<p><strong>Esa URL es una llave.</strong> Quien la tenga puede activar tu rutina: no la publiques ni la dejes en un programa compartido.</p>
 </blockquote>
-<h2 id="ejercicios">Ejercicios</h2>
+<h2 id="si-no-funciona">Si no funciona</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Qué pasa</th>
+<th>Qué mirar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El aparato no aparece en Alexa</td>
+<td>Que la skill y Node-RED usen la misma cuenta de Amazon</td>
+</tr>
+<tr>
+<td>«No encuentro ese dispositivo»</td>
+<td>El nombre: corto, fácil de decir y sin repetirse en otro aparato o habitación</td>
+</tr>
+<tr>
+<td>Alexa dice «vale» y no pasa nada</td>
+<td>El <strong>debug</strong> del nodo virtual. Si llega el mensaje, el fallo está en tu flujo</td>
+</tr>
+<tr>
+<td>La rutina no salta</td>
+<td>Que el estado haya cambiado de verdad y que la rutina tenga un altavoz elegido</td>
+</tr>
+<tr>
+<td>El aparato reaparece después de borrarlo</td>
+<td>Bórralo en Node-RED y pulsa <strong>Deploy</strong>, no en la aplicación</td>
+</tr>
+<tr>
+<td>Sale como desconectado</td>
+<td>Que Node-RED esté en marcha y tenga internet</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>No uses la voz para nada peligroso.</strong> Ni puertas de acceso, ni máquinas, ni estufas. Cualquiera que grite cerca del altavoz podría activarlas. Y deja siempre un mando físico, por si falla internet.</p>
+</blockquote>
+<h2 id="práctica">Práctica</h2>
 <ol>
-<li>¿Qué método HTTP usa el Echo para encender un Hue, y cuál usa el ESP32 para encender el Shelly?</li>
-<li>Dices «pon la persiana al 50 %» y sube del todo. ¿Dónde mirarías primero?</li>
-<li>Se corta internet. ¿Funciona la voz? ¿Y el botón físico del Shelly?</li>
+<li>Crea el interruptor virtual <strong>Aula</strong> y haz que encienda y apague la lámpara del simulador.</li>
+<li>Conviértelo en luz regulable. ¿Qué dato nuevo llega en el mensaje?</li>
+<li>Crea <strong>Vacaciones</strong>, que no mueva nada y solo guarde su estado. Haz que el sensor de la puerta avise <strong>solo</strong> si está encendido.</li>
+<li>Un compañero envía <code>DETECTED</code> cada vez que se abre la puerta, y la rutina solo salta la primera vez. ¿Qué le falta?</li>
+<li>¿Qué método HTTP usa el Echo con el ESP32 de la forma B, y cuál usa el ESP32 con el Shelly?</li>
+<li>Se corta internet. ¿Qué deja de funcionar y qué no?</li>
 </ol>
 <details>
 <summary><strong>Soluciones</strong></summary>
 <ol>
+<li>Nodo virtual de tipo <strong>Switch</strong> → <strong>change</strong> que convierta <code>ON</code> en <code>true</code> y <code>OFF</code> en <code>false</code> → <strong>http request</strong> con <code>on={{{payload}}}</code>.</li>
+<li><code>brightness</code>, de 0 a 100, cuando pides un porcentaje.</li>
+<li>Del nodo virtual a un <strong>change</strong> que guarde <code>flow.vacaciones</code>. Antes del aviso, un <strong>switch</strong> que compruebe si <code>flow.vacaciones</code> es <code>ON</code>.</li>
+<li>Enviar <code>NOT_DETECTED</code> al cerrarse. Sin eso, el estado no cambia.</li>
 <li>El Echo usa <code>PUT</code>. El ESP32, en este programa, usa <code>GET</code>.</li>
-<li>En el monitor serie: ahí se ve qué posición ha calculado el programa y qué ha contestado el Shelly.</li>
-<li>La voz no, porque Alexa la interpreta en internet. El botón del Shelly sí. Por eso siempre hay que dejar un mando físico.</li>
+<li>Dejan de funcionar la voz y las formas A y C. Sigue funcionando todo lo que va por la red local: Node-RED con los Shelly, y los botones físicos.</li>
 </ol>
 </details>
 </main>

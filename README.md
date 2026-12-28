@@ -11,7 +11,7 @@
 - `sensores-pnp-npn.html` y `apuntes-sensores.pdf`: conexión de sensores a un LOGO! 24RCE.
 - `mqtt.html`, `node-red.html`, `esphome.html`, `alexa.html`, `home-assistant.html`: apuntes con zona interactiva.
 - `logo.html`, `grafcet-animaciones.html`, `logo-marcha-paro.html`, `contactores.html`, `logo-node-red.json`: LOGO!, GRAFCET y contactores.
-- `proyecto.html`, `pasillo.yaml`, `node-red-pasillo.json`: proyecto final. `node-red-shelly.json`: flujo de HTTP.
+- `proyecto.html`, `pasillo.yaml`, `node-red-pasillo.json`: proyecto final. `node-red-shelly.json`: flujo de HTTP. `node-red-alexa.json`: interruptores virtuales.
 - `test.html`: 40 preguntas en ocho temas.
 - `cadena.js` y `extra.css`: zonas interactivas.
 - `fuentes.css` y `estilo.css`: tipografía y estilo comunes de las páginas de HTTP y sensores.

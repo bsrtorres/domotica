@@ -1,0 +1,507 @@
+[
+ {
+  "id": "a1",
+  "type": "tab",
+  "label": "Alexa: interruptores virtuales",
+  "disabled": false,
+  "info": ""
+ },
+ {
+  "id": "k0",
+  "type": "comment",
+  "z": "a1",
+  "x": 430,
+  "y": 40,
+  "wires": [],
+  "name": "1. Elige tu conexión en los 4 nodos virtuales. 2. Con Shelly reales, cambia 127.0.0.1:8080 por sus IP",
+  "info": ""
+ },
+ {
+  "id": "k1",
+  "type": "comment",
+  "z": "a1",
+  "x": 160,
+  "y": 90,
+  "wires": [],
+  "name": "«Alexa, enciende Lámpara»",
+  "info": ""
+ },
+ {
+  "id": "v1",
+  "type": "vsh-virtual-device",
+  "z": "a1",
+  "x": 130,
+  "y": 130,
+  "wires": [
+   [
+    "c1"
+   ]
+  ],
+  "name": "Lámpara",
+  "topic": "alexa/lampara",
+  "connection": "",
+  "template": "SWITCH",
+  "passthrough": false,
+  "diff": false,
+  "filter": false
+ },
+ {
+  "id": "t1",
+  "type": "inject",
+  "z": "a1",
+  "x": 130,
+  "y": 170,
+  "wires": [
+   [
+    "c1"
+   ]
+  ],
+  "name": "Probar ON",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"powerState\": \"ON\"}",
+  "payloadType": "json"
+ },
+ {
+  "id": "t2",
+  "type": "inject",
+  "z": "a1",
+  "x": 130,
+  "y": 210,
+  "wires": [
+   [
+    "c1"
+   ]
+  ],
+  "name": "Probar OFF",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"powerState\": \"OFF\"}",
+  "payloadType": "json"
+ },
+ {
+  "id": "c1",
+  "type": "change",
+  "z": "a1",
+  "x": 370,
+  "y": 150,
+  "wires": [
+   [
+    "h1"
+   ]
+  ],
+  "name": "ON a true, OFF a false",
+  "rules": [
+   {
+    "t": "set",
+    "p": "payload",
+    "pt": "msg",
+    "to": "payload.powerState = \"ON\"",
+    "tot": "jsonata"
+   }
+  ],
+  "action": "",
+  "property": "",
+  "reg": false,
+  "from": "",
+  "to": ""
+ },
+ {
+  "id": "h1",
+  "type": "http request",
+  "z": "a1",
+  "x": 610,
+  "y": 150,
+  "wires": [
+   [
+    "d1"
+   ]
+  ],
+  "name": "Shelly: lámpara",
+  "method": "GET",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "http://127.0.0.1:8080/rpc/Switch.Set?id=0&on={{{payload}}}",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": []
+ },
+ {
+  "id": "d1",
+  "type": "debug",
+  "z": "a1",
+  "x": 810,
+  "y": 150,
+  "wires": [],
+  "name": "Respuesta",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": false,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "",
+  "statusType": "auto"
+ },
+ {
+  "id": "k2",
+  "type": "comment",
+  "z": "a1",
+  "x": 240,
+  "y": 270,
+  "wires": [],
+  "name": "«Alexa, abre Persiana» o «pon Persiana al 40 %»",
+  "info": ""
+ },
+ {
+  "id": "v2",
+  "type": "vsh-virtual-device",
+  "z": "a1",
+  "x": 130,
+  "y": 310,
+  "wires": [
+   [
+    "h2"
+   ]
+  ],
+  "name": "Persiana",
+  "topic": "alexa/persiana",
+  "connection": "",
+  "template": "BLINDS",
+  "passthrough": false,
+  "diff": false,
+  "filter": false
+ },
+ {
+  "id": "t3",
+  "type": "inject",
+  "z": "a1",
+  "x": 130,
+  "y": 350,
+  "wires": [
+   [
+    "h2"
+   ]
+  ],
+  "name": "Probar 40 %",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"percentage\": 40}",
+  "payloadType": "json"
+ },
+ {
+  "id": "h2",
+  "type": "http request",
+  "z": "a1",
+  "x": 610,
+  "y": 310,
+  "wires": [
+   [
+    "d1"
+   ]
+  ],
+  "name": "Shelly: persiana",
+  "method": "GET",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "http://127.0.0.1:8080/rpc/Cover.GoToPosition?id=0&pos={{{payload.percentage}}}",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": []
+ },
+ {
+  "id": "k3",
+  "type": "comment",
+  "z": "a1",
+  "x": 300,
+  "y": 410,
+  "wires": [],
+  "name": "«Alexa, enciende Modo noche»: apaga la lámpara y baja la persiana",
+  "info": ""
+ },
+ {
+  "id": "v3",
+  "type": "vsh-virtual-device",
+  "z": "a1",
+  "x": 140,
+  "y": 450,
+  "wires": [
+   [
+    "g1"
+   ]
+  ],
+  "name": "Modo noche",
+  "topic": "alexa/noche",
+  "connection": "",
+  "template": "SWITCH",
+  "passthrough": false,
+  "diff": false,
+  "filter": false
+ },
+ {
+  "id": "t4",
+  "type": "inject",
+  "z": "a1",
+  "x": 130,
+  "y": 490,
+  "wires": [
+   [
+    "g1"
+   ]
+  ],
+  "name": "Probar ON",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"powerState\": \"ON\"}",
+  "payloadType": "json"
+ },
+ {
+  "id": "t5",
+  "type": "inject",
+  "z": "a1",
+  "x": 130,
+  "y": 530,
+  "wires": [
+   [
+    "g1"
+   ]
+  ],
+  "name": "Probar OFF",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"powerState\": \"OFF\"}",
+  "payloadType": "json"
+ },
+ {
+  "id": "g1",
+  "type": "change",
+  "z": "a1",
+  "x": 360,
+  "y": 470,
+  "wires": [
+   [
+    "s1"
+   ]
+  ],
+  "name": "Guardar en flow.noche",
+  "rules": [
+   {
+    "t": "set",
+    "p": "noche",
+    "pt": "flow",
+    "to": "payload.powerState",
+    "tot": "msg"
+   }
+  ],
+  "action": "",
+  "property": "",
+  "reg": false,
+  "from": "",
+  "to": ""
+ },
+ {
+  "id": "s1",
+  "type": "switch",
+  "z": "a1",
+  "x": 540,
+  "y": 470,
+  "wires": [
+   [
+    "c2",
+    "c3"
+   ]
+  ],
+  "name": "¿ON?",
+  "property": "payload.powerState",
+  "propertyType": "msg",
+  "rules": [
+   {
+    "t": "eq",
+    "v": "ON",
+    "vt": "str"
+   }
+  ],
+  "checkall": "true",
+  "repair": false,
+  "outputs": 1
+ },
+ {
+  "id": "c2",
+  "type": "change",
+  "z": "a1",
+  "x": 710,
+  "y": 450,
+  "wires": [
+   [
+    "h1"
+   ]
+  ],
+  "name": "Lámpara: false",
+  "rules": [
+   {
+    "t": "set",
+    "p": "payload",
+    "pt": "msg",
+    "to": "false",
+    "tot": "bool"
+   }
+  ],
+  "action": "",
+  "property": "",
+  "reg": false,
+  "from": "",
+  "to": ""
+ },
+ {
+  "id": "c3",
+  "type": "change",
+  "z": "a1",
+  "x": 710,
+  "y": 490,
+  "wires": [
+   [
+    "h2"
+   ]
+  ],
+  "name": "Persiana: 0",
+  "rules": [
+   {
+    "t": "set",
+    "p": "payload",
+    "pt": "msg",
+    "to": "{\"percentage\":0}",
+    "tot": "json"
+   }
+  ],
+  "action": "",
+  "property": "",
+  "reg": false,
+  "from": "",
+  "to": ""
+ },
+ {
+  "id": "k4",
+  "type": "comment",
+  "z": "a1",
+  "x": 230,
+  "y": 590,
+  "wires": [],
+  "name": "Tu montaje avisa a Alexa: úsalo en una rutina",
+  "info": ""
+ },
+ {
+  "id": "t6",
+  "type": "inject",
+  "z": "a1",
+  "x": 150,
+  "y": 630,
+  "wires": [
+   [
+    "v4"
+   ]
+  ],
+  "name": "Se abre la puerta",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"detectionState\": \"DETECTED\"}",
+  "payloadType": "json"
+ },
+ {
+  "id": "t7",
+  "type": "inject",
+  "z": "a1",
+  "x": 120,
+  "y": 670,
+  "wires": [
+   [
+    "v4"
+   ]
+  ],
+  "name": "Se cierra",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"detectionState\": \"NOT_DETECTED\"}",
+  "payloadType": "json"
+ },
+ {
+  "id": "v4",
+  "type": "vsh-virtual-device",
+  "z": "a1",
+  "x": 400,
+  "y": 650,
+  "wires": [
+   []
+  ],
+  "name": "Puerta del taller",
+  "topic": "alexa/puerta",
+  "connection": "",
+  "template": "CONTACT_SENSOR",
+  "passthrough": false,
+  "diff": false,
+  "filter": false
+ }
+]

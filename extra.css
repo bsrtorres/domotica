@@ -17,3 +17,5 @@
 .pz.mal{background:#fde8e6;border-color:#b3261e}
 .sale{background:#10264a;color:#eaf1fb;border-radius:10px;padding:12px 16px;margin:0;min-height:52px;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:760px){.cadena{grid-auto-flow:row;grid-auto-columns:auto;gap:22px}.pz{min-height:96px}.pz+.pz::before{left:50%;top:-22px;margin:0 0 0 -8px;border:8px solid transparent;border-top:12px solid #9db2ce}}
+.doc .juego{border:2px solid #c5d3e6;padding:clamp(12px,2.5vw,22px);margin:20px 0}.doc .juego h2{margin:0 0 6px}.doc .cadena{gap:22px}.doc .pz+.pz::before{left:-24px}.juego [hidden]{display:none}
+@media(max-width:760px){.doc .pz+.pz::before{left:50%}}
