@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador Shelly y Hue · Domótica</title>
+<meta name="description" content="Maneja aparatos Shelly y Philips Hue simulados y mira cada petición HTTP.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+<style>
+:root{--bg:#e8eef6;--surface:#fff;--border:#c5d3e6;--text:#10264a;--muted:#4a5d7c;--accent:#0f5fc9;--accent-text:#fff;--ok:#14713b;--err:#b3261e;--code-bg:#dfe7f1;--radius:16px}
+main{max-width:1360px;margin:auto;padding:clamp(16px,3vw,32px) clamp(16px,4vw,48px) 40px;display:grid;gap:16px}
+main h2{font:600 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;color:#0b3f8c}
+.panel, .card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1rem 1.1rem;
+}
+.panel > summary { cursor: pointer; font-weight: 600; }
+.hint { color: var(--muted); font-size: .9rem; margin: .6rem 0; }
+
+input[type=text], select {
+  font: inherit; color: inherit; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 8px; padding: .45rem .6rem; min-width: 0;
+}
+input[type=text]:focus-visible, select:focus-visible, button:focus-visible,
+input[type=range]:focus-visible, input[type=color]:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 2px;
+}
+
+.cards { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); align-items: start; }
+.card header { display: flex; justify-content: space-between; align-items: center; margin-bottom: .75rem; }
+
+
+.state { text-align: center; font-weight: 600; margin: .5rem 0 .9rem; min-height: 1.5em; }
+.row { display: flex; gap: .5rem; flex-wrap: wrap; margin-bottom: .5rem; }
+.row .btn { flex: 1 1 auto; }
+
+.btn {
+  font: inherit; cursor: pointer; color: var(--text); background: var(--surface);
+  border: 1px solid var(--border); border-radius: 8px; padding: .55rem .9rem; min-height: 44px;
+}
+.btn:hover { border-color: var(--accent); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.btn.small { min-height: 0; padding: .25rem .7rem; font-size: .85rem; }
+.btn:disabled { opacity: .5; cursor: progress; }
+
+.field { display: grid; gap: .25rem; margin-top: .8rem; }
+.field label { font-size: .85rem; color: var(--muted); }
+.field output { color: var(--text); font-weight: 600; }
+input[type=range] { width: 100%; accent-color: var(--accent); min-height: 28px; }
+input[type=color] { width: 100%; height: 44px; padding: 2px; background: var(--bg); border: 1px solid var(--border); border-radius: 8px; cursor: pointer; }
+.swatches { display: flex; gap: .5rem; margin-top: .4rem; }
+.swatches button {
+  flex: 1; height: 32px; border-radius: 8px; border: 2px solid var(--border);
+  background: var(--c); cursor: pointer;
+}
+.swatches button:hover { border-color: var(--text); }
+
+/* Bombilla: el color y el brillo los pone app.js con variables CSS */
+.bulb-wrap { display: grid; place-items: center; padding: .5rem 0; }
+.bulb {
+  --glow: transparent; --lum: 1;
+  width: 84px; height: 84px; border-radius: 50%;
+  background: var(--glow, transparent);
+  border: 3px solid var(--border);
+  box-shadow: 0 0 calc(34px * var(--lum)) calc(6px * var(--lum)) var(--glow);
+  transition: background .25s, box-shadow .25s;
+}
+.bulb.off { background: var(--code-bg); box-shadow: none; }
+
+/* Persiana: las lamas tapan la ventana desde arriba */
+.window {
+  position: relative; height: 120px; width: 140px; margin: .5rem auto;
+  border: 5px solid var(--border); border-radius: 6px; overflow: hidden;
+  background: linear-gradient(#8fc7ff, #d9efff);
+}
+.slats {
+  position: absolute; inset: 0 0 auto 0; height: 0%;
+  background: repeating-linear-gradient(#9aa3ad 0 8px, #7f8893 8px 10px);
+  border-bottom: 4px solid #5d6673; transition: height .9s linear;
+}
+
+/* Registro */
+.log-head { display: flex; justify-content: space-between; align-items: center; }
+.log { list-style: none; margin: 0; padding: 0; max-height: 340px; overflow: auto; font-size: .82rem; }
+.log li { border-top: 1px solid var(--border); padding: .45rem 0; }
+.log .line { display: flex; gap: .6rem; flex-wrap: wrap; }
+.log .time { color: var(--muted); }
+.log .url { word-break: break-all; }
+.log .status.ok { color: var(--ok); font-weight: 700; }
+.log .status.err { color: var(--err); font-weight: 700; }
+.log pre { margin: .3rem 0 0; color: var(--muted); white-space: pre-wrap; word-break: break-all; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bulb, .slats { transition: none; }
+}
+
+.cards{grid-template-columns:minmax(0,1fr)}
+@media(min-width:620px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:1080px){.cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.log pre{background:var(--code-bg);color:var(--text);padding:8px 10px}
+.row .btn{padding-inline:8px}
+.card,.panel{min-width:0}.ip{color:var(--muted);font-size:15px;margin:0}
+.log{font-size:14px}.hint{font-size:16px}.field label{font-size:16px}
+select,input[type=text],textarea{font:inherit;color:inherit;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:8px 10px;min-height:44px;width:100%;min-width:0}
+.card header{gap:10px;align-items:flex-start}.card header select{width:auto;flex:none}
+.boton{margin-top:14px}
+#pet{display:grid;gap:12px;margin-top:10px}#pet .l{display:grid;gap:10px;grid-template-columns:110px minmax(0,1fr) auto}
+textarea,#url{font-family:ui-monospace,Consolas,monospace;font-size:16px}
+.dos{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.dos>*{min-width:0}.dos pre{margin:4px 0 0;min-height:120px;white-space:pre-wrap;overflow-wrap:anywhere}
+label{font-weight:600}
+@media(max-width:560px){#pet .l{grid-template-columns:100px minmax(0,1fr)}#pet .l input{grid-column:1/-1;grid-row:2}}
+</style>
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#http">Inicio</a><a href="simulador-shelly.html" aria-current=page>Simulador</a><a href="http-teoria.html">Teoría HTTP</a><a href="http-practicas.html">Prácticas HTTP</a><a href="shelly-manejo.html">Manejo de Shelly</a><a href="philips-hue.html">Philips Hue</a></nav><h1>Simulador Shelly y Hue</h1><p>Pulsa los botones o escribe tus propias peticiones. Todo ocurre dentro de esta página: no se envía nada a la red ni hace falta ningún aparato.</p></header>
+<main>
+    <section class="cards" aria-label="Aparatos simulados">
+<!-- Lámpara normal -->
+      <article class="card" id="card-lamp">
+        <header>
+          <div><h2>Lámpara</h2><span class="ip">Shelly · 192.168.1.50</span></div><select id="gen-lamp" data-dev="lamp" data-field="gen" aria-label="Versión de Lámpara"><option value="1">Gen1</option><option value="2">Gen2+</option></select>
+        </header>
+        <div class="bulb-wrap"><div class="bulb" id="lamp-bulb"></div></div>
+        <p class="state" id="lamp-state">—</p>
+        <div class="row">
+          <button type="button" class="btn primary" data-act="lamp:on">Encender</button>
+          <button type="button" class="btn" data-act="lamp:off">Apagar</button>
+          <button type="button" class="btn" data-act="lamp:toggle">Alternar</button>
+        </div>
+      </article>
+
+      <!-- Lámpara RGBW -->
+      <article class="card" id="card-rgbw">
+        <header>
+          <div><h2>Lámpara RGBW</h2><span class="ip">Shelly · 192.168.1.51</span></div><select id="gen-rgbw" data-dev="rgbw" data-field="gen" aria-label="Versión de Lámpara RGBW"><option value="1">Gen1</option><option value="2">Gen2+</option></select>
+        </header>
+        <div class="bulb-wrap"><div class="bulb" id="rgbw-bulb"></div></div>
+        <p class="state" id="rgbw-state">—</p>
+
+        <div class="row">
+          <button type="button" class="btn primary" data-act="rgbw:on">Encender</button>
+          <button type="button" class="btn" data-act="rgbw:off">Apagar</button>
+        </div>
+
+        <div class="field">
+          <label for="rgbw-color">Color</label>
+          <input id="rgbw-color" type="color" value="#ffffff">
+          <div class="swatches" id="rgbw-presets" role="group" aria-label="Colores rápidos">
+            <button type="button" style="--c:#ff0000" data-color="#ff0000" aria-label="Rojo"></button>
+            <button type="button" style="--c:#ff8000" data-color="#ff8000" aria-label="Naranja"></button>
+            <button type="button" style="--c:#00ff00" data-color="#00ff00" aria-label="Verde"></button>
+            <button type="button" style="--c:#0000ff" data-color="#0000ff" aria-label="Azul"></button>
+            <button type="button" style="--c:#8000ff" data-color="#8000ff" aria-label="Violeta"></button>
+            <button type="button" style="--c:#ff00c8" data-color="#ff00c8" aria-label="Rosa"></button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="rgbw-white">Blanco <output id="rgbw-white-out">0</output></label>
+          <input id="rgbw-white" type="range" min="0" max="255" value="0">
+        </div>
+        <div class="field">
+          <label for="rgbw-bright">Brillo <output id="rgbw-bright-out">100</output>%</label>
+          <input id="rgbw-bright" type="range" min="0" max="100" value="100">
+        </div>
+      </article>
+
+      <!-- Persiana -->
+      <article class="card" id="card-roller">
+        <header>
+          <div><h2>Persiana</h2><span class="ip">Shelly · 192.168.1.52</span></div><select id="gen-roller" data-dev="roller" data-field="gen" aria-label="Versión de Persiana"><option value="1">Gen1</option><option value="2">Gen2+</option></select>
+        </header>
+        <div class="window" aria-hidden="true">
+          <div class="slats" id="roller-slats"></div>
+        </div>
+        <p class="state" id="roller-state">—</p>
+        <div class="row">
+          <button type="button" class="btn primary" data-act="roller:open">▲ Subir</button>
+          <button type="button" class="btn" data-act="roller:stop">■ Parar</button>
+          <button type="button" class="btn primary" data-act="roller:close">▼ Bajar</button>
+        </div>
+        <div class="field">
+          <label for="roller-pos">Posición <output id="roller-pos-out">—</output>% abierta</label>
+          <input id="roller-pos" type="range" min="0" max="100" value="100">
+        </div>
+      </article>
+      <article class="card" id="card-hue">
+        <header><div><h2>Philips Hue</h2><span class="ip">Bridge · 192.168.1.53</span></div><select id="gen-hue" data-dev="hue" data-field="gen" aria-label="Versión de Philips Hue"><option value="1">API v1</option><option value="2">API v2</option></select></header>
+        <div class="bulb-wrap"><div class="bulb" id="hue-bulb"></div></div>
+        <p class="state" id="hue-state">—</p>
+        <div class="row">
+          <button type="button" class="btn primary" data-act="hue:on">Encender</button>
+          <button type="button" class="btn" data-act="hue:off">Apagar</button>
+        </div>
+        <div class="field"><label for="hue-color">Color</label>
+          <select id="hue-color"><option value="8000,200">Blanco cálido</option><option value="0,0">Blanco frío</option><option value="0,254">Rojo</option><option value="25500,254">Verde</option><option value="46920,254">Azul</option></select></div>
+        <div class="field"><label for="hue-bri">Brillo <output id="hue-bri-out">100</output>%</label><input id="hue-bri" type="range" min="1" max="100" value="100"></div>
+        <div class="row boton"><button type="button" class="btn" id="hue-boton">Pulsar el botón del Bridge</button></div>
+        <p class="ip" id="hue-aviso">Hace falta para pedir una clave nueva. La clave «alumno» ya funciona.</p>
+      </article>
+    </section>
+    <section class="panel"><h2>Escribe tu propia petición</h2>
+      <form id="pet">
+        <div><label for="ej">Empieza con un ejemplo</label><select id="ej"></select></div>
+        <div class="l"><select id="met" aria-label="Método"><option>GET</option><option>POST</option><option>PUT</option></select><input id="url" type="text" aria-label="Dirección" spellcheck="false" autocapitalize="off" autocomplete="off"><button class="btn primary">Enviar</button></div>
+        <div class="dos"><div><label for="cuerpo">Cuerpo (POST y PUT)</label><textarea id="cuerpo" rows="3" spellcheck="false" autocapitalize="off"></textarea></div><div><label for="cab">Cabeceras, una por línea</label><textarea id="cab" rows="3" spellcheck="false" autocapitalize="off"></textarea></div></div>
+      </form>
+      <div class="dos" style="margin-top:14px" aria-live="polite"><div><b>Lo que envías</b><pre id="ida">Pulsa Enviar para verlo.</pre></div><div><b>Lo que te responden</b><pre id="vuelta"></pre></div></div>
+    </section>
+    <section class="panel">
+      <div class="log-head"><h2>Registro de peticiones HTTP</h2><span><button type="button" class="btn small" id="refresh-all">Leer todos los estados</button> <button type="button" class="btn small" id="log-clear">Limpiar</button></span></div>
+      <p class="hint">Cada botón de arriba es una petición. La más reciente sale primero.</p>
+      <ol id="log" class="log"></ol>
+    </section>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+<script>
+'use strict';
+
+const LOG_MAX = 60;
+const STORE_KEY = 'domotica-simulador-gen';
+
+const $ = (sel, root = document) => root.querySelector(sel);
+
+/* ───────────────────────── Aparatos simulados ─────────────────────────
+   Mismas rutas y respuestas que simulador_shelly.py, más un Hue Bridge. */
+const HUE_ID = 'a1b2c3d4-0000-4000-8000-000000000001';
+const TEXTO = { 200: 'OK', 400: 'Bad Request', 403: 'Forbidden', 404: 'Not Found', 405: 'Method Not Allowed' };
+const XY = { '0,0': { x: 0.3227, y: 0.329 }, '8000,200': { x: 0.5268, y: 0.4133 }, '0,254': { x: 0.675, y: 0.322 }, '25500,254': { x: 0.409, y: 0.518 }, '46920,254': { x: 0.167, y: 0.04 } };
+const SIM = {
+  relay: false, color: { on: false, r: 255, g: 255, b: 255, w: 0, br: 100 },
+  roller: { pos: 100, target: null, last: 'open', t: performance.now() },
+  hue: { on: false, bri: 254, hue: 8000, sat: 200 }, claves: ['alumno'], boton: 0,
+};
+class ApiError extends Error { constructor(s, m) { super(m); this.status = s; } }
+const clamp = (v, lo, hi) => { const n = v === '' || v === null ? NaN : Number(v); if (!Number.isFinite(n)) throw new ApiError(400, `valor no numérico: ${v}`); return Math.max(lo, Math.min(hi, Math.trunc(n))); };
+
+function tick() {
+  const r = SIM.roller, now = performance.now(), paso = (now - r.t) / 100; // 10 % por segundo
+  r.t = now;
+  if (r.target === null) return;
+  if (Math.abs(r.target - r.pos) <= paso) { r.pos = r.target; r.target = null; }
+  else { const d = r.target > r.pos ? 1 : -1; r.pos += d * paso; r.last = d > 0 ? 'open' : 'close'; }
+}
+const mover = t => { tick(); SIM.roller.target = t === null ? null : clamp(t, 0, 100); };
+const timer = { has_timer: false, timer_started: 0, timer_duration: 0, timer_remaining: 0 };
+const g1relay = () => ({ ison: SIM.relay, ...timer, overpower: false, source: 'http' });
+const g1color = () => { const c = SIM.color; return { ison: c.on, source: 'http', ...timer, mode: 'color', red: c.r, green: c.g, blue: c.b, white: c.w, gain: c.br, effect: 0, transition: 0, power: 0, overpower: false }; };
+const g1roller = () => { tick(); const r = SIM.roller; return { state: r.target === null ? 'stop' : r.target > r.pos ? 'open' : 'close', source: 'http', power: 0, is_valid: true, safety_switch: false, overtemperature: false, stop_reason: 'normal', last_direction: r.last, current_pos: Math.round(r.pos), calibrating: false, positioning: true }; };
+const g2cover = () => { tick(); const r = SIM.roller, p = Math.round(r.pos); return { id: 0, source: 'HTTP', state: r.target !== null ? (r.target > r.pos ? 'opening' : 'closing') : p === 0 ? 'closed' : p === 100 ? 'open' : 'stopped', apower: 0, current_pos: p, target_pos: r.target ?? p }; };
+const g2rgbw = () => { const c = SIM.color; return { id: 0, source: 'HTTP', output: c.on, brightness: c.br, white: c.w, rgb: [c.r, c.g, c.b] }; };
+const giro = (turn, antes) => {
+  if (turn === undefined) return antes;
+  if (turn === 'toggle') return !antes;
+  if (turn === 'on' || turn === 'off') return turn === 'on';
+  throw new ApiError(400, 'turn debe ser on, off o toggle');
+};
+
+function gen1(path, q) {
+  if (path === '/shelly') return { type: 'SHRGBW2', mac: 'AABBCCDDEEFF', auth: false, fw: 'simulador', num_outputs: 1 };
+  if (path === '/relay/0') { SIM.relay = giro(q.turn, SIM.relay); return g1relay(); }
+  if (path === '/color/0') {
+    const c = SIM.color; c.on = giro(q.turn, c.on);
+    for (const [k, f, hi] of [['red', 'r', 255], ['green', 'g', 255], ['blue', 'b', 255], ['white', 'w', 255], ['gain', 'br', 100]]) if (k in q) c[f] = clamp(q[k], 0, hi);
+    return g1color();
+  }
+  if (path === '/roller/0') {
+    if (q.go === 'open') mover(100); else if (q.go === 'close') mover(0); else if (q.go === 'stop') mover(null);
+    else if (q.go === 'to_pos') mover(q.roller_pos ?? ''); else if (q.go !== undefined) throw new ApiError(400, 'go debe ser open, close, stop o to_pos');
+    return g1roller();
+  }
+  if (path === '/status') return { relays: [g1relay()], lights: [g1color()], rollers: [g1roller()] };
+  throw new ApiError(404, 'Not Found');
+}
+
+const METODOS = {
+  'Shelly.GetDeviceInfo': () => ({ name: 'simulador', id: 'shellysim-AABBCCDDEEFF', mac: 'AABBCCDDEEFF', model: 'SIM', gen: 2, fw_id: 'simulador', ver: '1.0', auth_en: false }),
+  'Shelly.GetStatus': () => ({ 'switch:0': { id: 0, output: SIM.relay }, 'cover:0': g2cover(), 'rgbw:0': g2rgbw() }),
+  'Shelly.ListMethods': () => ({ methods: Object.keys(METODOS) }),
+  'Switch.Set': p => { if (typeof p.on !== 'boolean') throw new ApiError(400, 'falta el parámetro on (true/false)'); const was_on = SIM.relay; SIM.relay = p.on; return { was_on }; },
+  'Switch.Toggle': () => { SIM.relay = !SIM.relay; return { was_on: !SIM.relay }; },
+  'Switch.GetStatus': () => ({ id: 0, source: 'HTTP', output: SIM.relay }),
+  'RGBW.Set': p => {
+    const c = SIM.color;
+    if ('rgb' in p && !(Array.isArray(p.rgb) && p.rgb.length === 3)) throw new ApiError(400, 'rgb debe ser una lista [r,g,b]');
+    if (typeof p.on === 'boolean') c.on = p.on;
+    if (p.rgb) [c.r, c.g, c.b] = p.rgb.map(v => clamp(v, 0, 255));
+    if ('white' in p) c.w = clamp(p.white, 0, 255);
+    if ('brightness' in p) c.br = clamp(p.brightness, 0, 100);
+    return null;
+  },
+  'RGBW.GetStatus': g2rgbw,
+  'Cover.Open': () => { mover(100); return null; }, 'Cover.Close': () => { mover(0); return null; }, 'Cover.Stop': () => { mover(null); return null; },
+  'Cover.GoToPosition': p => { if (!('pos' in p)) throw new ApiError(400, 'falta el parámetro pos'); mover(p.pos); return null; },
+  'Cover.GetStatus': g2cover,
+};
+const gen2 = (m, p) => { if (!Object.hasOwn(METODOS, m)) throw new ApiError(404, `No handler for ${m}`); return METODOS[m](p); };
+
+function hueV1(method, partes, body) {
+  const err = (type, address, description) => [{ error: { type, address, description } }];
+  let j = {};
+  if (method !== 'GET') { try { j = JSON.parse(body); } catch { return err(2, '/' + partes.slice(2).join('/'), 'body contains invalid json'); } }
+  if (partes.length === 1) {
+    if (method !== 'POST') return err(4, '/', `method, ${method}, not available for resource, /`);
+    if (!j.devicetype) return err(5, '/', 'invalid/missing parameters in body');
+    if (Date.now() - SIM.boton > 30000) return err(101, '', 'link button not pressed');
+    const username = 'clave' + Math.random().toString(36).slice(2, 10); SIM.claves.push(username);
+    return [{ success: { username } }];
+  }
+  const ruta = '/' + partes.slice(2).join('/');
+  if (!SIM.claves.includes(partes[1])) return err(1, ruta, 'unauthorized user');
+  const s = SIM.hue, luz = { state: { ...s, reachable: true }, type: 'Extended color light', name: 'Lámpara del salón' };
+  if (method === 'GET' && ruta === '/lights') return { 1: luz };
+  if (method === 'GET' && ruta === '/lights/1') return luz;
+  if (method === 'PUT' && ruta === '/lights/1/state') {
+    const out = [];
+    if (typeof j.on === 'boolean') { s.on = j.on; out.push({ success: { '/lights/1/state/on': j.on } }); }
+    for (const [k, lo, hi] of [['bri', 1, 254], ['hue', 0, 65535], ['sat', 0, 254]]) if (k in j) {
+      const dir = `/lights/1/state/${k}`;
+      if (!s.on) out.push(err(201, dir, `parameter, ${k}, is not modifiable. Device is set to off.`)[0]);
+      else if (!Number.isInteger(j[k]) || j[k] < lo || j[k] > hi) out.push(err(7, dir, `invalid value, ${j[k]}, for parameter, ${k}`)[0]);
+      else { s[k] = j[k]; out.push({ success: { [dir]: j[k] } }); }
+    }
+    return out;
+  }
+  return err(3, ruta, `resource, ${ruta}, not available`);
+}
+
+function hueV2(method, path, headers, body) {
+  const e = (status, description) => ({ status, json: { data: [], errors: [{ description }] } });
+  const k = Object.keys(headers).find(h => h.toLowerCase() === 'hue-application-key');
+  if (!k || !SIM.claves.includes(headers[k])) return e(403, 'falta la cabecera hue-application-key o la clave no es válida');
+  const base = '/clip/v2/resource/light', s = SIM.hue;
+  if (path !== base && path !== `${base}/${HUE_ID}`) return e(404, 'Not Found');
+  if (method === 'GET') {
+    const xy = XY[`${s.hue},${s.sat}`];
+    return { status: 200, json: { errors: [], data: [{ id: HUE_ID, id_v1: '/lights/1', metadata: { name: 'Lámpara del salón' }, on: { on: s.on }, dimming: { brightness: Math.round(s.bri / 2.54) }, ...(xy && { color: { xy } }), type: 'light' }] } };
+  }
+  if (method !== 'PUT' || path === base) return e(405, 'método no admitido en esta ruta');
+  let j; try { j = JSON.parse(body); } catch { return e(400, 'cuerpo JSON no válido'); }
+  if (typeof j?.on?.on === 'boolean') s.on = j.on.on;
+  if (typeof j?.dimming?.brightness === 'number') s.bri = Math.max(1, Math.round(Math.min(100, j.dimming.brightness) * 2.54));
+  const c = j?.color?.xy;
+  if (c) { // el simulador elige el color de su lista más parecido
+    const [n] = Object.entries(XY).sort((a, b) => Math.hypot(a[1].x - c.x, a[1].y - c.y) - Math.hypot(b[1].x - c.x, b[1].y - c.y));
+    [s.hue, s.sat] = n[0].split(',').map(Number);
+  }
+  return { status: 200, json: { data: [{ rid: HUE_ID, rtype: 'light' }], errors: [] } };
+}
+
+/** Recibe una petición y devuelve { status, body }. Lanza un error si «nadie contesta». */
+function simular(method, url, headers, body) {
+  let u; try { u = new URL(url); } catch { throw new Error('La dirección no está bien escrita.'); }
+  const out = (status, json) => ({ status, body: JSON.stringify(json) });
+  const https = u.protocol === 'https:', path = decodeURIComponent(u.pathname);
+  if (u.host === '192.168.1.53') {
+    const partes = path.split('/').filter(Boolean);
+    if (partes[0] === 'api') return out(200, hueV1(method, partes, body));
+    if (path.startsWith('/clip/v2/')) {
+      if (!https) throw new Error('La API v2 de Hue va siempre por HTTPS: escribe https:// al principio.');
+      const r = hueV2(method, path, headers, body); return out(r.status, r.json);
+    }
+    return out(404, { code: 404, message: 'Not Found' });
+  }
+  if (!['192.168.1.50', '192.168.1.51', '192.168.1.52', '127.0.0.1:8080', 'localhost:8080'].includes(u.host)) throw new Error('No se pudo conectar: en esa dirección no hay ningún aparato. Es un fallo de red, no un error HTTP.');
+  if (https) throw new Error('No se pudo conectar: este aparato solo habla HTTP, no HTTPS.');
+  const q = {}; for (const [k, v] of u.searchParams) if (!(k in q)) q[k] = v;
+  try {
+    if (path === '/echo') return out(200, { method, path, query: q, headers, body });
+    if (path === '/rpc' && method === 'POST') {
+      let r; try { r = JSON.parse(body); if (!r.method) throw 0; } catch { throw new ApiError(400, 'cuerpo JSON-RPC inválido: se esperaba {"id":1,"method":"..."}'); }
+      return out(200, { id: r.id ?? null, src: 'shellysim', result: gen2(r.method, r.params ?? {}) });
+    }
+    if (path.startsWith('/rpc/')) {
+      const p = {}; for (const k in q) { try { p[k] = JSON.parse(q[k]); } catch { p[k] = q[k]; } }
+      return out(200, gen2(path.slice(5), p));
+    }
+    return out(200, gen1(path, q));
+  } catch (err) {
+    if (err instanceof ApiError) return out(err.status, { code: err.status, message: err.message });
+    throw err;
+  }
+}
+
+/* ───────────────────────── 1. Configuración ───────────────────────── */
+
+const cfg = {
+  lamp:   { host: '192.168.1.50', gen: '2' },
+  rgbw:   { host: '192.168.1.51', gen: '2' },
+  roller: { host: '192.168.1.52', gen: '2' },
+  hue:    { host: '192.168.1.53', gen: '1' },
+};
+
+try {
+  const saved = JSON.parse(localStorage.getItem(STORE_KEY));
+  if (saved) for (const dev in cfg) if (saved[dev]?.gen) cfg[dev].gen = saved[dev].gen;
+} catch { /* sin localStorage: se usan los valores por defecto */ }
+
+function saveCfg() {
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(cfg)); } catch { /* ignorar */ }
+}
+
+const isGen1 = dev => cfg[dev].gen === '1';
+
+/* ───────────────────────── 2. Capa HTTP ───────────────────────── */
+
+/** http://host/ruta?clave=valor&... (las listas van como JSON: rgb=[255,0,0]) */
+function buildUrl(host, path, params) {
+  const base = host.trim().replace(/^https?:\/\//i, '').replace(/\/+$/, '');
+  if (!base) throw reported(new Error('Falta la IP del dispositivo'), 'sin IP');
+  const qs = Object.entries(params)
+    .map(([k, v]) => `${k}=${Array.isArray(v) ? JSON.stringify(v) : encodeURIComponent(v)}`)
+    .join('&');
+  return `http://${base}${path}${qs ? '?' + qs : ''}`;
+}
+
+/** Marca un error como ya mostrado al usuario (para no duplicarlo en consola). */
+function reported(err, connText) {
+  err.reported = true;
+  err.connText = connText;
+  return err;
+}
+
+/** Envía la petición al simulador (que está dentro de esta página) y la registra. */
+function enviar(method, url, headers = {}, body = '') {
+  let res;
+  try { res = simular(method, url, headers, body); }
+  catch (err) { addLog({ method, url, sent: body, error: err.message }); throw reported(err); }
+  addLog({ method, url, sent: body, status: res.status, body: res.body });
+  return res;
+}
+
+/** GET a un Shelly: devuelve el JSON de la respuesta. */
+async function request(dev, path, params = {}) {
+  const res = enviar('GET', buildUrl(cfg[dev].host, path, params));
+  if (res.status >= 400) throw reported(new Error(`HTTP ${res.status}`));
+  return JSON.parse(res.body);
+}
+
+/* Registro visual de peticiones (textContent siempre: nunca innerHTML con datos de red) */
+function addLog({ method, url, sent, status, body, error }) {
+  const li = document.createElement('li');
+  const line = document.createElement('div');
+  line.className = 'line';
+  const add = (cls, txt) => {
+    const s = document.createElement('span');
+    s.className = cls;
+    s.textContent = txt;
+    line.append(s);
+  };
+  add('time', new Date().toLocaleTimeString());
+  add('method', method);
+  add('url', url);
+  if (error) {
+    add('status err', 'ERROR');
+  } else {
+    add(`status ${status < 400 ? 'ok' : 'err'}`, String(status));
+  }
+  li.append(line);
+
+  const detail = (sent ? `Cuerpo enviado: ${sent}\n` : '') + (error || body);
+  if (detail) {
+    const pre = document.createElement('pre');
+    pre.textContent = detail;
+    li.append(pre);
+  }
+
+  const log = $('#log');
+  log.prepend(li);
+  while (log.children.length > LOG_MAX) log.lastChild.remove();
+}
+
+/** Ejecuta una acción de la interfaz; los errores de red ya se han mostrado. */
+function safe(fn) {
+  return Promise.resolve().then(fn).catch(err => { if (!err.reported) console.error(err); });
+}
+
+/* ───────────────────────── 3. Dispositivos ───────────────────────── */
+
+const state = { lamp: null, rgbw: null, roller: null };
+
+/* ---- Lámpara normal (relé) ----
+   Gen1: /relay/0?turn=on|off|toggle          → { ison }
+   Gen2: /rpc/Switch.Set?id=0&on=true         /rpc/Switch.GetStatus → { output }   */
+async function lampSend(action) {
+  if (isGen1('lamp')) {
+    await request('lamp', '/relay/0', { turn: action });
+  } else if (action === 'toggle') {
+    await request('lamp', '/rpc/Switch.Toggle', { id: 0 });
+  } else {
+    await request('lamp', '/rpc/Switch.Set', { id: 0, on: action === 'on' });
+  }
+  await lampRefresh();
+}
+
+async function lampRefresh() {
+  const g1 = isGen1('lamp');
+  const d = await request('lamp', g1 ? '/relay/0' : '/rpc/Switch.GetStatus', g1 ? {} : { id: 0 });
+  state.lamp = { on: g1 ? !!d.ison : !!d.output };
+  renderLamp();
+}
+
+/* ---- Lámpara RGBW ----
+   Gen1: /color/0?turn=on&red=..&green=..&blue=..&white=..&gain=..
+   Gen2: /rpc/RGBW.Set?id=0&on=true&rgb=[r,g,b]&white=..&brightness=..            */
+async function rgbwSend({ on, r, g, b, w, br }) {
+  if (isGen1('rgbw')) {
+    const p = { turn: on ? 'on' : 'off' };
+    if (on) Object.assign(p, { red: r, green: g, blue: b, white: w, gain: br });
+    await request('rgbw', '/color/0', p);
+  } else {
+    const p = { id: 0, on };
+    if (on) Object.assign(p, { rgb: [r, g, b], white: w, brightness: br });
+    await request('rgbw', '/rpc/RGBW.Set', p);
+  }
+  await rgbwRefresh();
+}
+
+async function rgbwRefresh() {
+  const g1 = isGen1('rgbw');
+  const d = await request('rgbw', g1 ? '/color/0' : '/rpc/RGBW.GetStatus', g1 ? {} : { id: 0 });
+  state.rgbw = g1
+    ? { on: !!d.ison, r: d.red, g: d.green, b: d.blue, w: d.white, br: d.gain }
+    : { on: !!d.output, r: d.rgb[0], g: d.rgb[1], b: d.rgb[2], w: d.white, br: d.brightness };
+  renderRgbw(true);
+}
+
+/* ---- Persiana ----
+   Gen1: /roller/0?go=open|close|stop|to_pos&roller_pos=N     → { state, current_pos }
+   Gen2: /rpc/Cover.Open|Close|Stop|GoToPosition?id=0&pos=N   /rpc/Cover.GetStatus */
+async function rollerSend(action, pos) {
+  if (isGen1('roller')) {
+    const p = action === 'pos' ? { go: 'to_pos', roller_pos: pos } : { go: action };
+    await request('roller', '/roller/0', p);
+  } else {
+    const method = { open: 'Open', close: 'Close', stop: 'Stop', pos: 'GoToPosition' }[action];
+    await request('roller', `/rpc/Cover.${method}`, action === 'pos' ? { id: 0, pos } : { id: 0 });
+  }
+  await rollerRefresh();
+}
+
+let rollerTimer = null;
+
+async function rollerRefresh() {
+  clearTimeout(rollerTimer);
+  const g1 = isGen1('roller');
+  const d = await request('roller', g1 ? '/roller/0' : '/rpc/Cover.GetStatus', g1 ? {} : { id: 0 });
+  const pos = typeof d.current_pos === 'number' ? d.current_pos : null; // null = sin calibrar
+  let st;
+  if (g1) {
+    st = d.state === 'open' ? 'opening' : d.state === 'close' ? 'closing'
+       : pos === 0 ? 'closed' : pos === 100 ? 'open' : 'stopped';
+  } else {
+    st = d.state;
+  }
+  state.roller = { state: st, pos };
+  renderRoller();
+  // Mientras se mueve, seguimos preguntando cada segundo
+  if (st === 'opening' || st === 'closing') {
+    rollerTimer = setTimeout(() => safe(rollerRefresh), 1000);
+  }
+}
+
+/* ---- Philips Hue (a través del Bridge) ----
+   v1: PUT /api/CLAVE/lights/1/state            v2: PUT /clip/v2/resource/light/ID (HTTPS) */
+const CLAVE = 'alumno';
+const hueColor = () => { const [h, s] = $('#hue-color').value.split(',').map(Number); return { hue: h, sat: s }; };
+
+async function hueSend(on) {
+  const bri = Number($('#hue-bri').value);
+  if (isGen1('hue')) {
+    const p = on ? { on, bri: Math.max(1, Math.round(bri * 2.54)), ...hueColor() } : { on };
+    enviar('PUT', `http://${cfg.hue.host}/api/${CLAVE}/lights/1/state`, {}, JSON.stringify(p));
+  } else {
+    const { hue, sat } = hueColor();
+    const p = on ? { on: { on }, dimming: { brightness: bri }, color: { xy: XY[`${hue},${sat}`] } } : { on: { on } };
+    enviar('PUT', `https://${cfg.hue.host}/clip/v2/resource/light/${HUE_ID}`,
+      { 'hue-application-key': CLAVE, 'Content-Type': 'application/json' }, JSON.stringify(p));
+  }
+  await hueRefresh();
+}
+
+async function hueRefresh() {
+  if (isGen1('hue')) enviar('GET', `http://${cfg.hue.host}/api/${CLAVE}/lights/1`);
+  else enviar('GET', `https://${cfg.hue.host}/clip/v2/resource/light/${HUE_ID}`, { 'hue-application-key': CLAVE });
+  renderHue();
+}
+
+const REFRESH = { lamp: lampRefresh, rgbw: rgbwRefresh, roller: rollerRefresh, hue: hueRefresh };
+const refreshAll = () => Promise.allSettled(Object.values(REFRESH).map(fn => safe(fn)));
+
+/* ───────────────────────── 4. Interfaz ───────────────────────── */
+
+const hexToRgb = hex => [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16));
+const rgbToHex = (r, g, b) => '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+
+function renderLamp() {
+  const { on } = state.lamp;
+  const bulb = $('#lamp-bulb');
+  bulb.classList.toggle('off', !on);
+  bulb.style.setProperty('--glow', '#ffd45e');
+  $('#lamp-state').textContent = on ? 'Encendida' : 'Apagada';
+}
+
+/** `syncControls`: copia el estado del dispositivo a los controles (color, sliders). */
+function renderRgbw(syncControls) {
+  const { on, r, g, b, w, br } = state.rgbw;
+  const bulb = $('#rgbw-bulb');
+  // El canal blanco "diluye" el color hacia blanco
+  const mix = v => Math.round(v + (255 - v) * (w / 255));
+  bulb.classList.toggle('off', !on);
+  bulb.style.setProperty('--glow', `rgb(${mix(r)}, ${mix(g)}, ${mix(b)})`);
+  bulb.style.setProperty('--lum', String(0.3 + 0.7 * (br / 100)));
+  bulb.style.opacity = on ? String(0.4 + 0.6 * (br / 100)) : '1';
+  $('#rgbw-state').textContent = on
+    ? `Encendida · RGB(${r}, ${g}, ${b}) · blanco ${w} · brillo ${br} %`
+    : 'Apagada';
+  if (syncControls) {
+    $('#rgbw-color').value = rgbToHex(r, g, b);
+    $('#rgbw-white').value = w;
+    $('#rgbw-white-out').textContent = w;
+    $('#rgbw-bright').value = br;
+    $('#rgbw-bright-out').textContent = br;
+  }
+}
+
+const ROLLER_TEXT = {
+  open: 'Abierta', closed: 'Cerrada', opening: 'Subiendo…', closing: 'Bajando…',
+  stopped: 'Parada', calibrating: 'Calibrando…',
+};
+
+function renderRoller() {
+  const { state: st, pos } = state.roller;
+  $('#roller-state').textContent =
+    (ROLLER_TEXT[st] ?? st) + (pos === null ? ' (sin calibrar)' : ` · ${pos} % abierta`);
+  if (pos !== null) {
+    $('#roller-slats').style.height = `${100 - pos}%`;
+    $('#roller-pos').value = pos;
+  }
+  $('#roller-pos-out').textContent = pos === null ? '—' : pos;
+}
+
+function renderHue() {
+  const { on, bri, hue, sat } = SIM.hue;
+  const bulb = $('#hue-bulb');
+  bulb.classList.toggle('off', !on);
+  bulb.style.setProperty('--glow', `hsl(${hue / 65535 * 360} 100% ${100 - sat / 254 * 50}%)`);
+  bulb.style.opacity = on ? String(0.4 + 0.6 * bri / 254) : '1';
+  $('#hue-state').textContent = on ? `Encendida · brillo ${Math.round(bri / 2.54)} %` : 'Apagada';
+}
+
+/** Lee los controles RGBW y envía el conjunto completo (Gen1 y Gen2 lo aceptan igual). */
+function rgbwFromControls(on) {
+  const [r, g, b] = hexToRgb($('#rgbw-color').value);
+  return {
+    on, r, g, b,
+    w: Number($('#rgbw-white').value),
+    br: Number($('#rgbw-bright').value),
+  };
+}
+
+/* ---- Eventos ---- */
+
+const ACTIONS = {
+  lamp: act => lampSend(act),
+  rgbw: act => rgbwSend(rgbwFromControls(act === 'on')),
+  roller: act => rollerSend(act),
+  hue: act => hueSend(act === 'on'),
+};
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('[data-act]');
+  if (btn) {
+    const [dev, act] = btn.dataset.act.split(':');
+    safe(() => ACTIONS[dev](act));
+  }
+  const swatch = e.target.closest('#rgbw-presets [data-color]');
+  if (swatch) {
+    $('#rgbw-color').value = swatch.dataset.color;
+    safe(() => rgbwSend(rgbwFromControls(true)));
+  }
+});
+
+// Los deslizadores muestran el valor mientras se arrastran ('input')
+// y solo envían la petición al soltar ('change'), para no saturar el Shelly.
+for (const [id, out] of [['rgbw-white', 'rgbw-white-out'], ['rgbw-bright', 'rgbw-bright-out'],
+                         ['roller-pos', 'roller-pos-out'], ['hue-bri', 'hue-bri-out']]) {
+  $(`#${id}`).addEventListener('input', e => { $(`#${out}`).textContent = e.target.value; });
+}
+for (const id of ['rgbw-color', 'rgbw-white', 'rgbw-bright']) {
+  $(`#${id}`).addEventListener('change', () => safe(() => rgbwSend(rgbwFromControls(true))));
+}
+$('#roller-pos').addEventListener('change', e => safe(() => rollerSend('pos', Number(e.target.value))));
+
+for (const id of ['hue-color', 'hue-bri']) $(`#${id}`).addEventListener('change', () => safe(() => hueSend(true)));
+$('#hue-boton').addEventListener('click', () => {
+  SIM.boton = Date.now();
+  $('#hue-aviso').textContent = 'Botón pulsado. Tienes 30 segundos para enviar el POST a /api.';
+});
+
+/* ---- Petición escrita a mano ---- */
+const EJEMPLOS = [
+  ['Shelly Gen1: encender', 'GET', 'http://192.168.1.50/relay/0?turn=on'],
+  ['Shelly Gen2+: encender', 'GET', 'http://192.168.1.50/rpc/Switch.Set?id=0&on=true'],
+  ['Shelly Gen2+: apagar con POST', 'POST', 'http://192.168.1.50/rpc', '{"id":1,"method":"Switch.Set","params":{"id":0,"on":false}}'],
+  ['Error 404: ruta mal escrita', 'GET', 'http://192.168.1.50/rele/0'],
+  ['Error 400: valor no válido', 'GET', 'http://192.168.1.50/relay/0?turn=banana'],
+  ['Aparato apagado: nadie responde', 'GET', 'http://192.168.1.99/relay/0'],
+  ['Hue v1: pedir una clave', 'POST', 'http://192.168.1.53/api', '{"devicetype":"domotica#clase"}'],
+  ['Hue v1: encender', 'PUT', 'http://192.168.1.53/api/alumno/lights/1/state', '{"on":true,"bri":127}'],
+  ['Hue v2: encender', 'PUT', `https://192.168.1.53/clip/v2/resource/light/${HUE_ID}`, '{"on":{"on":true}}', 'hue-application-key: alumno'],
+];
+EJEMPLOS.forEach(([t], i) => $('#ej').add(new Option(t, i)));
+const cargar = i => { const [, m, u, b = '', h = ''] = EJEMPLOS[i]; $('#met').value = m; $('#url').value = u; $('#cuerpo').value = b; $('#cab').value = h; };
+$('#ej').addEventListener('change', e => cargar(e.target.value));
+cargar(0);
+$('#pet').addEventListener('submit', e => {
+  e.preventDefault();
+  const m = $('#met').value, b = m === 'GET' ? '' : $('#cuerpo').value.trim();
+  let u = $('#url').value.trim();
+  if (!/^https?:\/\//i.test(u)) u = 'http://' + u;
+  const h = {};
+  for (const l of $('#cab').value.split('\n')) { const k = l.indexOf(':'); if (k > 0) h[l.slice(0, k).trim()] = l.slice(k + 1).trim(); }
+  let host = u, ruta = '';
+  try { const x = new URL(u); host = x.host; ruta = u.slice(u.indexOf(x.host) + x.host.length) || '/'; } catch { /* lo explica el simulador */ }
+  $('#ida').textContent = `${m} ${ruta} HTTP/1.1\nHost: ${host}` + Object.entries(h).map(([k, v]) => `\n${k}: ${v}`).join('') + (b ? `\nContent-Length: ${new TextEncoder().encode(b).length}\n\n${b}` : '');
+  try {
+    const r = enviar(m, u, h, b);
+    $('#vuelta').textContent = `HTTP/1.1 ${r.status} ${TEXTO[r.status] || ''}\nContent-Type: application/json\n\n${JSON.stringify(JSON.parse(r.body), null, 2)}`;
+  } catch (err) { $('#vuelta').textContent = `Sin código HTTP\n\n${err.message}`; }
+  pintarTodo();
+});
+
+/** Refleja el estado del simulador sin enviar más peticiones. */
+function pintarTodo() {
+  const c = SIM.color, v = g2cover();
+  state.lamp = { on: SIM.relay }; renderLamp();
+  state.rgbw = { on: c.on, r: c.r, g: c.g, b: c.b, w: c.w, br: c.br }; renderRgbw(true);
+  state.roller = { state: v.state, pos: v.current_pos }; renderRoller();
+  renderHue();
+  clearTimeout(rollerTimer);
+  if (SIM.roller.target !== null) rollerTimer = setTimeout(pintarTodo, 1000);
+}
+
+// Configuración: se guarda y se vuelve a leer el dispositivo afectado
+for (const el of document.querySelectorAll('[data-dev][data-field]')) {
+  const { dev, field } = el.dataset;
+  el.value = cfg[dev][field];
+  el.addEventListener('change', () => {
+    cfg[dev][field] = el.value;
+    saveCfg();
+    safe(REFRESH[dev]);
+  });
+}
+
+$('#refresh-all').addEventListener('click', refreshAll);
+$('#log-clear').addEventListener('click', () => { $('#log').replaceChildren(); });
+
+pintarTodo();
+</script>
+</body>
+</html>

@@ -1,0 +1,134 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sensor PNP y NPN en LOGO!</title>
+<meta name="claude:search" content="Animación interactiva en español para conectar un sensor PNP o NPN de tres hilos a un PLC Siemens LOGO! 24RCE con bornes P1 y P2. Se elige el sensor y la polaridad, se sigue el cableado paso a paso, se acerca una pieza y se ve el recorrido de la corriente y el estado de I1. Esquema eléctrico sobre fondo amarillo, simulador de cableado.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b2126);--ink:light-dark(#16191c,#eef1f3);--am:#ffcf33;--ro:light-dark(#b30f28,#ff8c94);--l:light-dark(#d4d9dd,#434d55)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding:24px 16px}
+h1{font-size:clamp(32px,6vw,46px);line-height:1.05;margin:0 0 8px}h2{font-size:26px;line-height:1.15;margin:0 0 12px}p{margin:0 0 12px;max-width:65ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.am{background:var(--am);color:#16191c}
+.dos{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:680px){.dos{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);align-items:center}}
+#dib svg{display:block;width:100%;max-width:500px;margin:auto}
+fieldset{border:0;padding:0;margin:0 0 14px}legend{font-weight:600;padding:0 0 6px}
+.seg{display:flex;gap:6px}
+button{font:600 16px/1.2 Barlow,system-ui,sans-serif;min-height:46px;padding:8px 14px;border:2px solid #16191c;border-radius:6px;background:transparent;color:#16191c;cursor:pointer}
+.seg button{flex:1}button[aria-pressed=true],.pri{background:#16191c;color:#fff}
+button:focus-visible{outline:3px solid #1557c0;outline-offset:2px}button:disabled{opacity:.35;cursor:default}
+#txt{min-height:6.2em;margin:0 0 12px}#txt b{display:block;font-size:20px;line-height:1.2;margin-bottom:4px}
+.lec{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid #16191c;margin-top:12px;padding-top:8px;font-size:14px;line-height:1.25}.lec strong{display:block;font-size:26px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;vertical-align:top;padding:9px 10px 9px 0;border-bottom:1px solid var(--l)}
+li{margin-bottom:8px}ul,ol{padding-left:20px;margin:0}.ro{color:var(--ro)}
+</style></head><body>
+<div class="am"><div class="in">
+<p style="font-weight:600;display:flex;flex-wrap:wrap;gap:6px 22px"><a style="color:inherit" href="index.html#sensores">Inicio</a><a style="color:inherit" href="apuntes-sensores.pdf">Apuntes en PDF</a></p>
+<h1>Conectar un sensor PNP o NPN al LOGO! 24RCE</h1>
+<p>P1 y P2 son los bornes de alimentación. Su polaridad decide qué tipo de sensor leen las entradas.</p>
+<div class="dos"><div id="dib"></div><div>
+<div id="txt" aria-live="polite"></div>
+<div class="seg" style="margin-bottom:8px"><button id="play" class="pri">Ver montaje</button><button id="pz"></button></div>
+<div class="seg" style="margin-bottom:18px"><button id="ant">Anterior</button><button id="sig">Siguiente</button></div>
+<fieldset><legend>Sensor</legend><div class="seg"><button id="PNP">PNP</button><button id="NPN">NPN</button></div></fieldset>
+<fieldset><legend>Alimentación del LOGO!</legend><div class="seg"><button id="P">P1 = L+<br>P2 = M</button><button id="N">P1 = M<br>P2 = L+</button></div></fieldset>
+<div class="lec"><div>Tensión en I1<strong id="v1"></strong></div><div>Tensión en P2<strong id="v2"></strong></div><div>Diferencia<strong id="v3"></strong></div></div>
+</div></div></div></div>
+<div class="in">
+<h2>La regla para no equivocarse</h2>
+<p>El LOGO! compara cada entrada con P2. Si hay más de 12 V de diferencia, lee un 1. Si hay menos de 5 V, lee un 0.</p>
+<table><thead><tr><th>Borne o hilo</th><th>Sensor PNP</th><th>Sensor NPN</th></tr></thead><tbody>
+<tr><td>P1</td><td>L+ (24 V)</td><td><b class="ro">M (0 V)</b></td></tr><tr><td>P2</td><td>M (0 V)</td><td><b class="ro">L+ (24 V)</b></td></tr>
+<tr><td>Marrón (BN)</td><td>L+</td><td>L+</td></tr><tr><td>Azul (BU)</td><td>M</td><td>M</td></tr><tr><td>Negro (BK)</td><td>I1</td><td>I1</td></tr></tbody></table>
+</div>
+<div class="in">
+<h2>Antes de dar tensión</h2>
+<ul><li>Cablea siempre sin tensión.</li>
+<li>Comprueba que en el módulo pone 24RCE (referencia 6ED1052-1HB08-0BA1 en la versión 8.3). El 230RCE trabaja a tensión de red.</li>
+<li>Las ocho entradas comparten P2: no mezcles sensores PNP y NPN en el mismo módulo base.</li>
+<li>Los modelos 12/24RCE y 24CE llevan bornes L+ y M en lugar de P1 y P2. En ellos usa sensores PNP y no inviertas la alimentación.</li>
+<li>Confirma la polaridad con el esquema impreso en tu módulo o su hoja de producto.</li></ul>
+<p style="font-size:14px;margin-top:16px">Tensiones ideales: en la práctica el sensor pierde 1 o 2 V. El esquema interior de la entrada está simplificado.</p>
+</div>
+<script>{
+/* Esquema compartido: sensor de 3 hilos + fuente 24 V + LOGO! 24RCE */
+const C={mas:'#c8102e',bn:'#7a4319',bu:'#1557c0',bk:'#111',ink:'#16191c'};
+const lee=o=>{const cab=o.paso>=5,ok=(o.s==='PNP')===(o.pol==='P'),vp2=o.pol==='P'?0:24;
+  const vi=cab?(o.on?(o.s==='PNP'?24:0):vp2):null;return{ok,vp2,vi,uno:cab&&o.on&&ok}};
+const ruta=o=>!lee(o).uno?null:o.s==='PNP'
+ ?[[80,200],[300,200],[300,74],[270,74],[270,130],[180,130],[180,395],[130,395],[130,240],[80,240]]
+ :[[80,200],[130,200],[130,395],[180,395],[180,130],[270,130],[270,74],[330,74],[330,240],[80,240]];
+function flechas(p,f){if(!p)return'';let s='',d=f*26+6;
+  for(let i=1;i<p.length;i++){const[a,b]=p[i-1],[c,e]=p[i],L=Math.hypot(c-a,e-b),g=Math.atan2(e-b,c-a)*180/Math.PI;
+    while(d<L){s+=`<path d="M-5-5 5 0-5 5Z" transform="translate(${(a+(c-a)*d/L).toFixed(1)} ${(b+(e-b)*d/L).toFixed(1)}) rotate(${g})"/>`;d+=26}d-=L}
+  return s}
+function esquema(o){
+  const r=lee(o),P=o.pol==='P',n=o.paso,bg=o.bg,xs=[180,208,236,264,292,320,348,374];
+  const w=(d,c,h=1)=>(h?`<path d="${d}" fill="none" stroke="${bg}" stroke-width="13"/>`:'')+`<path d="${d}" fill="none" stroke="${c}" stroke-width="6" stroke-linejoin="round"/>`;
+  const dot=(x,y,c)=>`<circle cx="${x}" cy="${y}" r="6.5" fill="${c}"/>`;
+  const tag=(x,y,t,c,k=30)=>`<rect x="${x-k/2}" y="${y-10}" width="${k}" height="20" rx="4" fill="${c}" stroke="${bg}" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" fill="#fff" font-size="14">${t}</text>`;
+  const col=l=>l?C.mas:C.bu,y1=P?200:240,y2=P?240:200;
+  let s=`<svg viewBox="0 0 400 590" role="img" aria-label="Sensor ${o.s} conectado a LOGO! 24RCE. ${r.uno?'I1 a 1':'I1 a 0'}" font-family="Barlow,sans-serif" font-weight="600">`;
+  // fuente y barras
+  s+=w('M80 200H345',C.mas,0)+w('M80 240H345',C.bu,0);
+  s+=`<text x="352" y="205" font-size="15" fill="${C.ink}">24 V</text><text x="352" y="245" font-size="15" fill="${C.ink}">0 V</text>`;
+  s+=`<rect x="8" y="172" width="72" height="98" rx="5" fill="#33393f"/><text x="38" y="205" fill="#fff" font-size="15" text-anchor="middle">L+</text><text x="38" y="245" fill="#fff" font-size="15" text-anchor="middle">M</text><text x="44" y="264" fill="#cfd5da" font-size="12" text-anchor="middle">24 V DC</text><circle cx="68" cy="200" r="6" fill="#fff"/><circle cx="68" cy="240" r="6" fill="#fff"/>`;
+  // LOGO!
+  s+=`<rect x="50" y="332" width="342" height="250" rx="8" fill="#dfe3e6"/><rect x="50" y="332" width="342" height="34" rx="8" fill="#5d666e"/><path d="M50 412H392" stroke="#c0c7cc" stroke-width="2"/>`;
+  s+=`<path d="M130 350V395H180V350" fill="none" stroke="#4a5259" stroke-width="3"/><rect x="142" y="387" width="26" height="16" fill="#fff" stroke="#4a5259" stroke-width="2.5"/><text x="194" y="400" font-size="13" fill="#4a5259">entrada I1 referida a P2</text>`;
+  s+=`<rect x="72" y="428" width="196" height="112" rx="5" fill="${r.uno?'#fff':'#c9d0d5'}" stroke="#5d666e" stroke-width="3"/><text x="86" y="456" font-size="16" fill="#16191c">I:</text>`;
+  for(let i=0;i<8;i++){const a=r.uno&&!i;s+=`<rect x="${106+i*19}" y="441" width="17" height="21" fill="${a?'#16191c':'none'}"/><text x="${114.5+i*19}" y="457" text-anchor="middle" font-size="16" fill="${a?'#fff':'#16191c'}">${i+1}</text>`}
+  s+=`<text x="170" y="516" text-anchor="middle" font-size="38" font-weight="700" fill="#16191c">I1 = ${r.uno?1:0}</text>`;
+  s+=`<circle cx="330" cy="483" r="36" fill="#c0c7cc"/><path d="M330 453l8 12h-16zM330 513l8-12h-16zM300 483l12-8v16zM360 483l-12-8v16z" fill="#5d666e"/><text x="72" y="568" font-size="17" fill="#16191c">LOGO! 24RCE</text>`;
+  // sensor
+  s+=`<rect x="146" y="46" width="14" height="42" rx="3" fill="#e4572e"/><rect x="158" y="42" width="192" height="50" rx="5" fill="#a9b3bb"/><rect x="158" y="80" width="192" height="12" rx="5" fill="#87929b"/>`;
+  for(let x=168;x<224;x+=8)s+=`<path d="M${x} 42V92" stroke="#87929b" stroke-width="2"/>`;
+  s+=`<text x="236" y="63" font-size="17" font-weight="700" fill="#16191c">${o.s} NO</text><circle cx="334" cy="58" r="7" fill="${o.on&&n>=4?'#ffef3a':'#5d666e'}" stroke="#16191c" stroke-width="1.5"/>`;
+  if(o.on&&n>=4)s+=`<path d="M270 92V74H${o.s==='PNP'?300:330}V92" fill="none" stroke="#16191c" stroke-width="3"/>`;
+  s+=`<g id="pieza" transform="translate(${o.on?0:-88} 0)"><rect x="104" y="30" width="28" height="74" fill="#4f5a63"/><path d="M104 30l8-8h28l-8 8z" fill="#7d8a94"/><path d="M132 30l8-8v74l-8 8z" fill="#363e45"/></g>`;
+  // hilos
+  if(n>=1)s+=w(`M95 ${y1}V346`,col(P))+dot(95,y1,col(P));
+  if(n>=2)s+=w(`M130 ${y2}V346`,col(!P))+dot(130,y2,col(!P));
+  if(n>=5)s+=w('M270 92V130H180V346',C.bk);
+  if(n>=3)s+=w('M300 92V200',C.bn)+dot(300,200,C.mas);
+  if(n>=4)s+=w('M330 92V194',C.bu)+w('M330 192V240',C.bu)+dot(330,240,C.bu);
+  
+  // bornes
+  [[95,'P1'],[130,'P2'],...xs.map((x,i)=>[x,'I'+(i+1)])].forEach(([x,t],i)=>{s+=`<circle cx="${x}" cy="349" r="9" fill="#f2f4f5" stroke="#16191c" stroke-width="1.5"/><path d="M${x-5} 349h10" stroke="#16191c" stroke-width="2"/><text x="${i<3?x+6:x}" y="326" font-size="14" fill="${C.ink}" text-anchor="${i<3?'start':'middle'}">${t}</text>`});
+  return s+`<g id="fl" fill="#fff" stroke="#16191c" stroke-width="1">${flechas(ruta(o),0)}</g>`+(n>=3?tag(300,165,'BN',C.bn):'')+(n>=4?tag(330,140,'BU',C.bu):'')+(n>=5?tag(225,130,'BK',C.bk)+tag(222,290,r.vi===24?'≈ 24 V':'≈ 0 V','#33393f',58):'')+'</svg>'}
+
+const $=i=>document.getElementById(i),e={s:'PNP',pol:'P',on:true,paso:6,bg:'#ffcf33'};let t=0,x=0;
+const calma=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function texto(){const r=lee(e),P=e.pol==='P';return[
+['Punto de partida','Fuente de 24 V DC, sensor de tres hilos y LOGO!, todo sin tensión.'],
+['1. Borne P1',`Une P1 con ${P?'L+ (24 V)':'M (0 V)'} de la fuente.`],
+['2. Borne P2',`Une P2 con ${P?'M (0 V)':'L+ (24 V)'}. P2 es la referencia de las entradas.`],
+['3. Hilo marrón (BN)','A L+ (24 V). Es igual en PNP y en NPN.'],
+['4. Hilo azul (BU)','A M (0 V). Es igual en PNP y en NPN.'],
+['5. Hilo negro (BK)','Es la salida del sensor. Va a la entrada I1.'],
+!r.ok?['Polaridad equivocada',`Con un sensor ${e.s} hace falta P1 = ${P?'M y P2 = L+':'L+ y P2 = M'}. Así, I1 y P2 quedan siempre a la misma tensión y el LOGO! no ve la pieza.`]
+:!e.on?['Sin pieza: I1 = 0',`El transistor está abierto y no circula corriente por la entrada.${P?'':' I1 mide 24 V, los mismos que P2, y por eso se lee 0.'}`]
+:P?['Pieza detectada: I1 = 1','El PNP conecta el negro a 24 V. La corriente entra por I1 y vuelve a 0 V por P2.']
+:['Pieza detectada: I1 = 1','El NPN conecta el negro a 0 V. La corriente entra por P2, sale por I1 y va a 0 V a través del sensor.']][e.paso]}
+function pinta(){const r=lee(e);$('dib').innerHTML=esquema(e);const[a,b]=texto();$('txt').innerHTML=`<b>${a}</b>${b}`;
+ for(const k of['PNP','NPN'])$(k).ariaPressed=e.s===k;for(const k of['P','N'])$(k).ariaPressed=e.pol===k;
+ $('pz').textContent=e.on?'Alejar pieza':'Acercar pieza';$('pz').disabled=e.paso<6;$('ant').disabled=e.paso<1;$('sig').disabled=e.paso>5;
+ $('play').textContent=t?'Parar':'Ver montaje';
+ $('v1').textContent=r.vi===null?'—':r.vi+' V';$('v2').textContent=e.paso<2?'—':r.vp2+' V';$('v3').textContent=r.vi===null?'—':Math.abs(r.vi-r.vp2)+' V';mueve()}
+function mueve(){$('pieza').setAttribute('transform',`translate(${x} 0)`)}
+const para=()=>{clearTimeout(t);t=0};
+const ir=n=>{e.paso=n;e.on=n>5;if(n<6)x=-88;pinta()};
+function anda(){t=setTimeout(()=>{if(e.paso<6){ir(e.paso+1);if(e.paso>5){t=0;pinta()}else anda()}},2300)}
+$('play').onclick=()=>{if(t){para();pinta();return}t=1;ir(0);clearTimeout(t);anda();pinta()};
+for(const k of['PNP','NPN'])$(k).onclick=()=>{para();e.s=k;e.pol=k[0];pinta()};
+for(const k of['P','N'])$(k).onclick=()=>{para();e.pol=k;pinta()};
+$('pz').onclick=()=>{para();e.on=!e.on;pinta()};
+$('ant').onclick=()=>{para();ir(e.paso-1)};$('sig').onclick=()=>{para();ir(e.paso+1)};
+pinta();
+let u=0;function cuadro(T){const dt=Math.min(50,T-u);u=T;const m=e.on?0:-88;if(x!==m){x=calma?m:Math.abs(m-x)<1?m:x+(m-x)*Math.min(1,dt/130);mueve()}
+ if(!calma){const p=ruta(e);if(p)$('fl').innerHTML=flechas(p,T/700%1)}requestAnimationFrame(cuadro)}
+requestAnimationFrame(cuadro)
+}</script></body></html>

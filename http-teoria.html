@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teoría HTTP · Domótica</title>
+<meta name="description" content="Qué es HTTP y cómo se habla con un aparato domótico.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#http">Inicio</a><a href="simulador-shelly.html">Simulador</a><a href="http-teoria.html" aria-current=page>Teoría HTTP</a><a href="http-practicas.html">Prácticas HTTP</a><a href="shelly-manejo.html">Manejo de Shelly</a><a href="philips-hue.html">Philips Hue</a></nav><h1>Teoría HTTP</h1><p>Qué es HTTP y cómo se habla con un aparato domótico.</p></header>
+<main class="doc">
+<blockquote>
+<p><strong>Domótica 26/27</strong> · Documento teórico<br />
+Antes de manejar un Shelly hay que entender la &quot;conversación&quot; que mantiene con nuestro navegador, móvil o programa: el protocolo <strong>HTTP</strong>.</p>
+</blockquote>
+<hr />
+<h2 id="índice">Índice</h2>
+<ol>
+<li><a href="#1-qu%C3%A9-es-http">¿Qué es HTTP?</a></li>
+<li><a href="#2-por-qu%C3%A9-http-en-dom%C3%B3tica">¿Por qué HTTP en domótica?</a></li>
+<li><a href="#3-anatom%C3%ADa-de-una-url">Anatomía de una URL</a></li>
+<li><a href="#4-la-petici%C3%B3n-request">La petición (request)</a></li>
+<li><a href="#5-la-respuesta-response">La respuesta (response)</a></li>
+<li><a href="#6-m%C3%A9todos-http">Métodos HTTP</a></li>
+<li><a href="#7-c%C3%B3digos-de-estado">Códigos de estado</a></li>
+<li><a href="#8-cabeceras-m%C3%A1s-importantes">Cabeceras más importantes</a></li>
+<li><a href="#9-pasar-par%C3%A1metros">Pasar parámetros: query string, codificación y cuerpo</a></li>
+<li><a href="#10-json-el-formato-de-los-datos">JSON: el formato de los datos</a></li>
+<li><a href="#11-apis-rest-y-rpc">APIs REST y RPC</a></li>
+<li><a href="#12-http-vs-https-y-seguridad">HTTP vs HTTPS y seguridad</a></li>
+<li><a href="#13-cors">CORS: por qué el navegador a veces &quot;bloquea&quot; peticiones</a></li>
+<li><a href="#14-http-frente-a-otros-protocolos-iot">HTTP frente a otros protocolos IoT</a></li>
+<li><a href="#15-herramientas">Herramientas para trabajar con HTTP</a></li>
+<li><a href="#16-resumen-y-preguntas-de-repaso">Resumen y preguntas de repaso</a></li>
+</ol>
+<hr />
+<h2 id="1-qué-es-http">1. ¿Qué es HTTP?</h2>
+<p><strong>HTTP</strong> (<em>HyperText Transfer Protocol</em>, Protocolo de Transferencia de Hipertexto) es un protocolo de la <strong>capa de aplicación</strong> que define cómo un <strong>cliente</strong> pide algo a un <strong>servidor</strong> y cómo el servidor responde.</p>
+<pre><code>┌──────────┐   1. Petición (request)     ┌──────────┐
+│ CLIENTE  │ ──────────────────────────▶ │ SERVIDOR │
+│ navegador│                             │ (Shelly) │
+│ curl…    │ ◀────────────────────────── │          │
+└──────────┘   2. Respuesta (response)   └──────────┘
+</code></pre>
+<p>Características clave:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Característica</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cliente-servidor</strong></td>
+<td>Siempre empieza el cliente. El servidor nunca &quot;llama&quot; por iniciativa propia (salvo con <em>webhooks</em>, ver documento 03).</td>
+</tr>
+<tr>
+<td><strong>Petición → respuesta</strong></td>
+<td>Cada petición recibe exactamente una respuesta.</td>
+</tr>
+<tr>
+<td><strong>Sin estado (<em>stateless</em>)</strong></td>
+<td>El servidor no recuerda peticiones anteriores. Cada petición debe llevar toda la información que necesita.</td>
+</tr>
+<tr>
+<td><strong>Basado en texto</strong></td>
+<td>Las peticiones y respuestas son texto legible (en HTTP/1.1). Se pueden escribir a mano.</td>
+</tr>
+<tr>
+<td><strong>Sobre TCP/IP</strong></td>
+<td>Usa TCP como transporte. Puerto por defecto: <strong>80</strong> (HTTP) y <strong>443</strong> (HTTPS).</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="dónde-encaja-en-el-modelo-de-capas">Dónde encaja en el modelo de capas</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Capa (TCP/IP)</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Aplicación</td>
+<td><strong>HTTP</strong>, DNS, MQTT</td>
+</tr>
+<tr>
+<td>Transporte</td>
+<td>TCP, UDP</td>
+</tr>
+<tr>
+<td>Internet</td>
+<td>IP (<code>192.168.1.50</code>)</td>
+</tr>
+<tr>
+<td>Acceso a red</td>
+<td>Wi-Fi, Ethernet</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="versiones">Versiones</h3>
+<ul>
+<li><strong>HTTP/1.1</strong> (1997): texto plano. Es el que usan la mayoría de dispositivos IoT, incluido Shelly. Es el que estudiaremos.</li>
+<li><strong>HTTP/2</strong> y <strong>HTTP/3</strong>: formato binario, más rápidos; lo usan los grandes sitios web. Los conceptos (métodos, códigos, cabeceras) son los mismos.</li>
+</ul>
+<hr />
+<h2 id="2-por-qué-http-en-domótica">2. ¿Por qué HTTP en domótica?</h2>
+<p>Muchos dispositivos domóticos llevan un <strong>pequeño servidor HTTP</strong> dentro. Por eso:</p>
+<ul>
+<li>Se pueden controlar <strong>sin app del fabricante</strong>, solo con un navegador.</li>
+<li>Cualquier lenguaje o herramienta que sepa hacer peticiones HTTP puede controlarlos: Python, JavaScript, Node-RED, Home Assistant, Arduino, <code>curl</code>…</li>
+<li>Es <strong>fácil de depurar</strong>: se ve exactamente qué se envía y qué se recibe.</li>
+</ul>
+<p>Ejemplo real: para encender un relé Shelly basta escribir esto en el navegador:</p>
+<pre><code>http://192.168.1.50/relay/0?turn=on
+</code></pre>
+<p>Y el dispositivo responde con un texto JSON que indica su nuevo estado. <strong>Eso es un &quot;comando HTTP&quot;.</strong></p>
+<hr />
+<h2 id="3-anatomía-de-una-url">3. Anatomía de una URL</h2>
+<p>Una <strong>URL</strong> (<em>Uniform Resource Locator</em>) indica <strong>qué</strong> recurso queremos y <strong>dónde</strong> está.</p>
+<pre><code>  http://admin:1234@192.168.1.50:80/rpc/Switch.Set?id=0&amp;on=true#inicio
+  └─┬─┘  └───┬────┘ └─────┬────┘└┬┘ └──────┬──────┘└─────┬─────┘└──┬─┘
+ esquema  usuario:clave    host  puerto     ruta        query    fragmento
+</code></pre>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Parte</th>
+<th>Ejemplo</th>
+<th>Explicación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Esquema</strong></td>
+<td><code>http</code></td>
+<td>Protocolo. <code>https</code> es la versión cifrada.</td>
+</tr>
+<tr>
+<td><strong>Credenciales</strong></td>
+<td><code>admin:1234@</code></td>
+<td>Opcional. Desaconsejado: viajan en claro.</td>
+</tr>
+<tr>
+<td><strong>Host</strong></td>
+<td><code>192.168.1.50</code></td>
+<td>Dirección IP o nombre (<code>shellyplus1-a8032a.local</code>).</td>
+</tr>
+<tr>
+<td><strong>Puerto</strong></td>
+<td><code>:80</code></td>
+<td>Opcional. Si se omite se usa 80 (http) o 443 (https).</td>
+</tr>
+<tr>
+<td><strong>Ruta (<em>path</em>)</strong></td>
+<td><code>/rpc/Switch.Set</code></td>
+<td>Qué recurso o acción pedimos.</td>
+</tr>
+<tr>
+<td><strong>Query string</strong></td>
+<td><code>?id=0&amp;on=true</code></td>
+<td>Parámetros <code>clave=valor</code> separados por <code>&amp;</code>. Empieza por <code>?</code>.</td>
+</tr>
+<tr>
+<td><strong>Fragmento</strong></td>
+<td><code>#inicio</code></td>
+<td>Solo lo usa el navegador; <strong>nunca se envía</strong> al servidor.</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Ejemplo Shelly Gen1:</strong> <code>http://192.168.1.50/relay/0?turn=on</code><br />
+host = <code>192.168.1.50</code> · ruta = <code>/relay/0</code> (relé número 0) · parámetro <code>turn</code> con valor <code>on</code>.</p>
+</blockquote>
+<hr />
+<h2 id="4-la-petición-request">4. La petición (request)</h2>
+<p>Una petición HTTP/1.1 tiene tres partes:</p>
+<pre><code class="language-http">GET /relay/0?turn=on HTTP/1.1          ← 1. Línea de petición: MÉTODO  RUTA  VERSIÓN
+Host: 192.168.1.50                     ← 2. Cabeceras (una por línea)
+User-Agent: curl/8.4.0
+Accept: */*
+                                       ← línea en blanco: fin de cabeceras
+                                       ← 3. Cuerpo (vacío en este GET)
+</code></pre>
+<p>Con un <code>POST</code> llevaría cuerpo:</p>
+<pre><code class="language-http">POST /rpc HTTP/1.1
+Host: 192.168.1.50
+Content-Type: application/json
+Content-Length: 58
+
+{&quot;id&quot;:1,&quot;method&quot;:&quot;Switch.Set&quot;,&quot;params&quot;:{&quot;id&quot;:0,&quot;on&quot;:true}}
+</code></pre>
+<blockquote>
+<p>Fíjate: <strong>el navegador o <code>curl</code> solo escriben esto por ti.</strong> Podrías abrir una conexión TCP al puerto 80 y teclearlo a mano.</p>
+</blockquote>
+<hr />
+<h2 id="5-la-respuesta-response">5. La respuesta (response)</h2>
+<pre><code class="language-http">HTTP/1.1 200 OK                        ← 1. Línea de estado: VERSIÓN  CÓDIGO  TEXTO
+Content-Type: application/json         ← 2. Cabeceras
+Content-Length: 136
+Access-Control-Allow-Origin: *
+                                       ← línea en blanco
+{&quot;ison&quot;:true,&quot;has_timer&quot;:false, ...}   ← 3. Cuerpo: los datos pedidos
+</code></pre>
+<ul>
+<li>El <strong>código de estado</strong> dice si salió bien o mal (sección 7).</li>
+<li>La cabecera <code>Content-Type</code> dice <strong>cómo interpretar el cuerpo</strong> (JSON, HTML, imagen…).</li>
+</ul>
+<hr />
+<h2 id="6-métodos-http">6. Métodos HTTP</h2>
+<p>El <strong>método</strong> (o <em>verbo</em>) indica <strong>qué queremos hacer</strong> con el recurso.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Uso previsto</th>
+<th style="text-align:center">¿Lleva cuerpo?</th>
+<th style="text-align:center">¿Seguro?</th>
+<th style="text-align:center">¿Idempotente?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>GET</strong></td>
+<td><strong>Leer</strong> un recurso</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Sí</td>
+<td style="text-align:center">Sí</td>
+</tr>
+<tr>
+<td><strong>HEAD</strong></td>
+<td>Como GET pero solo devuelve cabeceras</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Sí</td>
+<td style="text-align:center">Sí</td>
+</tr>
+<tr>
+<td><strong>POST</strong></td>
+<td><strong>Crear</strong> / enviar datos / ejecutar una acción</td>
+<td style="text-align:center">Sí</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center"><strong>No</strong></td>
+</tr>
+<tr>
+<td><strong>PUT</strong></td>
+<td><strong>Reemplazar</strong> un recurso completo</td>
+<td style="text-align:center">Sí</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Sí</td>
+</tr>
+<tr>
+<td><strong>PATCH</strong></td>
+<td>Modificar <strong>parte</strong> de un recurso</td>
+<td style="text-align:center">Sí</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">No (depende)</td>
+</tr>
+<tr>
+<td><strong>DELETE</strong></td>
+<td><strong>Borrar</strong> un recurso</td>
+<td style="text-align:center">Opcional</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Sí</td>
+</tr>
+<tr>
+<td><strong>OPTIONS</strong></td>
+<td>Preguntar qué métodos admite el servidor</td>
+<td style="text-align:center">No</td>
+<td style="text-align:center">Sí</td>
+<td style="text-align:center">Sí</td>
+</tr>
+</tbody>
+</table></div>
+<p>Definiciones:</p>
+<ul>
+<li><strong>Seguro</strong>: no debería cambiar nada en el servidor (solo consulta).</li>
+<li><strong>Idempotente</strong>: repetir la petición 1, 2 o 10 veces deja el servidor <strong>en el mismo estado final</strong>.
+<ul>
+<li><code>PUT /luz {&quot;on&quot;:true}</code> → idempotente: al repetirlo la luz sigue encendida.</li>
+<li><code>POST /luz/alternar</code> → <strong>no</strong> idempotente: cada repetición cambia el estado.</li>
+</ul>
+</li>
+</ul>
+<h3 id="-lo-que-hace-shelly-y-por-qué-es-poco-ortodoxo">⚠ Lo que hace Shelly (y por qué es &quot;poco ortodoxo&quot;)</h3>
+<p>En teoría, <strong>encender una luz cambia el estado, así que no debería ser un GET</strong>. Pero Shelly (y Tasmota, ESP-Home, etc.) usan <code>GET</code> para todo porque así se puede controlar <strong>escribiendo una URL en el navegador</strong>.</p>
+<p>Consecuencias prácticas:</p>
+<ul>
+<li>✅ Muy cómodo para pruebas y scripts.</li>
+<li>⚠ Un navegador o antivirus que &quot;precargue&quot; enlaces podría ejecutar la acción sin querer.</li>
+<li>⚠ Guardar la URL en favoritos o en un historial guarda una <strong>orden</strong>, no solo una dirección.</li>
+<li>⚠ Los <code>GET</code> pueden quedarse en la <strong>caché</strong>; por eso a veces se añade un parámetro aleatorio (<code>&amp;_=123</code>).</li>
+</ul>
+<p>Los Shelly de segunda generación aceptan además <code>POST</code> con cuerpo JSON en <code>/rpc</code> (ver sección 11).</p>
+<hr />
+<h2 id="7-códigos-de-estado">7. Códigos de estado</h2>
+<p>Son un número de 3 cifras. <strong>La primera cifra indica la familia:</strong></p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th style="text-align:center">Familia</th>
+<th>Significado</th>
+<th>Piensa en…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>1xx</strong></td>
+<td>Informativo</td>
+<td>&quot;Espera, sigo&quot;</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>2xx</strong></td>
+<td>Éxito</td>
+<td>&quot;Hecho&quot;</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>3xx</strong></td>
+<td>Redirección</td>
+<td>&quot;Lo que buscas está en otro sitio&quot;</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>4xx</strong></td>
+<td>Error <strong>del cliente</strong></td>
+<td>&quot;Te has equivocado tú&quot;</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>5xx</strong></td>
+<td>Error <strong>del servidor</strong></td>
+<td>&quot;Me he equivocado yo&quot;</td>
+</tr>
+</tbody>
+</table></div>
+<p>Los que más vas a ver:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th style="text-align:center">Código</th>
+<th>Nombre</th>
+<th>Cuándo aparece</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:center"><strong>200</strong></td>
+<td>OK</td>
+<td>Petición correcta; el cuerpo lleva la respuesta.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>201</strong></td>
+<td>Created</td>
+<td>Se creó un recurso (típico de POST).</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>204</strong></td>
+<td>No Content</td>
+<td>Correcto pero sin cuerpo.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>301 / 302</strong></td>
+<td>Moved / Found</td>
+<td>Redirección a otra URL.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>400</strong></td>
+<td>Bad Request</td>
+<td>Petición mal formada o parámetro inválido (<code>turn=banana</code>).</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>401</strong></td>
+<td>Unauthorized</td>
+<td>Falta autenticación o es incorrecta (Shelly con contraseña).</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>403</strong></td>
+<td>Forbidden</td>
+<td>Autenticado pero sin permiso.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>404</strong></td>
+<td>Not Found</td>
+<td>La ruta no existe (¿<code>/rele/0</code> en lugar de <code>/relay/0</code>?).</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>405</strong></td>
+<td>Method Not Allowed</td>
+<td>Método no admitido en esa ruta.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>408</strong></td>
+<td>Request Timeout</td>
+<td>El servidor se cansó de esperar.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>500</strong></td>
+<td>Internal Server Error</td>
+<td>Fallo interno del servidor.</td>
+</tr>
+<tr>
+<td style="text-align:center"><strong>503</strong></td>
+<td>Service Unavailable</td>
+<td>Servidor ocupado o no disponible.</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Ojo:</strong> si el dispositivo está <strong>apagado o fuera de la red</strong>, <strong>no hay código de estado</strong>: no hay servidor que responda. Verás un <em>timeout</em> o &quot;conexión rechazada&quot;, que <strong>no es</strong> un error HTTP sino un fallo de red.</p>
+</blockquote>
+<hr />
+<h2 id="8-cabeceras-más-importantes">8. Cabeceras más importantes</h2>
+<p>Las cabeceras son pares <code>Nombre: valor</code> con <strong>metadatos</strong> sobre la petición o la respuesta.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Cabecera</th>
+<th>Va en</th>
+<th>Para qué sirve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Host</code></td>
+<td>Petición</td>
+<td>Obligatoria en HTTP/1.1. Nombre/IP del servidor.</td>
+</tr>
+<tr>
+<td><code>User-Agent</code></td>
+<td>Petición</td>
+<td>Identifica al cliente (<code>curl/8.4</code>, <code>Mozilla/5.0…</code>).</td>
+</tr>
+<tr>
+<td><code>Accept</code></td>
+<td>Petición</td>
+<td>Formatos que el cliente sabe leer (<code>application/json</code>).</td>
+</tr>
+<tr>
+<td><code>Content-Type</code></td>
+<td>Ambas</td>
+<td>Formato del <strong>cuerpo</strong>: <code>application/json</code>, <code>text/html</code>…</td>
+</tr>
+<tr>
+<td><code>Content-Length</code></td>
+<td>Ambas</td>
+<td>Tamaño del cuerpo en bytes.</td>
+</tr>
+<tr>
+<td><code>Authorization</code></td>
+<td>Petición</td>
+<td>Credenciales (<code>Basic …</code>, <code>Digest …</code>, <code>Bearer …</code>).</td>
+</tr>
+<tr>
+<td><code>WWW-Authenticate</code></td>
+<td>Respuesta</td>
+<td>El servidor pide autenticación (acompaña a un 401).</td>
+</tr>
+<tr>
+<td><code>Cache-Control</code></td>
+<td>Ambas</td>
+<td>Si se puede guardar en caché y cuánto tiempo.</td>
+</tr>
+<tr>
+<td><code>Access-Control-Allow-Origin</code></td>
+<td>Respuesta</td>
+<td>Permite peticiones desde webs de otro origen (CORS).</td>
+</tr>
+<tr>
+<td><code>Location</code></td>
+<td>Respuesta</td>
+<td>A dónde redirigir (con un 3xx).</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="9-pasar-parámetros">9. Pasar parámetros</h2>
+<p>Hay tres formas de enviar datos a un servidor:</p>
+<h3 id="91-en-la-ruta-path">9.1 En la ruta (<em>path</em>)</h3>
+<pre><code>/relay/0          ← el &quot;0&quot; identifica QUÉ relé
+</code></pre>
+<h3 id="92-en-la-query-string-lo-típico-en-shelly-gen1">9.2 En la <em>query string</em> (lo típico en Shelly Gen1)</h3>
+<pre><code>/relay/0?turn=on&amp;timer=10
+        └──────┬───────┘
+   clave=valor&amp;clave=valor
+</code></pre>
+<ul>
+<li>Empieza con <code>?</code>, los pares se separan con <code>&amp;</code>.</li>
+<li>Se usa sobre todo con <code>GET</code>.</li>
+</ul>
+<h3 id="93-en-el-cuerpo-body-con-postputpatch">9.3 En el cuerpo (<em>body</em>), con POST/PUT/PATCH</h3>
+<p>Necesario para datos grandes o estructurados. Se indica el formato con <code>Content-Type</code>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Content-Type</th>
+<th>Ejemplo de cuerpo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>application/json</code></td>
+<td><code>{&quot;id&quot;:0,&quot;on&quot;:true}</code></td>
+</tr>
+<tr>
+<td><code>application/x-www-form-urlencoded</code></td>
+<td><code>id=0&amp;on=true</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="94-codificación-de-url-percent-encoding">9.4 Codificación de URL (<em>percent-encoding</em>)</h3>
+<p>En una URL solo se admiten ciertos caracteres. Los demás se sustituyen por <code>%</code> + código hexadecimal:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Carácter</th>
+<th>Se escribe</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>espacio</td>
+<td><code>%20</code> (o <code>+</code> en formularios)</td>
+</tr>
+<tr>
+<td><code>&amp;</code></td>
+<td><code>%26</code></td>
+</tr>
+<tr>
+<td><code>=</code></td>
+<td><code>%3D</code></td>
+</tr>
+<tr>
+<td><code>ñ</code></td>
+<td><code>%C3%B1</code></td>
+</tr>
+<tr>
+<td><code>[</code> <code>]</code></td>
+<td><code>%5B</code> <code>%5D</code> (aunque muchos servidores, incluido Shelly, los aceptan tal cual)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Ejemplo: para pasar la persona &quot;Ana &amp; Luis&quot; como parámetro: <code>nombre=Ana%20%26%20Luis</code>.</p>
+</blockquote>
+<hr />
+<h2 id="10-json-el-formato-de-los-datos">10. JSON: el formato de los datos</h2>
+<p><strong>JSON</strong> (<em>JavaScript Object Notation</em>) es el formato en que casi todas las APIs modernas devuelven datos. Es texto, legible por personas y por máquinas.</p>
+<pre><code class="language-json">{
+  &quot;ison&quot;: true,
+  &quot;brillo&quot;: 80,
+  &quot;rgb&quot;: [255, 0, 128],
+  &quot;nombre&quot;: &quot;Salón&quot;,
+  &quot;temporizador&quot;: null
+}
+</code></pre>
+<p>Tipos de valor:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Objeto</td>
+<td><code>{ &quot;clave&quot;: valor, … }</code></td>
+</tr>
+<tr>
+<td>Lista (array)</td>
+<td><code>[1, 2, 3]</code></td>
+</tr>
+<tr>
+<td>Texto</td>
+<td><code>&quot;Salón&quot;</code> (siempre comillas <strong>dobles</strong>)</td>
+</tr>
+<tr>
+<td>Número</td>
+<td><code>80</code>, <code>3.14</code></td>
+</tr>
+<tr>
+<td>Booleano</td>
+<td><code>true</code>, <code>false</code> (en minúscula)</td>
+</tr>
+<tr>
+<td>Nulo</td>
+<td><code>null</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Un fallo típico: usar comillas simples o dejar una coma sobrante tras el último elemento. <strong>Eso no es JSON válido.</strong></p>
+<hr />
+<h2 id="11-apis-rest-y-rpc">11. APIs REST y RPC</h2>
+<p>Una <strong>API</strong> (<em>Application Programming Interface</em>) es el &quot;menú&quot; de peticiones que ofrece un dispositivo. Hay dos estilos importantes:</p>
+<h3 id="rest-usado-en-shelly-gen1">REST (usado en Shelly <strong>Gen1</strong>)</h3>
+<p>Se organiza en torno a <strong>recursos</strong> identificados por rutas; el método dice qué hacer con ellos.</p>
+<pre><code>GET /relay/0                 → estado del relé 0
+GET /relay/0?turn=on         → encender (Shelly usa GET también para cambiar)
+GET /roller/0?go=open        → subir persiana
+GET /color/0?red=255&amp;…       → poner color
+</code></pre>
+<h3 id="rpc-usado-en-shelly-gen2-y-posteriores">RPC (usado en Shelly <strong>Gen2 y posteriores</strong>)</h3>
+<p><strong>RPC</strong> (<em>Remote Procedure Call</em>) llama a <strong>funciones</strong> con nombre <code>Componente.Método</code>. Shelly usa <strong>JSON-RPC 2.0</strong>.</p>
+<p>Dos formas equivalentes:</p>
+<pre><code># a) GET con la ruta /rpc/&lt;Método&gt; y parámetros en la query
+GET /rpc/Switch.Set?id=0&amp;on=true
+
+# b) POST a /rpc con el cuerpo en JSON
+POST /rpc
+{&quot;id&quot;:1, &quot;method&quot;:&quot;Switch.Set&quot;, &quot;params&quot;:{&quot;id&quot;:0,&quot;on&quot;:true}}
+</code></pre>
+<p>La respuesta a (b) envuelve el resultado:</p>
+<pre><code class="language-json">{&quot;id&quot;:1, &quot;src&quot;:&quot;shellyplus1-a8032a&quot;, &quot;result&quot;:{&quot;was_on&quot;:false}}
+</code></pre>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>REST (Gen1)</th>
+<th>RPC (Gen2+)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Se organiza en…</td>
+<td>Recursos (<code>/relay/0</code>)</td>
+<td>Funciones (<code>Switch.Set</code>)</td>
+</tr>
+<tr>
+<td>Parámetros</td>
+<td>Query string</td>
+<td>Query <strong>o</strong> cuerpo JSON</td>
+</tr>
+<tr>
+<td>Formato de errores</td>
+<td>Código HTTP</td>
+<td>Código HTTP + <code>{&quot;code&quot;:…,&quot;message&quot;:…}</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="12-http-vs-https-y-seguridad">12. HTTP vs HTTPS y seguridad</h2>
+<p><strong>HTTPS</strong> = HTTP + <strong>TLS</strong> (cifrado). Los datos viajan cifrados y se verifica la identidad del servidor con un <strong>certificado</strong>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>HTTP</th>
+<th>HTTPS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Puerto</td>
+<td>80</td>
+<td>443</td>
+</tr>
+<tr>
+<td>Cifrado</td>
+<td>❌ No: cualquiera en la red puede leerlo</td>
+<td>✅ Sí</td>
+</tr>
+<tr>
+<td>Certificado</td>
+<td>No</td>
+<td>Sí (los dispositivos IoT rara vez tienen uno válido)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="autenticación-en-http">Autenticación en HTTP</h3>
+<ul>
+<li><strong>Basic</strong>: usuario:contraseña en Base64 (<strong>no es cifrado</strong>, solo codificación).<br />
+<code>curl -u admin:clave http://…</code> — usado por <strong>Shelly Gen1</strong>.</li>
+<li><strong>Digest</strong>: la contraseña no viaja en claro, se envía un <em>hash</em> con un número aleatorio (<em>nonce</em>). Usado por <strong>Shelly Gen2+</strong>.<br />
+<code>curl --digest -u admin:clave http://…</code></li>
+<li><strong>Bearer / token</strong>: se envía un token en <code>Authorization: Bearer …</code>. Habitual en APIs en la nube.</li>
+</ul>
+<h3 id="buenas-prácticas-en-domótica">Buenas prácticas en domótica</h3>
+<ol>
+<li><strong>No expongas</strong> el dispositivo directamente a Internet (no abras el puerto 80 en el router).</li>
+<li>Mantén la domótica en una <strong>red separada (VLAN / red de invitados)</strong>.</li>
+<li>Activa <strong>contraseña</strong> en los dispositivos y <strong>actualiza el firmware</strong>.</li>
+<li>Si necesitas acceso remoto: <strong>VPN</strong> (WireGuard, etc.) o el servicio en la nube del fabricante.</li>
+<li>Recuerda: en HTTP <strong>una URL con la orden es visible</strong> para cualquiera que capture el tráfico (Wireshark).</li>
+</ol>
+<hr />
+<h2 id="13-cors">13. CORS</h2>
+<p>Los navegadores aplican la <strong>política del mismo origen</strong> (<em>Same-Origin Policy</em>): una web cargada desde un <strong>origen</strong> no puede leer respuestas de <strong>otro origen</strong>, salvo que el servidor lo permita.</p>
+<blockquote>
+<p><strong>Origen</strong> = esquema + host + puerto. <code>http://misitio.com</code> y <code>http://192.168.1.50</code> son orígenes distintos.</p>
+</blockquote>
+<p>Para permitirlo existe <strong>CORS</strong> (<em>Cross-Origin Resource Sharing</em>): el servidor añade la cabecera</p>
+<pre><code>Access-Control-Allow-Origin: *
+</code></pre>
+<ul>
+<li>Los <strong>Shelly</strong> la envían, por eso nuestra web de control (doc. 03 y carpeta <code>web/</code>) puede llamarles desde el navegador.</li>
+<li>Con <code>curl</code>, Python o Node-RED <strong>no hay</strong> política de origen: es solo una restricción <strong>de los navegadores</strong>.</li>
+<li>Si la petición lleva cabeceras &quot;no simples&quot; (p. ej. <code>Content-Type: application/json</code>), el navegador envía <strong>antes</strong> una petición <code>OPTIONS</code> de comprobación (<em>preflight</em>).</li>
+</ul>
+<p><strong>Contenido mixto:</strong> una página servida por <strong>HTTPS</strong> no puede llamar a un dispositivo por <strong>HTTP</strong> (el navegador lo bloquea). Por eso nuestra web se abre como archivo local o se sirve por HTTP.</p>
+<hr />
+<h2 id="14-http-frente-a-otros-protocolos-iot">14. HTTP frente a otros protocolos IoT</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Protocolo</th>
+<th>Modelo</th>
+<th>Ventajas</th>
+<th>Inconvenientes</th>
+<th>Uso típico</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>HTTP</strong></td>
+<td>Petición/respuesta</td>
+<td>Universal, fácil de probar</td>
+<td>El cliente debe <em>preguntar</em> (polling); más pesado</td>
+<td>Control puntual, APIs</td>
+</tr>
+<tr>
+<td><strong>MQTT</strong></td>
+<td>Publicar/suscribirse vía <em>broker</em></td>
+<td>Ligero, notificaciones en tiempo real</td>
+<td>Necesita un broker</td>
+<td>Sensores, telemetría</td>
+</tr>
+<tr>
+<td><strong>WebSocket</strong></td>
+<td>Canal bidireccional permanente</td>
+<td>Eventos en tiempo real</td>
+<td>Más complejo</td>
+<td>Paneles en vivo</td>
+</tr>
+<tr>
+<td><strong>CoAP</strong></td>
+<td>Como HTTP pero sobre UDP</td>
+<td>Muy ligero</td>
+<td>Menos extendido</td>
+<td>Dispositivos con muy poca energía</td>
+</tr>
+</tbody>
+</table></div>
+<p>Shelly admite HTTP, MQTT, WebSocket (Gen2+) y CoAP (Gen1).</p>
+<hr />
+<h2 id="15-herramientas">15. Herramientas</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Para qué</th>
+<th>Cómo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Navegador</strong></td>
+<td>Peticiones GET rápidas</td>
+<td>Escribir la URL</td>
+</tr>
+<tr>
+<td><strong>DevTools del navegador</strong> (F12 → pestaña <em>Red / Network</em>)</td>
+<td>Ver cabeceras, códigos y tiempos de cada petición</td>
+<td>F12</td>
+</tr>
+<tr>
+<td><strong>curl</strong></td>
+<td>Cualquier método desde la terminal</td>
+<td><code>curl -v URL</code></td>
+</tr>
+<tr>
+<td><strong>Postman / Bruno / Insomnia</strong></td>
+<td>Probar APIs con interfaz gráfica</td>
+<td>Instalar</td>
+</tr>
+<tr>
+<td><strong>Python <code>requests</code></strong></td>
+<td>Automatizar con scripts</td>
+<td><code>requests.get(url)</code></td>
+</tr>
+<tr>
+<td><strong>JavaScript <code>fetch</code></strong></td>
+<td>Peticiones desde una web</td>
+<td><code>fetch(url)</code></td>
+</tr>
+<tr>
+<td><strong>Wireshark</strong></td>
+<td>Ver los paquetes reales de la red</td>
+<td>Filtro <code>http</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Opciones básicas de <strong>curl</strong>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Opción</th>
+<th>Efecto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>-v</code></td>
+<td>Muestra petición y respuesta completas (<em>verbose</em>)</td>
+</tr>
+<tr>
+<td><code>-i</code></td>
+<td>Incluye las cabeceras de respuesta</td>
+</tr>
+<tr>
+<td><code>-I</code></td>
+<td>Envía HEAD (solo cabeceras)</td>
+</tr>
+<tr>
+<td><code>-X POST</code></td>
+<td>Cambia el método</td>
+</tr>
+<tr>
+<td><code>-H &quot;Nombre: valor&quot;</code></td>
+<td>Añade una cabecera</td>
+</tr>
+<tr>
+<td><code>-d '…'</code></td>
+<td>Envía un cuerpo</td>
+</tr>
+<tr>
+<td><code>-s</code></td>
+<td>Modo silencioso</td>
+</tr>
+<tr>
+<td><code>-u usuario:clave</code></td>
+<td>Autenticación Basic (con <code>--digest</code>: Digest)</td>
+</tr>
+<tr>
+<td><code>-g</code></td>
+<td>Desactiva el <em>globbing</em> (necesario si la URL lleva <code>[ ]</code> o <code>{ }</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Windows / PowerShell:</strong> en PowerShell <code>curl</code> es un alias de <code>Invoke-WebRequest</code> y <strong>no</strong> funciona igual. Escribe <strong><code>curl.exe</code></strong>.</p>
+</blockquote>
+<hr />
+<h2 id="16-resumen-y-preguntas-de-repaso">16. Resumen y preguntas de repaso</h2>
+<h3 id="resumen">Resumen</h3>
+<ul>
+<li>HTTP es una conversación <strong>petición → respuesta</strong> entre cliente y servidor, sin memoria entre peticiones.</li>
+<li>Una petición = <strong>método + ruta (+ query) + cabeceras + cuerpo</strong>. Una respuesta = <strong>código + cabeceras + cuerpo</strong>.</li>
+<li>El código de estado, por su primera cifra, dice si todo fue bien (2), si el error es tuyo (4) o del servidor (5).</li>
+<li>Los dispositivos Shelly se controlan con <strong>peticiones GET</strong>: por rutas REST en Gen1 y por <code>/rpc/Método</code> en Gen2+.</li>
+<li>Los datos viajan casi siempre en <strong>JSON</strong>.</li>
+<li>HTTP <strong>no está cifrado</strong>: la seguridad se logra con red aislada, contraseña y sin exponerlo a Internet.</li>
+</ul>
+<h3 id="preguntas-de-repaso">Preguntas de repaso</h3>
+<ol>
+<li>Descompón en sus partes la URL <code>http://192.168.1.60/roller/0?go=to_pos&amp;roller_pos=50</code>.</li>
+<li>¿Qué diferencia hay entre un método <em>seguro</em> y uno <em>idempotente</em>? Pon un ejemplo de método que sea idempotente pero no seguro.</li>
+<li>Un dispositivo devuelve <code>404</code>. ¿De quién es el error, del cliente o del servidor? ¿Qué revisarías?</li>
+<li>¿Qué código esperas si envías <code>turn=banana</code>? ¿Y si escribes <code>/rele/0</code>?</li>
+<li>¿Por qué apagar un Shelly no produce un &quot;error HTTP&quot;?</li>
+<li>¿Cuál es la diferencia entre <code>GET /rpc/Switch.Set?id=0&amp;on=true</code> y <code>POST /rpc</code> con cuerpo JSON? ¿Cuándo preferirías cada una?</li>
+<li>¿Por qué una web con HTTPS no puede controlar un Shelly por HTTP?</li>
+<li>Explica por qué usar <code>GET</code> para encender una luz es cómodo pero discutible.</li>
+<li>Codifica en URL el texto <code>Luz salón &amp; terraza</code>.</li>
+<li>¿Por qué <code>curl &quot;http://ip/rpc/RGBW.Set?rgb=[255,0,0]&quot;</code> puede fallar sin la opción <code>-g</code>?</li>
+</ol>
+<details>
+<summary><strong>Respuestas</strong></summary>
+<ol>
+<li>esquema <code>http</code> · host <code>192.168.1.60</code> · (puerto 80 implícito) · ruta <code>/roller/0</code> · query <code>go=to_pos</code> y <code>roller_pos=50</code>.</li>
+<li>Seguro = no modifica el servidor; idempotente = repetirlo deja el mismo estado. <code>PUT</code> y <code>DELETE</code> son idempotentes pero no seguros.</li>
+<li>Del cliente (4xx). Revisar la ruta: mayúsculas, ortografía, generación del dispositivo (¿es Gen1 o Gen2?).</li>
+<li><code>400 Bad Request</code> para <code>turn=banana</code>; <code>404 Not Found</code> para <code>/rele/0</code>.</li>
+<li>Porque no hay servidor que responda: el fallo es de red (timeout / conexión rechazada), no de HTTP.</li>
+<li>Son equivalentes. GET es más rápido para pruebas en navegador; POST es preferible con parámetros complejos o cuando se quiere el <code>id</code> de la respuesta JSON-RPC.</li>
+<li>Contenido mixto: el navegador bloquea peticiones HTTP desde una página HTTPS.</li>
+<li>Cómodo: se prueba desde el navegador. Discutible: un GET debería ser seguro; pueden ejecutarse por precarga, caché o historial.</li>
+<li><code>Luz%20sal%C3%B3n%20%26%20terraza</code>.</li>
+<li>Porque <code>curl</code> interpreta <code>[ ]</code> como un rango (<em>globbing</em>); con <code>-g</code> se envía tal cual.</li>
+</ol>
+</details>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>

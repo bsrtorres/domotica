@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manejo de Shelly · Domótica</title>
+<meta name="description" content="Puesta en marcha, órdenes, diagnóstico y chuleta.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#http">Inicio</a><a href="simulador-shelly.html">Simulador</a><a href="http-teoria.html">Teoría HTTP</a><a href="http-practicas.html">Prácticas HTTP</a><a href="shelly-manejo.html" aria-current=page>Manejo de Shelly</a><a href="philips-hue.html">Philips Hue</a></nav><h1>Manejo de Shelly</h1><p>Puesta en marcha, órdenes, diagnóstico y chuleta.</p></header>
+<main class="doc">
+<blockquote><p><b>Para los comandos <code>curl</code>, PowerShell y Python</b> necesitas el simulador en tu ordenador: <a href="practicas-shelly.zip" download>descarga <code>practicas-shelly.zip</code></a> y descomprímelo. Contiene las carpetas <code>simulador</code> y <code>web</code>. Para probar órdenes sin instalar nada, usa el <a href="simulador-shelly.html">simulador en línea</a>.</p></blockquote><blockquote>
+<p><strong>Domótica 26/27</strong> · Guía de manejo<br />
+Cómo poner en marcha, localizar y controlar por HTTP una <strong>lámpara normal</strong>, una <strong>lámpara RGBW</strong> y una <strong>persiana</strong> con módulos Shelly. Incluye la <strong>web de control</strong> del aula.</p>
+</blockquote>
+<hr />
+<h2 id="índice">Índice</h2>
+<ol>
+<li><a href="#1-material-del-aula">Material del aula</a></li>
+<li><a href="#2-generaciones-de-shelly-gen1-y-gen2">Generaciones de Shelly: Gen1 y Gen2+</a></li>
+<li><a href="#3--seguridad-el%C3%A9ctrica">⚠ Seguridad eléctrica</a></li>
+<li><a href="#4-puesta-en-marcha">Puesta en marcha</a></li>
+<li><a href="#5-comprobar-el-dispositivo-por-http">Comprobar el dispositivo por HTTP</a></li>
+<li><a href="#6-api-gen1-rest">API Gen1 (REST)</a></li>
+<li><a href="#7-api-gen2-rpc">API Gen2+ (RPC)</a></li>
+<li><a href="#8-modo-de-funcionamiento-y-calibraci%C3%B3n">Modo de funcionamiento y calibración</a></li>
+<li><a href="#9-autenticaci%C3%B3n">Autenticación</a></li>
+<li><a href="#10-webhooks-y-acciones">Webhooks y acciones: el dispositivo avisa</a></li>
+<li><a href="#11-la-web-de-control">La web de control</a></li>
+<li><a href="#12-el-simulador">El simulador</a></li>
+<li><a href="#13-otras-formas-de-integraci%C3%B3n">Otras formas de integración</a></li>
+<li><a href="#14-soluci%C3%B3n-de-problemas">Solución de problemas</a></li>
+<li><a href="#15-chuleta-de-comandos">Chuleta de comandos</a></li>
+<li><a href="#16-referencias">Referencias</a></li>
+</ol>
+<hr />
+<h2 id="1-material-del-aula">1. Material del aula</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Función</th>
+<th>Dispositivo</th>
+<th>Modelos Shelly (según generación)</th>
+<th>Qué controla</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lámpara normal</strong> (encendido/apagado)</td>
+<td>Módulo de relé</td>
+<td>Gen1: <strong>Shelly 1</strong> · Gen2+: <strong>Shelly Plus 1</strong></td>
+<td>Un circuito de iluminación</td>
+</tr>
+<tr>
+<td><strong>Lámpara RGBW</strong> (color + blanco + brillo)</td>
+<td>Controlador LED de 4 canales</td>
+<td>Gen1: <strong>Shelly RGBW2</strong> · Gen2+: <strong>Shelly Plus RGBW PM</strong></td>
+<td>Tira/bombilla LED de 12/24 V DC</td>
+</tr>
+<tr>
+<td><strong>Persiana</strong> (subir/bajar/parar/posición)</td>
+<td>Módulo de 2 relés con enclavamiento</td>
+<td>Gen1: <strong>Shelly 2.5</strong> · Gen2+: <strong>Shelly Plus 2PM</strong> (perfil <em>cover</em>)</td>
+<td>Motor de persiana</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Los nombres exactos dependen de lo que tengáis en el aula. El <strong>documento es válido para cualquier modelo</strong> de la misma familia; lo único que cambia es la generación (sección 2).</p>
+</blockquote>
+<p>Cada componente interno tiene un <strong>número de canal</strong> (<code>id</code>), que en un dispositivo de un solo canal es siempre <strong>0</strong>.</p>
+<hr />
+<h2 id="2-generaciones-de-shelly-gen1-y-gen2">2. Generaciones de Shelly: Gen1 y Gen2+</h2>
+<p>Shelly ha lanzado varias familias con <strong>APIs HTTP diferentes</strong>. Lo primero al coger un módulo es saber a cuál pertenece.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Gen1</strong></th>
+<th><strong>Gen2 / Gen3 / Gen4 (&quot;Plus&quot;, &quot;Pro&quot;, &quot;Mini&quot;)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ejemplos</td>
+<td>Shelly 1, 1PM, 2.5, RGBW2, Dimmer</td>
+<td>Plus 1, Plus 2PM, Plus RGBW PM, Pro 4PM, Mini</td>
+</tr>
+<tr>
+<td>Estilo de API</td>
+<td><strong>REST</strong> (rutas por recurso)</td>
+<td><strong>RPC</strong> (<code>/rpc/Componente.Método</code>)</td>
+</tr>
+<tr>
+<td>Ejemplo (encender)</td>
+<td><code>/relay/0?turn=on</code></td>
+<td><code>/rpc/Switch.Set?id=0&amp;on=true</code></td>
+</tr>
+<tr>
+<td>Formato de datos</td>
+<td>JSON</td>
+<td>JSON (JSON-RPC 2.0)</td>
+</tr>
+<tr>
+<td>Autenticación</td>
+<td><strong>Basic</strong></td>
+<td><strong>Digest</strong></td>
+</tr>
+<tr>
+<td>Eventos hacia fuera</td>
+<td><em>Action URLs</em>, CoAP, MQTT</td>
+<td><em>Webhooks</em>, WebSocket, MQTT, scripts</td>
+</tr>
+<tr>
+<td>SSID inicial (modo AP)</td>
+<td><code>shelly1-XXXXXX</code>, <code>shellyrgbw2-XXXXXX</code>, <code>shellyswitch25-XXXXXX</code></td>
+<td><code>ShellyPlus1-XXXXXXXXXXXX</code>, …</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="cómo-saber-la-generación-por-http">Cómo saber la generación por HTTP</h3>
+<p>La ruta <code>/shelly</code> <strong>existe en las dos generaciones</strong>, no necesita contraseña y las distingue:</p>
+<pre><code class="language-powershell">curl.exe -s http://192.168.1.50/shelly
+</code></pre>
+<p><strong>Gen1</strong> (no tiene campo <code>gen</code>, tiene <code>type</code>):</p>
+<pre><code class="language-json">{&quot;type&quot;:&quot;SHSW-1&quot;,&quot;mac&quot;:&quot;AABBCCDDEEFF&quot;,&quot;auth&quot;:false,&quot;fw&quot;:&quot;20230913-112003/v1.14.0-gcb84623&quot;,&quot;num_outputs&quot;:1}
+</code></pre>
+<p><strong>Gen2+</strong> (<code>gen</code> = 2, 3 o 4, y <code>app</code> con el nombre del modelo):</p>
+<pre><code class="language-json">{&quot;name&quot;:null,&quot;id&quot;:&quot;shellyplus1-a8032abc1234&quot;,&quot;mac&quot;:&quot;A8032ABC1234&quot;,&quot;model&quot;:&quot;SNSW-001X16EU&quot;,&quot;gen&quot;:2,&quot;fw_id&quot;:&quot;…&quot;,&quot;ver&quot;:&quot;1.x.x&quot;,&quot;app&quot;:&quot;Plus1&quot;,&quot;auth_en&quot;:false,&quot;auth_domain&quot;:null}
+</code></pre>
+<blockquote>
+<p>Regla rápida: <strong>si la respuesta contiene <code>&quot;gen&quot;</code>, es Gen2 o superior</strong> (se usa <code>/rpc/…</code>). Si no, es Gen1 (se usa <code>/relay/0</code>, <code>/color/0</code>, <code>/roller/0</code>).</p>
+</blockquote>
+<hr />
+<h2 id="3--seguridad-eléctrica">3. ⚠ Seguridad eléctrica</h2>
+<p>Los módulos Shelly 1, 2.5, Plus 1 y Plus 2PM se conectan a <strong>230 V</strong>. Una equivocación puede causar <strong>descarga eléctrica, incendio o daños</strong>.</p>
+<ol>
+<li><strong>Nunca manipules el cableado con tensión.</strong> Corta el <strong>magnetotérmico</strong> correspondiente y <strong>comprueba con un detector de ausencia de tensión</strong>.</li>
+<li>El montaje real lo hace o lo <strong>supervisa el profesor / un instalador autorizado</strong>. En el aula se trabaja, salvo indicación expresa, con <strong>bancos de prácticas protegidos</strong> o con el <strong>simulador</strong>.</li>
+<li>Respeta la <strong>carga máxima</strong> de cada canal (consulta la hoja de características, p. ej. 16 A en Shelly 1 / Plus 1).</li>
+<li>El <strong>Shelly RGBW2 / Plus RGBW PM</strong> trabaja con <strong>baja tensión continua</strong> (12 o 24 V DC): la fuente debe ser adecuada a la tira LED y a la tensión del módulo.</li>
+<li>Un motor de persiana solo se conecta a los bornes <strong>Sube / Baja</strong> de un módulo configurado como persiana; <strong>nunca</strong> sobre dos relés configurados como independientes (podrían activarse a la vez y dañar el motor).</li>
+<li>Instalar una <strong>caja</strong> o el módulo dentro de la caja de mecanismo, sin partes accesibles.</li>
+</ol>
+<hr />
+<h2 id="4-puesta-en-marcha">4. Puesta en marcha</h2>
+<h3 id="41-primer-arranque-el-punto-de-acceso-ap">4.1 Primer arranque: el punto de acceso (AP)</h3>
+<p>Un Shelly nuevo (o reseteado) <strong>crea su propia red Wi-Fi</strong> abierta.</p>
+<ol>
+<li>Alimenta el módulo.</li>
+<li>Desde el ordenador o móvil, conéctate a la red <strong><code>shelly…-XXXXXX</code></strong> (o <code>ShellyPlus…-XXXXXXXXXXXX</code>).</li>
+<li>Abre el navegador en <strong><code>http://192.168.33.1</code></strong> → aparece la <strong>interfaz web del dispositivo</strong>.</li>
+</ol>
+<h3 id="42-conectarlo-a-la-red-del-aula-modo-cliente-sta">4.2 Conectarlo a la red del aula (modo cliente, STA)</h3>
+<p>En la interfaz web: <strong>Settings → Wi-Fi</strong> (o <em>Internet &amp; Security → WiFi</em>) → activa el cliente Wi-Fi 1, elige la red e introduce la contraseña → <strong>Save</strong>. El módulo se reinicia y se conecta al router.</p>
+<blockquote>
+<p><strong>Reto opcional (con HTTP):</strong> se puede hacer sin interfaz gráfica, estando conectado al AP del Shelly.</p>
+<ul>
+<li>Gen1: <code>curl.exe -s &quot;http://192.168.33.1/settings/sta?enabled=1&amp;ssid=MI_WIFI&amp;key=MI_CLAVE&amp;ipv4_method=dhcp&quot;</code></li>
+<li>Gen2+: método <code>WiFi.SetConfig</code> con un JSON <code>{&quot;config&quot;:{&quot;sta&quot;:{&quot;ssid&quot;:&quot;MI_WIFI&quot;,&quot;pass&quot;:&quot;MI_CLAVE&quot;,&quot;enable&quot;:true}}}</code> enviado con <code>POST /rpc</code>.</li>
+</ul>
+<p>Consulta la documentación oficial de tu versión de firmware (sección 16) porque estos ajustes cambian con el tiempo.</p>
+</blockquote>
+<h3 id="43-averiguar-la-ip-asignada-por-el-router">4.3 Averiguar la IP asignada por el router</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Cómo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Router</strong></td>
+<td>Lista de dispositivos / tabla DHCP (aparece como <code>shelly…</code>).</td>
+</tr>
+<tr>
+<td><strong>App Shelly</strong></td>
+<td>Muestra la IP en la ficha del dispositivo.</td>
+</tr>
+<tr>
+<td><strong>Nombre mDNS</strong></td>
+<td><code>ping shellyplus1-a8032abc1234.local</code> (Windows moderno lo resuelve).</td>
+</tr>
+<tr>
+<td><strong>Tabla ARP</strong></td>
+<td><code>arp -a</code> (busca el prefijo MAC del dispositivo).</td>
+</tr>
+<tr>
+<td><strong>Escáner</strong></td>
+<td>Script siguiente.</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Escáner de la red</strong> (sondea <code>/shelly</code> en las 254 direcciones de tu subred; tarda ~4 s):</p>
+<pre><code class="language-python"># buscar_shelly.py   ·   uso: python buscar_shelly.py 192.168.1
+import json
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from urllib.request import urlopen
+
+red = sys.argv[1] if len(sys.argv) &gt; 1 else &quot;192.168.1&quot;    # los 3 primeros bytes de tu red
+puerto = sys.argv[2] if len(sys.argv) &gt; 2 else &quot;80&quot;
+
+
+def sondear(n):
+    ip = f&quot;{red}.{n}&quot;
+    try:
+        with urlopen(f&quot;http://{ip}:{puerto}/shelly&quot;, timeout=1) as r:
+            d = json.load(r)
+        gen = d.get(&quot;gen&quot;, 1)                       # Gen1 no incluye el campo &quot;gen&quot;
+        modelo = d.get(&quot;app&quot;) or d.get(&quot;type&quot;)      # Gen2: &quot;app&quot;; Gen1: &quot;type&quot;
+        return f&quot;{ip:&lt;15} Gen{gen}  {modelo}  {d.get('id', d.get('mac', ''))}&quot;
+    except Exception:
+        return None
+
+
+with ThreadPoolExecutor(64) as pool:
+    for linea in filter(None, pool.map(sondear, range(1, 255))):
+        print(linea)
+print(&quot;Búsqueda terminada&quot;)
+</code></pre>
+<blockquote>
+<p>Para saber los 3 primeros bytes de tu red: <code>ipconfig</code> → &quot;Dirección IPv4&quot; (p. ej. <code>192.168.1.34</code> → <code>192.168.1</code>).</p>
+</blockquote>
+<h3 id="44-fijar-la-ip">4.4 Fijar la IP</h3>
+<p>Si la IP cambia, la web y los scripts dejan de funcionar. <strong>Solución recomendada:</strong> una <strong>reserva DHCP</strong> en el router (asociar la MAC del Shelly a una IP concreta). Alternativa: IP estática en el propio Shelly (<em>Settings → Wi-Fi → Set static IP</em>).</p>
+<p>Anota el resultado:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Dispositivo</th>
+<th>Modelo / Gen</th>
+<th>MAC</th>
+<th>IP fija</th>
+<th style="text-align:center">Canal (<code>id</code>)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lámpara</td>
+<td></td>
+<td></td>
+<td></td>
+<td style="text-align:center">0</td>
+</tr>
+<tr>
+<td>Lámpara RGBW</td>
+<td></td>
+<td></td>
+<td></td>
+<td style="text-align:center">0</td>
+</tr>
+<tr>
+<td>Persiana</td>
+<td></td>
+<td></td>
+<td></td>
+<td style="text-align:center">0</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="5-comprobar-el-dispositivo-por-http">5. Comprobar el dispositivo por HTTP</h2>
+<p>Sustituye <code>IP</code> por la del dispositivo.</p>
+<pre><code class="language-powershell"># ¿Quién eres? (sin contraseña, sirve en ambas generaciones)
+curl.exe -s http://IP/shelly
+
+# Gen1: estado y configuración completa
+curl.exe -s http://IP/status   | python -m json.tool
+curl.exe -s http://IP/settings | python -m json.tool
+
+# Gen2+: estado y configuración completa
+curl.exe -s http://IP/rpc/Shelly.GetStatus | python -m json.tool
+curl.exe -s http://IP/rpc/Shelly.GetConfig | python -m json.tool
+curl.exe -s http://IP/rpc/Shelly.GetDeviceInfo
+</code></pre>
+<p>También puedes abrir <code>http://IP</code> en el navegador: cada Shelly tiene una <strong>interfaz web</strong> propia con botones para probarlo.</p>
+<hr />
+<h2 id="6-api-gen1-rest">6. API Gen1 (REST)</h2>
+<blockquote>
+<p><strong>Patrón:</strong> <code>http://IP/&lt;tipo&gt;/&lt;canal&gt;?&lt;parámetros&gt;</code></p>
+</blockquote>
+<h3 id="61-lámpara-normal--shelly-1">6.1 Lámpara normal · Shelly 1</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Comando</th>
+<th>Respuesta destacada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consultar</td>
+<td><code>GET /relay/0</code></td>
+<td><code>&quot;ison&quot;: true/false</code></td>
+</tr>
+<tr>
+<td>Encender</td>
+<td><code>GET /relay/0?turn=on</code></td>
+<td><code>&quot;ison&quot;: true</code></td>
+</tr>
+<tr>
+<td>Apagar</td>
+<td><code>GET /relay/0?turn=off</code></td>
+<td><code>&quot;ison&quot;: false</code></td>
+</tr>
+<tr>
+<td>Alternar</td>
+<td><code>GET /relay/0?turn=toggle</code></td>
+<td>cambia <code>ison</code></td>
+</tr>
+<tr>
+<td>Encender 10 s y apagar solo</td>
+<td><code>GET /relay/0?turn=on&amp;timer=10</code></td>
+<td><code>&quot;has_timer&quot;: true</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Parámetros de <code>/relay/&lt;n&gt;</code>: <code>turn</code> (<code>on</code>/<code>off</code>/<code>toggle</code>), <code>timer</code> (segundos; tras ese tiempo se invierte el estado).</p>
+<h3 id="62-lámpara-rgbw--shelly-rgbw2">6.2 Lámpara RGBW · Shelly RGBW2</h3>
+<p>El RGBW2 debe estar en <strong>modo <code>color</code></strong> (sección 8). Ruta: <code>/color/0</code>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Valores</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>turn</code></td>
+<td><code>on</code> · <code>off</code> · <code>toggle</code></td>
+<td>Encender / apagar</td>
+</tr>
+<tr>
+<td><code>red</code>, <code>green</code>, <code>blue</code></td>
+<td>0 – 255</td>
+<td>Intensidad de cada canal de color</td>
+</tr>
+<tr>
+<td><code>white</code></td>
+<td>0 – 255</td>
+<td>Canal blanco</td>
+</tr>
+<tr>
+<td><code>gain</code></td>
+<td>0 – 100</td>
+<td>Brillo global (%)</td>
+</tr>
+<tr>
+<td><code>effect</code></td>
+<td>0 – 6</td>
+<td>Efecto predefinido (0 = ninguno)</td>
+</tr>
+<tr>
+<td><code>transition</code></td>
+<td>0 – 5000 (ms)</td>
+<td>Duración del fundido</td>
+</tr>
+<tr>
+<td><code>timer</code></td>
+<td>segundos</td>
+<td>Autoapagado</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Comando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consultar</td>
+<td><code>GET /color/0</code></td>
+</tr>
+<tr>
+<td>Rojo al 100 %</td>
+<td><code>GET /color/0?turn=on&amp;red=255&amp;green=0&amp;blue=0&amp;white=0&amp;gain=100</code></td>
+</tr>
+<tr>
+<td>Verde suave</td>
+<td><code>GET /color/0?turn=on&amp;red=0&amp;green=255&amp;blue=0&amp;gain=30</code></td>
+</tr>
+<tr>
+<td>Blanco cálido</td>
+<td><code>GET /color/0?turn=on&amp;red=0&amp;green=0&amp;blue=0&amp;white=255&amp;gain=80</code></td>
+</tr>
+<tr>
+<td>Violeta con fundido de 2 s</td>
+<td><code>GET /color/0?turn=on&amp;red=128&amp;green=0&amp;blue=255&amp;transition=2000</code></td>
+</tr>
+<tr>
+<td>Apagar</td>
+<td><code>GET /color/0?turn=off</code></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>En <strong>modo <code>white</code></strong> (canales independientes) la ruta es <code>/white/0?turn=on&amp;brightness=60</code>.</p>
+</blockquote>
+<h3 id="63-persiana--shelly-25">6.3 Persiana · Shelly 2.5</h3>
+<p>El Shelly 2.5 debe estar en <strong>modo <code>roller</code></strong> (sección 8). Ruta: <code>/roller/0</code>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Valores</th>
+<th>Significado</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>go</code></td>
+<td><code>open</code> · <code>close</code> · <code>stop</code> · <code>to_pos</code> · <code>rc</code></td>
+<td>Acción (<code>rc</code> = calibrar)</td>
+</tr>
+<tr>
+<td><code>roller_pos</code></td>
+<td>0 – 100</td>
+<td>Posición destino con <code>go=to_pos</code> (<strong>100 = abierta</strong>, 0 = cerrada)</td>
+</tr>
+<tr>
+<td><code>duration</code></td>
+<td>segundos</td>
+<td>Mueve solo durante ese tiempo</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Comando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consultar</td>
+<td><code>GET /roller/0</code></td>
+</tr>
+<tr>
+<td>Subir</td>
+<td><code>GET /roller/0?go=open</code></td>
+</tr>
+<tr>
+<td>Bajar</td>
+<td><code>GET /roller/0?go=close</code></td>
+</tr>
+<tr>
+<td>Parar</td>
+<td><code>GET /roller/0?go=stop</code></td>
+</tr>
+<tr>
+<td>Ir al 50 %</td>
+<td><code>GET /roller/0?go=to_pos&amp;roller_pos=50</code></td>
+</tr>
+<tr>
+<td>Calibrar</td>
+<td><code>GET /roller/0?go=rc</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Respuesta típica:</p>
+<pre><code class="language-json">{&quot;state&quot;:&quot;stop&quot;,&quot;power&quot;:0.0,&quot;is_valid&quot;:true,&quot;stop_reason&quot;:&quot;normal&quot;,&quot;last_direction&quot;:&quot;open&quot;,&quot;current_pos&quot;:100,&quot;calibrating&quot;:false,&quot;positioning&quot;:true}
+</code></pre>
+<ul>
+<li><code>state</code>: <code>open</code> (subiendo) · <code>close</code> (bajando) · <code>stop</code> (parada). <strong>Es el movimiento, no la posición</strong>.</li>
+<li><code>current_pos</code>: posición (solo existe y es fiable si la persiana está <strong>calibrada</strong>).</li>
+</ul>
+<hr />
+<h2 id="7-api-gen2-rpc">7. API Gen2+ (RPC)</h2>
+<blockquote>
+<p><strong>Patrón:</strong> <code>http://IP/rpc/&lt;Componente&gt;.&lt;Método&gt;?&lt;parámetros&gt;</code><br />
+Los valores de los parámetros se interpretan como <strong>JSON</strong>: <code>true</code>, <code>3</code>, <code>&quot;texto&quot;</code>, <code>[255,0,0]</code>.</p>
+</blockquote>
+<p>Dos formas equivalentes de llamar:</p>
+<pre><code class="language-powershell"># a) GET
+curl.exe -s &quot;http://IP/rpc/Switch.Set?id=0&amp;on=true&quot;
+
+# b) POST con JSON-RPC
+curl.exe -s -X POST http://IP/rpc -d '{\&quot;id\&quot;:1,\&quot;method\&quot;:\&quot;Switch.Set\&quot;,\&quot;params\&quot;:{\&quot;id\&quot;:0,\&quot;on\&quot;:true}}'
+</code></pre>
+<blockquote>
+<p>En PowerShell hay que escapar las comillas del JSON con <code>\&quot;</code>. En Git Bash / Linux se escribe <code>'{&quot;id&quot;:1,…}'</code>.</p>
+</blockquote>
+<h3 id="71-lámpara-normal--shelly-plus-1-switch">7.1 Lámpara normal · Shelly Plus 1 (<code>Switch</code>)</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Comando</th>
+<th>Devuelve</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consultar</td>
+<td><code>GET /rpc/Switch.GetStatus?id=0</code></td>
+<td><code>{&quot;output&quot;: true, …}</code></td>
+</tr>
+<tr>
+<td>Encender</td>
+<td><code>GET /rpc/Switch.Set?id=0&amp;on=true</code></td>
+<td><code>{&quot;was_on&quot;: false}</code></td>
+</tr>
+<tr>
+<td>Apagar</td>
+<td><code>GET /rpc/Switch.Set?id=0&amp;on=false</code></td>
+<td><code>{&quot;was_on&quot;: true}</code></td>
+</tr>
+<tr>
+<td>Alternar</td>
+<td><code>GET /rpc/Switch.Toggle?id=0</code></td>
+<td><code>{&quot;was_on&quot;: …}</code></td>
+</tr>
+<tr>
+<td>Encender 10 s</td>
+<td><code>GET /rpc/Switch.Set?id=0&amp;on=true&amp;toggle_after=10</code></td>
+<td><code>{&quot;was_on&quot;: …}</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><code>was_on</code> = estado <strong>anterior</strong> a la orden. Para el estado actual usa <code>Switch.GetStatus</code> (campo <code>output</code>).</p>
+<h3 id="72-lámpara-rgbw--shelly-plus-rgbw-pm-rgbw">7.2 Lámpara RGBW · Shelly Plus RGBW PM (<code>RGBW</code>)</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Parámetro</th>
+<th>Valores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>id</code></td>
+<td>0</td>
+</tr>
+<tr>
+<td><code>on</code></td>
+<td><code>true</code> / <code>false</code></td>
+</tr>
+<tr>
+<td><code>rgb</code></td>
+<td>Lista <code>[r,g,b]</code>, cada uno 0 – 255</td>
+</tr>
+<tr>
+<td><code>white</code></td>
+<td>0 – 255</td>
+</tr>
+<tr>
+<td><code>brightness</code></td>
+<td>0 – 100 (%)</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Comando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consultar</td>
+<td><code>GET /rpc/RGBW.GetStatus?id=0</code></td>
+</tr>
+<tr>
+<td>Rojo al 100 %</td>
+<td><code>GET /rpc/RGBW.Set?id=0&amp;on=true&amp;rgb=[255,0,0]&amp;white=0&amp;brightness=100</code></td>
+</tr>
+<tr>
+<td>Blanco cálido</td>
+<td><code>GET /rpc/RGBW.Set?id=0&amp;on=true&amp;rgb=[0,0,0]&amp;white=255&amp;brightness=80</code></td>
+</tr>
+<tr>
+<td>Apagar</td>
+<td><code>GET /rpc/RGBW.Set?id=0&amp;on=false</code></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>⚠ Con <strong>curl</strong>, la URL con <code>[ ]</code> necesita <strong><code>-g</code></strong>: <code>curl.exe -g &quot;http://IP/rpc/RGBW.Set?id=0&amp;on=true&amp;rgb=[255,0,0]&quot;</code>.</p>
+</blockquote>
+<h3 id="73-persiana--shelly-plus-2pm-en-perfil-cover-cover">7.3 Persiana · Shelly Plus 2PM en perfil <em>cover</em> (<code>Cover</code>)</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Acción</th>
+<th>Comando</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Consultar</td>
+<td><code>GET /rpc/Cover.GetStatus?id=0</code></td>
+</tr>
+<tr>
+<td>Subir</td>
+<td><code>GET /rpc/Cover.Open?id=0</code></td>
+</tr>
+<tr>
+<td>Bajar</td>
+<td><code>GET /rpc/Cover.Close?id=0</code></td>
+</tr>
+<tr>
+<td>Parar</td>
+<td><code>GET /rpc/Cover.Stop?id=0</code></td>
+</tr>
+<tr>
+<td>Ir al 50 %</td>
+<td><code>GET /rpc/Cover.GoToPosition?id=0&amp;pos=50</code></td>
+</tr>
+<tr>
+<td>Calibrar</td>
+<td><code>GET /rpc/Cover.Calibrate?id=0</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Estado devuelto:</p>
+<pre><code class="language-json">{&quot;id&quot;:0,&quot;source&quot;:&quot;HTTP&quot;,&quot;state&quot;:&quot;open&quot;,&quot;apower&quot;:0.0,&quot;current_pos&quot;:100, …}
+</code></pre>
+<ul>
+<li><code>state</code>: <code>open</code> · <code>closed</code> · <code>opening</code> · <code>closing</code> · <code>stopped</code> · <code>calibrating</code>.</li>
+<li><code>current_pos</code>: 0 – 100 (<strong>100 = abierta</strong>). Solo aparece con la persiana calibrada.</li>
+<li>Los métodos de órdenes devuelven <code>null</code>: es lo normal; el éxito lo indica el código 200.</li>
+</ul>
+<h3 id="74-métodos-generales-útiles">7.4 Métodos generales útiles</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Método</th>
+<th>Para qué</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Shelly.GetDeviceInfo</code></td>
+<td>Modelo, generación, versión de firmware</td>
+</tr>
+<tr>
+<td><code>Shelly.GetStatus</code></td>
+<td>Estado de <strong>todos</strong> los componentes</td>
+</tr>
+<tr>
+<td><code>Shelly.GetConfig</code></td>
+<td>Configuración completa</td>
+</tr>
+<tr>
+<td><code>Shelly.ListMethods</code></td>
+<td><strong>Lista de métodos</strong> que admite (¡útil para explorar!)</td>
+</tr>
+<tr>
+<td><code>WiFi.GetStatus</code></td>
+<td>IP, SSID, señal</td>
+</tr>
+<tr>
+<td><code>Shelly.Reboot</code></td>
+<td>Reiniciar</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="8-modo-de-funcionamiento-y-calibración">8. Modo de funcionamiento y calibración</h2>
+<p>Los mismos módulos sirven para varias cosas según su <strong>modo</strong>. Si el modo es incorrecto, las rutas de este documento <strong>no funcionarán</strong>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Dispositivo</th>
+<th>Modos</th>
+<th>Necesitas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Shelly <strong>RGBW2</strong> (Gen1)</td>
+<td><code>color</code> (RGBW) o <code>white</code> (4 canales independientes)</td>
+<td><strong><code>color</code></strong> → <code>GET /settings/?mode=color</code></td>
+</tr>
+<tr>
+<td>Shelly <strong>2.5</strong> (Gen1)</td>
+<td><code>relay</code> (2 relés) o <code>roller</code> (persiana)</td>
+<td><strong><code>roller</code></strong> → <code>GET /settings/?mode=roller</code></td>
+</tr>
+<tr>
+<td>Shelly <strong>Plus 2PM</strong> (Gen2)</td>
+<td>Perfil <code>switch</code> o <code>cover</code></td>
+<td><strong><code>cover</code></strong> → <em>Settings → Device profile</em> en la interfaz web</td>
+</tr>
+</tbody>
+</table></div>
+<p>Comprueba el modo actual con <code>GET /settings</code> (Gen1, campo <code>&quot;mode&quot;</code>) o en la interfaz web. Al cambiar de modo el dispositivo se reinicia.</p>
+<h3 id="calibrar-la-persiana-una-sola-vez">Calibrar la persiana (una sola vez)</h3>
+<p>Sin calibración la persiana <strong>sube y baja</strong>, pero <strong>no conoce su posición</strong>, y <code>to_pos</code>/<code>GoToPosition</code> no funciona.</p>
+<ol>
+<li>Asegúrate de que la persiana se mueve libremente y de que el sentido de giro es el correcto (si sube al pulsar «Bajar», invierte los cables o la opción <em>Swap inputs / directions</em> de la interfaz).</li>
+<li>Lanza la calibración: Gen1 <code>GET /roller/0?go=rc</code> · Gen2 <code>GET /rpc/Cover.Calibrate?id=0</code>.</li>
+<li>El módulo la abre y la cierra del todo midiendo el tiempo y el consumo. <strong>No la toques</strong> hasta que termine (<code>calibrating: false</code>).</li>
+<li>Comprueba: <code>to_pos</code> con 50 debe dejarla a media altura.</li>
+</ol>
+<hr />
+<h2 id="9-autenticación">9. Autenticación</h2>
+<p>Una vez comprobado el montaje, conviene <strong>proteger el dispositivo con usuario y contraseña</strong> (interfaz web: <em>Settings → Restrict login</em> en Gen1, <em>Security → Authentication</em> en Gen2). El usuario por defecto es <code>admin</code>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Gen1</th>
+<th>Gen2+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Esquema</td>
+<td>Basic</td>
+<td><strong>Digest</strong> (SHA-256)</td>
+</tr>
+<tr>
+<td>curl</td>
+<td><code>curl.exe -u admin:CLAVE http://IP/relay/0?turn=on</code></td>
+<td><code>curl.exe --digest -u admin:CLAVE &quot;http://IP/rpc/Switch.Set?id=0&amp;on=true&quot;</code></td>
+</tr>
+<tr>
+<td>Sin credenciales</td>
+<td><code>401 Unauthorized</code></td>
+<td><code>401 Unauthorized</code></td>
+</tr>
+<tr>
+<td><code>/shelly</code></td>
+<td>Siempre accesible sin contraseña</td>
+<td>Siempre accesible sin contraseña</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Consecuencia para nuestra web:</strong> un navegador que llama a otro origen con un <code>401</code> mostrará una ventana emergente de usuario/contraseña, o directamente fallará. Por eso, para las prácticas de la web de control, <strong>se deja el dispositivo sin contraseña en una red de aula aislada</strong>. En una instalación real se pondría un intermediario (Node-RED, Home Assistant o un pequeño servidor) que guarde las credenciales.</p>
+<blockquote>
+<p>Recuerda de la práctica 11: <strong>Basic</strong> viaja prácticamente en claro; <strong>Digest</strong> protege la contraseña pero no las órdenes.</p>
+</blockquote>
+<hr />
+<h2 id="10-webhooks-y-acciones">10. Webhooks y acciones</h2>
+<p>Hasta ahora el <strong>cliente pregunta</strong> al Shelly (<em>polling</em>). Pero el Shelly también puede <strong>llamar él</strong> a una URL cuando ocurre algo (se enciende, se pulsa el interruptor físico…). Es como HTTP &quot;al revés&quot;: <strong>el Shelly hace de cliente</strong> y nuestro programa de servidor.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Gen1: <em>Action URLs</em></th>
+<th>Gen2+: <em>Webhooks</em></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Dónde</td>
+<td><em>Settings → Actions</em></td>
+<td><em>Actions → Webhooks</em></td>
+</tr>
+<tr>
+<td>Eventos</td>
+<td>Salida ON, salida OFF, botón pulsado…</td>
+<td><code>switch.on</code>, <code>switch.off</code>, <code>cover.open</code>, <code>cover.closed</code>…</td>
+</tr>
+<tr>
+<td>Qué hace</td>
+<td>Lanza un <code>GET</code> a la URL indicada</td>
+<td>Lanza un <code>GET</code> a la URL indicada</td>
+</tr>
+</tbody>
+</table></div>
+<p>Ejemplo Gen2 (por HTTP):</p>
+<pre><code>POST /rpc
+{&quot;id&quot;:1,&quot;method&quot;:&quot;Webhook.Create&quot;,&quot;params&quot;:{&quot;cid&quot;:0,&quot;enable&quot;:true,&quot;event&quot;:&quot;switch.on&quot;,&quot;urls&quot;:[&quot;http://192.168.1.10:8000/luz?estado=on&quot;]}}
+</code></pre>
+<p>Con el <strong>simulador</strong> de la carpeta <code>simulador/</code> (o cualquier servidor sencillo) puedes ver llegar esa llamada. La ruta <code>/echo</code> del simulador devuelve lo que recibe y la consola muestra cada petición entrante.</p>
+<blockquote>
+<p><strong>Reto:</strong> escribe un servidor Python de 15 líneas (<code>http.server</code>) que imprima cada petición recibida, apúntale un webhook y acciona el interruptor físico del Shelly.</p>
+</blockquote>
+<hr />
+<h2 id="11-la-web-de-control">11. La web de control</h2>
+<p>En la carpeta <strong><code>web/</code></strong> hay una página que controla los tres dispositivos desde el navegador. <strong>No necesita instalar nada ni servidor</strong>: se abre <code>web/index.html</code> con doble clic.</p>
+<h3 id="111-qué-hace">11.1 Qué hace</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Panel</th>
+<th>Controles</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Lámpara</strong></td>
+<td>Encender · Apagar · Alternar. Muestra el estado real leído del dispositivo.</td>
+</tr>
+<tr>
+<td><strong>Lámpara RGBW</strong></td>
+<td>Encender/Apagar · selector de <strong>color</strong> · 6 colores rápidos · deslizadores de <strong>blanco</strong> (0–255) y <strong>brillo</strong> (0–100 %).</td>
+</tr>
+<tr>
+<td><strong>Persiana</strong></td>
+<td>▲ Subir · ■ Parar · ▼ Bajar · deslizador de <strong>posición</strong> (0–100 %). Mientras se mueve, <strong>consulta el estado cada segundo</strong> y anima la ventana.</td>
+</tr>
+<tr>
+<td><strong>Conexión</strong></td>
+<td>IP y <strong>generación (Gen1 / Gen2+)</strong> de cada dispositivo. Se guarda en el navegador.</td>
+</tr>
+<tr>
+<td><strong>Registro HTTP</strong></td>
+<td>Cada petición enviada: hora, URL exacta, código de estado, tiempo y respuesta JSON.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="112-puesta-en-marcha">11.2 Puesta en marcha</h3>
+<p><strong>Con el simulador (sin dispositivos):</strong></p>
+<ol>
+<li><code>python simulador/simulador_shelly.py</code></li>
+<li>Abre <code>web/index.html</code>. Por defecto apunta a <code>127.0.0.1:8080</code>, Gen2+.</li>
+<li>Pulsa botones y <strong>mira el registro</strong> y la consola del simulador.</li>
+<li>Cambia la generación de un dispositivo a <strong>Gen1</strong>: el registro pasa a mostrar las rutas <code>/relay/0</code>, <code>/color/0</code>, <code>/roller/0</code> (el simulador entiende ambas).</li>
+</ol>
+<p><strong>Con Shelly reales:</strong></p>
+<ol>
+<li>Ordenador y Shelly en la <strong>misma red</strong>.</li>
+<li>En <em>Conexión</em>, escribe la <strong>IP</strong> de cada dispositivo y selecciona su <strong>generación</strong>.</li>
+<li>Pulsa <strong>↻ Actualizar todo</strong>: cada tarjeta debe mostrar <code>conectado</code> en verde.</li>
+<li>Si aparece <code>sin conexión</code> o <code>timeout</code>, revisa la sección 14.</li>
+</ol>
+<h3 id="113-qué-petición-hace-cada-control">11.3 Qué petición hace cada control</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Control</th>
+<th>Gen1</th>
+<th>Gen2+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Lámpara: Encender</td>
+<td><code>/relay/0?turn=on</code></td>
+<td><code>/rpc/Switch.Set?id=0&amp;on=true</code></td>
+</tr>
+<tr>
+<td>Lámpara: Alternar</td>
+<td><code>/relay/0?turn=toggle</code></td>
+<td><code>/rpc/Switch.Toggle?id=0</code></td>
+</tr>
+<tr>
+<td>RGBW: color/blanco/brillo</td>
+<td><code>/color/0?turn=on&amp;red=…&amp;green=…&amp;blue=…&amp;white=…&amp;gain=…</code></td>
+<td><code>/rpc/RGBW.Set?id=0&amp;on=true&amp;rgb=[r,g,b]&amp;white=…&amp;brightness=…</code></td>
+</tr>
+<tr>
+<td>RGBW: Apagar</td>
+<td><code>/color/0?turn=off</code></td>
+<td><code>/rpc/RGBW.Set?id=0&amp;on=false</code></td>
+</tr>
+<tr>
+<td>Persiana: Subir</td>
+<td><code>/roller/0?go=open</code></td>
+<td><code>/rpc/Cover.Open?id=0</code></td>
+</tr>
+<tr>
+<td>Persiana: Posición</td>
+<td><code>/roller/0?go=to_pos&amp;roller_pos=N</code></td>
+<td><code>/rpc/Cover.GoToPosition?id=0&amp;pos=N</code></td>
+</tr>
+<tr>
+<td>Tras cada orden (leer estado)</td>
+<td><code>/relay/0</code> · <code>/color/0</code> · <code>/roller/0</code></td>
+<td><code>Switch.GetStatus</code> · <code>RGBW.GetStatus</code> · <code>Cover.GetStatus</code></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Por qué se lee el estado después de cada orden:</strong> en Gen2 <code>Switch.Set</code> devuelve <code>was_on</code> (el estado <em>anterior</em>) y <code>Cover.Open</code> devuelve <code>null</code>. Para mostrar el estado <strong>real</strong> hay que preguntarlo. Así la web refleja lo que ocurre de verdad, aunque alguien accione el interruptor físico.</p>
+</blockquote>
+<h3 id="114-estructura-del-código">11.4 Estructura del código</h3>
+<pre><code>web/
+├─ index.html   Estructura: tarjetas, panel de conexión, registro
+├─ style.css    Estilos (claro/oscuro automático, adaptable a móvil)
+└─ app.js       Lógica, en 4 capas:
+                 1. Configuración   IP y generación (se guarda en localStorage)
+                 2. Capa HTTP       request(): construye la URL, fetch con tiempo límite, registro
+                 3. Dispositivos    qué URL corresponde a cada acción (Gen1 / Gen2)
+                 4. Interfaz        pintar el estado y enganchar los eventos
+</code></pre>
+<h3 id="115-límites-que-conviene-conocer">11.5 Límites que conviene conocer</h3>
+<ul>
+<li><strong>Solo HTTP, no HTTPS.</strong> Si publicas la web en un servidor HTTPS, el navegador bloqueará las llamadas a los Shelly (<em>contenido mixto</em>, teoría §13). Ábrela como archivo local o sírvela por HTTP.</li>
+<li><strong>Sin contraseña en los Shelly</strong> (sección 9).</li>
+<li><strong>Solo funciona en la red local</strong>: el navegador del que la abre debe alcanzar la IP de los Shelly.</li>
+<li>El brillo del RGBW y el &quot;blanco&quot; son los de <strong>Gen1: <code>gain</code> y <code>white</code>; Gen2: <code>brightness</code> y <code>white</code></strong>. Si tu módulo Gen1 está en modo <em>white</em>, no responderá a <code>/color/0</code>.</li>
+</ul>
+<h3 id="116-ampliaciones-propuestas">11.6 Ampliaciones propuestas</h3>
+<ol>
+<li>Un botón <strong>«Buenas noches»</strong> que apague la lámpara, ponga el RGBW en azul tenue y baje la persiana (práctica 12 en JavaScript).</li>
+<li><strong>Temporizador</strong>: encender la lámpara y apagarla sola a los N segundos (<code>timer=</code> en Gen1, <code>toggle_after=</code> en Gen2).</li>
+<li>Un <strong>cuarto dispositivo</strong> (añade una tarjeta y una entrada a <code>cfg</code> y a <code>REFRESH</code> en <code>app.js</code>).</li>
+<li><strong>Actualización periódica</strong> del estado cada 10 s para reflejar cambios hechos con el interruptor físico.</li>
+<li>Añadir la lectura de <strong>consumo</strong> (<code>apower</code> en Gen2, <code>power</code> en Gen1) en la tarjeta de la lámpara.</li>
+</ol>
+<hr />
+<h2 id="12-el-simulador">12. El simulador</h2>
+<p><code>simulador/simulador_shelly.py</code> es un servidor HTTP en Python (solo librería estándar) que finge ser los tres dispositivos a la vez y responde a <strong>las dos generaciones</strong>.</p>
+<pre><code class="language-powershell">python simulador/simulador_shelly.py          # puerto 8080
+python simulador/simulador_shelly.py 9000     # otro puerto
+</code></pre>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Ruta</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/relay/0</code>, <code>/color/0</code>, <code>/roller/0</code></td>
+<td>API Gen1 (lámpara, RGBW, persiana)</td>
+</tr>
+<tr>
+<td><code>/rpc/Switch.*</code>, <code>/rpc/RGBW.*</code>, <code>/rpc/Cover.*</code></td>
+<td>API Gen2 por GET</td>
+</tr>
+<tr>
+<td><code>POST /rpc</code></td>
+<td>API Gen2 por JSON-RPC</td>
+</tr>
+<tr>
+<td><code>/shelly</code></td>
+<td>Identificación (el simulador se presenta como Gen1, pero acepta ambas APIs)</td>
+</tr>
+<tr>
+<td><code>/echo</code></td>
+<td><strong>Devuelve lo que recibe</strong> (método, parámetros, cabeceras, cuerpo) para practicar</td>
+</tr>
+</tbody>
+</table></div>
+<p>Detalles: la persiana tarda <strong>10 s</strong> en recorrer todo; envía <code>Access-Control-Allow-Origin: *</code> (igual que un Shelly) y valida los parámetros con <code>400</code>/<code>404</code>. Es una <strong>simplificación</strong> con fines didácticos: no sustituye a las pruebas con un dispositivo real.</p>
+<hr />
+<h2 id="13-otras-formas-de-integración">13. Otras formas de integración</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Cómo se conecta con Shelly</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>MQTT</strong></td>
+<td>El Shelly publica su estado y escucha órdenes en un <em>broker</em> (Mosquitto). Se activa en <em>Settings → MQTT</em>.</td>
+</tr>
+<tr>
+<td><strong>Node-RED</strong></td>
+<td>Nodos <code>http request</code> (los comandos de este documento) y <code>mqtt in/out</code>. Ideal para escenas.</td>
+</tr>
+<tr>
+<td><strong>Home Assistant</strong></td>
+<td>Integración oficial <em>Shelly</em> con detección automática en la red.</td>
+</tr>
+<tr>
+<td><strong>WebSocket</strong> (Gen2+)</td>
+<td>Canal permanente por el que el dispositivo envía eventos en tiempo real.</td>
+</tr>
+<tr>
+<td><strong>Scripts en el propio Shelly</strong> (Gen2+)</td>
+<td>Programas JavaScript que se ejecutan <strong>dentro</strong> del dispositivo y pueden hacer peticiones HTTP a otros Shelly.</td>
+</tr>
+<tr>
+<td><strong>Nube Shelly Cloud</strong></td>
+<td>Acceso remoto y app móvil, con cuenta del fabricante.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Todas se apoyan en lo visto: <strong>saber construir y leer peticiones HTTP</strong> es la base.</p>
+<hr />
+<h2 id="14-solución-de-problemas">14. Solución de problemas</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Causa probable</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>No aparece la red <code>shelly…</code></strong></td>
+<td>El módulo ya está configurado y conectado al Wi-Fi</td>
+<td>Resetéalo: pulsa el botón/interruptor de reset ~10 s o reinícialo 5 veces seguidas, según modelo</td>
+</tr>
+<tr>
+<td><code>timeout</code> / <code>sin conexión</code></td>
+<td>IP incorrecta, distinta red o dispositivo apagado</td>
+<td><code>ping IP</code>; comprueba la IP en el router; misma subred</td>
+</tr>
+<tr>
+<td><code>Connection refused</code></td>
+<td>Nada escucha en ese puerto</td>
+<td>Comprueba puerto (por defecto 80) y la IP</td>
+</tr>
+<tr>
+<td><strong><code>404 Not Found</code></strong></td>
+<td>Ruta equivocada, casi siempre <strong>generación equivocada</strong></td>
+<td><code>curl.exe -s http://IP/shelly</code>: ¿trae <code>gen</code>? Usa la API que corresponde</td>
+</tr>
+<tr>
+<td><strong><code>401 Unauthorized</code></strong></td>
+<td>El dispositivo tiene contraseña</td>
+<td>Usa <code>-u</code> (Gen1) o <code>--digest -u</code> (Gen2)</td>
+</tr>
+<tr>
+<td><strong><code>400 Bad Request</code></strong></td>
+<td>Parámetro inválido o ausente</td>
+<td>Revisa nombres y valores (<code>turn=on</code>, no <code>turn=encender</code>)</td>
+</tr>
+<tr>
+<td>Responde 200 pero <strong>no ocurre nada</strong></td>
+<td>Modo incorrecto (RGBW2 en <em>white</em>, 2.5 en <em>relay</em>, Plus 2PM en <em>switch</em>) o canal equivocado</td>
+<td>Sección 8; comprueba el <code>id</code></td>
+</tr>
+<tr>
+<td>La persiana <strong>sube al pulsar «bajar»</strong></td>
+<td>Cableado del motor invertido</td>
+<td>Invertir Sube/Baja en cables o en la opción de dirección</td>
+</tr>
+<tr>
+<td>La persiana <strong>no obedece a <code>to_pos</code></strong></td>
+<td>No está calibrada</td>
+<td>Calibrar (sección 8)</td>
+</tr>
+<tr>
+<td><code>current_pos</code> no aparece</td>
+<td>Sin calibrar</td>
+<td>Ídem</td>
+</tr>
+<tr>
+<td>La web <strong>funciona con el simulador pero no con el Shelly</strong></td>
+<td>Web servida por HTTPS, Shelly con contraseña, IP mal escrita o generación mal elegida</td>
+<td>Sección 11.5 y la pestaña <strong>Consola</strong> (F12)</td>
+</tr>
+<tr>
+<td>La IP <strong>cambia</strong> cada poco</td>
+<td>El router reasigna por DHCP</td>
+<td>Reserva DHCP (sección 4.4)</td>
+</tr>
+<tr>
+<td><code>curl … rgb=[255,0,0]</code> falla en curl</td>
+<td><em>Globbing</em> de curl</td>
+<td>Añade <code>-g</code></td>
+</tr>
+<tr>
+<td>En PowerShell el JSON llega mal</td>
+<td>Comillas sin escapar</td>
+<td><code>-d '{\&quot;a\&quot;:1}'</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Método de diagnóstico</strong> (de fuera hacia dentro): 1) ¿llega el paquete? (<code>ping</code>) → 2) ¿responde el servidor HTTP? (<code>curl.exe -v http://IP/shelly</code>) → 3) ¿es la ruta de la generación correcta? → 4) ¿es el modo y canal correctos? → 5) ¿qué dice <code>…/status</code>?</p>
+<hr />
+<h2 id="15-chuleta-de-comandos">15. Chuleta de comandos</h2>
+<p>Sustituye <code>IP</code>. En PowerShell usa <code>curl.exe</code> y comillas dobles en las URL.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th><strong>Gen1</strong></th>
+<th><strong>Gen2+</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Identificar</td>
+<td><code>/shelly</code></td>
+<td><code>/shelly</code></td>
+</tr>
+<tr>
+<td>Estado global</td>
+<td><code>/status</code></td>
+<td><code>/rpc/Shelly.GetStatus</code></td>
+</tr>
+<tr>
+<td><strong>Lámpara</strong> encender</td>
+<td><code>/relay/0?turn=on</code></td>
+<td><code>/rpc/Switch.Set?id=0&amp;on=true</code></td>
+</tr>
+<tr>
+<td>Lámpara apagar</td>
+<td><code>/relay/0?turn=off</code></td>
+<td><code>/rpc/Switch.Set?id=0&amp;on=false</code></td>
+</tr>
+<tr>
+<td>Lámpara alternar</td>
+<td><code>/relay/0?turn=toggle</code></td>
+<td><code>/rpc/Switch.Toggle?id=0</code></td>
+</tr>
+<tr>
+<td>Lámpara estado</td>
+<td><code>/relay/0</code> → <code>ison</code></td>
+<td><code>/rpc/Switch.GetStatus?id=0</code> → <code>output</code></td>
+</tr>
+<tr>
+<td><strong>RGBW</strong> color</td>
+<td><code>/color/0?turn=on&amp;red=R&amp;green=G&amp;blue=B&amp;white=W&amp;gain=%</code></td>
+<td><code>/rpc/RGBW.Set?id=0&amp;on=true&amp;rgb=[R,G,B]&amp;white=W&amp;brightness=%</code></td>
+</tr>
+<tr>
+<td>RGBW apagar</td>
+<td><code>/color/0?turn=off</code></td>
+<td><code>/rpc/RGBW.Set?id=0&amp;on=false</code></td>
+</tr>
+<tr>
+<td>RGBW estado</td>
+<td><code>/color/0</code></td>
+<td><code>/rpc/RGBW.GetStatus?id=0</code></td>
+</tr>
+<tr>
+<td><strong>Persiana</strong> subir</td>
+<td><code>/roller/0?go=open</code></td>
+<td><code>/rpc/Cover.Open?id=0</code></td>
+</tr>
+<tr>
+<td>Persiana bajar</td>
+<td><code>/roller/0?go=close</code></td>
+<td><code>/rpc/Cover.Close?id=0</code></td>
+</tr>
+<tr>
+<td>Persiana parar</td>
+<td><code>/roller/0?go=stop</code></td>
+<td><code>/rpc/Cover.Stop?id=0</code></td>
+</tr>
+<tr>
+<td>Persiana a N %</td>
+<td><code>/roller/0?go=to_pos&amp;roller_pos=N</code></td>
+<td><code>/rpc/Cover.GoToPosition?id=0&amp;pos=N</code></td>
+</tr>
+<tr>
+<td>Persiana calibrar</td>
+<td><code>/roller/0?go=rc</code></td>
+<td><code>/rpc/Cover.Calibrate?id=0</code></td>
+</tr>
+<tr>
+<td>Persiana estado</td>
+<td><code>/roller/0</code></td>
+<td><code>/rpc/Cover.GetStatus?id=0</code></td>
+</tr>
+<tr>
+<td>Reiniciar</td>
+<td><code>/reboot</code></td>
+<td><code>/rpc/Shelly.Reboot</code></td>
+</tr>
+<tr>
+<td>Autenticación</td>
+<td><code>-u admin:CLAVE</code></td>
+<td><code>--digest -u admin:CLAVE</code></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="16-referencias">16. Referencias</h2>
+<ul>
+<li><strong>Documentación oficial de la API Gen1:</strong> <a href="https://shelly-api-docs.shelly.cloud/gen1/">https://shelly-api-docs.shelly.cloud/gen1/</a></li>
+<li><strong>Documentación oficial de la API Gen2+:</strong> <a href="https://shelly-api-docs.shelly.cloud/gen2/">https://shelly-api-docs.shelly.cloud/gen2/</a></li>
+<li>Guía de conocimiento de Shelly: <a href="https://kb.shelly.cloud">https://kb.shelly.cloud</a></li>
+<li>MDN — HTTP: <a href="https://developer.mozilla.org/es/docs/Web/HTTP">https://developer.mozilla.org/es/docs/Web/HTTP</a></li>
+</ul>
+<blockquote>
+<p>⚠ <strong>Nota sobre este documento.</strong> Los comandos básicos (encender/apagar/alternar, color, brillo, blanco, subir/bajar/parar/posición y las consultas de estado) se han probado contra el <strong>simulador</strong> incluido. El resto (<code>timer</code>, <code>transition</code>, <code>effect</code>, calibración, ajustes de Wi-Fi, modos, autenticación, webhooks, <code>ListMethods</code>…) está recogido de la documentación oficial y <strong>no se ha probado con dispositivos reales</strong>. Los detalles pueden variar según el modelo y la versión de firmware: <strong>ante la duda, prevalece la documentación oficial</strong> de la sección 16.</p>
+</blockquote>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>

@@ -1,0 +1,32 @@
+*{box-sizing:border-box}
+html{scroll-padding-top:20px}
+body{margin:0;font:400 18px/1.55 "Barlow",system-ui,sans-serif;color:#10264a;background:#e8eef6}
+.cab{background:linear-gradient(#0d479c,#0a3a82);color:#fff;padding:18px clamp(16px,5vw,72px) 26px}
+.cab a{color:#fff}
+.cab h1{font:600 clamp(38px,6vw,64px)/1 "Barlow Condensed","Arial Narrow",sans-serif;margin:16px 0 6px}
+.cab p{margin:0;max-width:44em}
+.nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:600}
+.nav [aria-current]{text-decoration:none;border-bottom:3px solid #ffd34d}
+.doc{max-width:900px;margin:clamp(16px,3vw,32px) auto;background:#fff;border-radius:16px;padding:clamp(16px,4vw,48px)}
+.doc>:first-child{margin-top:0}
+.doc h2,.doc h3{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:600;color:#0b3f8c;line-height:1.1}
+.doc h2{font-size:36px;margin:44px 0 12px}.doc h3{font-size:26px;margin:28px 0 8px}
+.doc a{color:#0b4ba3;overflow-wrap:anywhere}
+.doc hr{border:0;border-top:1px solid #d3deec;margin:32px 0}
+.doc li{margin:4px 0}
+.doc blockquote{margin:16px 0;padding:12px 18px;background:#fff5d6;border-radius:10px}
+.doc blockquote>:first-child{margin-top:0}.doc blockquote>:last-child{margin-bottom:0}
+.tabla,pre{overflow-x:auto;max-width:100%}
+.doc table{border-collapse:collapse;width:100%;font-size:16.5px;margin:12px 0}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid #d3deec}
+.doc th{background:#e8eef6;color:#0b3f8c}
+code,pre{font-family:ui-monospace,Consolas,"Cascadia Mono",monospace;font-size:.86em}
+code{background:#e8eef6;border-radius:4px;padding:1px 5px}
+pre{background:#10264a;color:#eaf1fb;border-radius:10px;padding:14px 16px;line-height:1.45}
+pre code{background:none;padding:0;font-size:1em;color:inherit}
+details{border:1px solid #c5d3e6;border-radius:10px;padding:10px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:600;color:#0b3f8c}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:4px solid #e0a500;outline-offset:2px}
+.pie{text-align:center;color:#4a5d7c;font-size:16px;padding:0 16px 28px}
+.doc code{overflow-wrap:anywhere}.doc pre code{overflow-wrap:normal}
+@media(max-width:600px){.doc table{font-size:15px}.doc th,.doc td{padding:7px 6px}.doc td code{white-space:normal}}

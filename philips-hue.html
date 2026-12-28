@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Philips Hue · Domótica</title>
+<meta name="description" content="Controlar lámparas Hue por HTTP a través de su Bridge.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#http">Inicio</a><a href="simulador-shelly.html">Simulador</a><a href="http-teoria.html">Teoría HTTP</a><a href="http-practicas.html">Prácticas HTTP</a><a href="shelly-manejo.html">Manejo de Shelly</a><a href="philips-hue.html" aria-current=page>Philips Hue</a></nav><h1>Philips Hue</h1><p>Controlar lámparas Hue por HTTP a través de su Bridge.</p></header>
+<main class="doc">
+<p>Las lámparas Hue no hablan HTTP directamente. Hablan <strong>Zigbee</strong> con el <strong>Hue Bridge</strong>, y es el Bridge el que habla HTTP contigo. Se le envían las órdenes a él, indicando qué lámpara quieres mover.</p>
+<pre><code>Tu programa ── HTTP o HTTPS ──▶ Hue Bridge ── Zigbee ──▶ Lámpara 1, 2, 3…
+</code></pre>
+<blockquote>
+<p>Sin Bridge, las lámparas Hue conectadas solo por Bluetooth <strong>no</strong> se pueden manejar por HTTP.</p>
+</blockquote>
+<h2 id="en-qué-se-diferencia-de-shelly">En qué se diferencia de Shelly</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Shelly</th>
+<th>Philips Hue</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>¿Quién contesta?</td>
+<td>Cada aparato</td>
+<td>El Bridge, para todas las lámparas</td>
+</tr>
+<tr>
+<td>Clave</td>
+<td>Opcional</td>
+<td><strong>Obligatoria</strong></td>
+</tr>
+<tr>
+<td>Leer el estado</td>
+<td><code>GET</code></td>
+<td><code>GET</code></td>
+</tr>
+<tr>
+<td>Dar una orden</td>
+<td><code>GET</code> (o <code>POST</code> en Gen2+)</td>
+<td><strong><code>PUT</code></strong> con cuerpo JSON</td>
+</tr>
+<tr>
+<td>¿Basta con la barra del navegador?</td>
+<td>Sí</td>
+<td>Solo para leer</td>
+</tr>
+</tbody>
+</table></div>
+<p>Hue usa cada método para lo que se inventó: <code>GET</code> lee, <code>POST</code> crea y <code>PUT</code> modifica.</p>
+<h2 id="dos-versiones-de-la-api">Dos versiones de la API</h2>
+<ul>
+<li><strong>API v1:</strong> la clave va en la ruta. Es la más sencilla para aprender. Está considerada antigua, y las funciones nuevas solo llegan a la v2.</li>
+<li><strong>API v2:</strong> va siempre por <strong>HTTPS</strong> y la clave viaja en una cabecera. Es la recomendada para proyectos nuevos. Necesita el Bridge cuadrado (o uno más moderno) con el firmware al día; el Bridge redondo solo entiende la v1.</li>
+</ul>
+<p>En los ejemplos, el Bridge tiene la IP <code>192.168.1.53</code> y la clave es <code>TU_CLAVE</code>.</p>
+<h2 id="1-encontrar-el-bridge">1. Encontrar el Bridge</h2>
+<p>Mira su IP en la app Hue o en el router. También puedes abrir, desde la misma red, <a href="https://discovery.meethue.com">https://discovery.meethue.com</a>.</p>
+<h2 id="2-conseguir-una-clave">2. Conseguir una clave</h2>
+<p>Pulsa el <strong>botón redondo del Bridge</strong> y, antes de 30 segundos, envía este <code>POST</code>:</p>
+<pre><code class="language-powershell">curl.exe -k -X POST &quot;https://192.168.1.53/api&quot; -d '{\&quot;devicetype\&quot;:\&quot;domotica#clase\&quot;}'
+</code></pre>
+<p>Si todo va bien, responde con la clave, en <code>username</code>:</p>
+<pre><code class="language-json">[{&quot;success&quot;:{&quot;username&quot;:&quot;aB3xY…&quot;}}]
+</code></pre>
+<p>Si no has pulsado el botón, responde esto:</p>
+<pre><code class="language-json">[{&quot;error&quot;:{&quot;type&quot;:101,&quot;address&quot;:&quot;&quot;,&quot;description&quot;:&quot;link button not pressed&quot;}}]
+</code></pre>
+<blockquote>
+<p><strong>La clave es como una contraseña.</strong> No la publiques ni la dejes en un programa compartido.</p>
+<p>La opción <code>-k</code> hace que <code>curl</code> acepte el certificado del Bridge sin comprobarlo. Úsala solo en la red de prácticas.</p>
+</blockquote>
+<h2 id="3-órdenes-con-la-api-v1">3. Órdenes con la API v1</h2>
+<p>Leer todas las lámparas y ver el número de cada una (se puede abrir en el navegador):</p>
+<pre><code>http://192.168.1.53/api/TU_CLAVE/lights
+</code></pre>
+<p>Encender la lámpara 1:</p>
+<pre><code class="language-powershell">curl.exe -X PUT &quot;http://192.168.1.53/api/TU_CLAVE/lights/1/state&quot; -d '{\&quot;on\&quot;:true}'
+</code></pre>
+<p>Ponerla en azul a media potencia:</p>
+<pre><code class="language-powershell">curl.exe -X PUT &quot;http://192.168.1.53/api/TU_CLAVE/lights/1/state&quot; -d '{\&quot;on\&quot;:true,\&quot;bri\&quot;:127,\&quot;hue\&quot;:46920,\&quot;sat\&quot;:254}'
+</code></pre>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Campo</th>
+<th>Qué es</th>
+<th>Valores</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>on</code></td>
+<td>Encendida</td>
+<td><code>true</code> o <code>false</code></td>
+</tr>
+<tr>
+<td><code>bri</code></td>
+<td>Brillo</td>
+<td>1 a 254</td>
+</tr>
+<tr>
+<td><code>hue</code></td>
+<td>Tono: 0 rojo, 25500 verde, 46920 azul</td>
+<td>0 a 65535</td>
+</tr>
+<tr>
+<td><code>sat</code></td>
+<td>Saturación: 0 es blanco</td>
+<td>0 a 254</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Ojo:</strong> la v1 suele contestar <code>200 OK</code> aunque la orden haya fallado. Hay que leer el cuerpo y comprobar si pone <code>success</code> o <code>error</code>.</p>
+</blockquote>
+<h2 id="4-órdenes-con-la-api-v2">4. Órdenes con la API v2</h2>
+<p>La clave va en la cabecera <code>hue-application-key</code>. Primero se leen las lámparas para copiar el <code>id</code> de la que interesa:</p>
+<pre><code class="language-powershell">curl.exe -k &quot;https://192.168.1.53/clip/v2/resource/light&quot; -H &quot;hue-application-key: TU_CLAVE&quot;
+</code></pre>
+<p>Después se modifica. El brillo va de 0 a 100:</p>
+<pre><code class="language-powershell">curl.exe -k -X PUT &quot;https://192.168.1.53/clip/v2/resource/light/ID_DE_LA_LAMPARA&quot; -H &quot;hue-application-key: TU_CLAVE&quot; -H &quot;Content-Type: application/json&quot; -d '{\&quot;on\&quot;:{\&quot;on\&quot;:true},\&quot;dimming\&quot;:{\&quot;brightness\&quot;:50}}'
+</code></pre>
+<h2 id="5-la-misma-orden-en-python">5. La misma orden en Python</h2>
+<pre><code class="language-python">import requests
+
+BRIDGE = &quot;192.168.1.53&quot;
+CLAVE = &quot;TU_CLAVE&quot;
+
+r = requests.put(f&quot;http://{BRIDGE}/api/{CLAVE}/lights/1/state&quot;,
+                 json={&quot;on&quot;: True, &quot;bri&quot;: 127}, timeout=3)
+print(r.status_code, r.json())
+</code></pre>
+<h2 id="práctica-sin-material">Práctica sin material</h2>
+<p>Abre el <a href="simulador-shelly.html">simulador en línea</a>, que incluye un Bridge con una lámpara. Usa el panel <strong>Escribe tu propia petición</strong>.</p>
+<ol>
+<li>Envía el <code>POST</code> a <code>/api</code> sin pulsar el botón del Bridge. ¿Qué error recibes?</li>
+<li>Pulsa el botón del Bridge simulado y repite. Anota tu clave.</li>
+<li>Enciende la lámpara con un <code>PUT</code> y tu clave.</li>
+<li>Apágala e intenta cambiar solo el brillo. ¿Qué código HTTP recibes? ¿Ha funcionado?</li>
+<li>¿Por qué esta orden es un <code>PUT</code> y no un <code>GET</code>?</li>
+</ol>
+<details>
+<summary><strong>Soluciones</strong></summary>
+<ol>
+<li>El error 101, <code>link button not pressed</code>.</li>
+<li>Una respuesta con <code>success</code> y tu clave en <code>username</code>.</li>
+<li><code>PUT http://192.168.1.53/api/TU_CLAVE/lights/1/state</code> con el cuerpo <code>{&quot;on&quot;:true}</code>.</li>
+<li>Recibes <code>200</code>, pero el cuerpo trae un <code>error</code>: con la lámpara apagada no se puede cambiar el brillo. Por eso siempre hay que leer el cuerpo.</li>
+<li>Porque modifica algo. <code>GET</code> está pensado solo para leer.</li>
+</ol>
+</details>
+<blockquote>
+<p><strong>Nota.</strong> Las órdenes se han probado en el simulador, no con un Bridge real. Si algo no coincide, manda la documentación oficial: <a href="https://developers.meethue.com">https://developers.meethue.com</a> (pide registro gratuito).</p>
+</blockquote>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>

@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prácticas HTTP · Domótica</title>
+<meta name="description" content="12 prácticas con curl, PowerShell, Python y JavaScript, con soluciones.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#http">Inicio</a><a href="simulador-shelly.html">Simulador</a><a href="http-teoria.html">Teoría HTTP</a><a href="http-practicas.html" aria-current=page>Prácticas HTTP</a><a href="shelly-manejo.html">Manejo de Shelly</a><a href="philips-hue.html">Philips Hue</a></nav><h1>Prácticas HTTP</h1><p>12 prácticas con curl, PowerShell, Python y JavaScript, con soluciones.</p></header>
+<main class="doc">
+<blockquote><p><b>Para los comandos <code>curl</code>, PowerShell y Python</b> necesitas el simulador en tu ordenador: <a href="practicas-shelly.zip" download>descarga <code>practicas-shelly.zip</code></a> y descomprímelo. Contiene las carpetas <code>simulador</code> y <code>web</code>. Para probar órdenes sin instalar nada, usa el <a href="simulador-shelly.html">simulador en línea</a>.</p></blockquote><blockquote>
+<p><strong>Domótica 26/27</strong> · Cuaderno de prácticas<br />
+Requisito: haber leído (o tener a mano) el documento <a href="http-teoria.html">Teoría HTTP</a>.</p>
+</blockquote>
+<hr />
+<h2 id="antes-de-empezar">Antes de empezar</h2>
+<h3 id="material">Material</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Herramienta</th>
+<th>Comprobación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Navegador (Edge / Chrome / Firefox)</td>
+<td>Ya instalado</td>
+</tr>
+<tr>
+<td><strong>curl</strong></td>
+<td><code>curl.exe --version</code> en PowerShell</td>
+</tr>
+<tr>
+<td><strong>Python 3.8+</strong></td>
+<td><code>python --version</code></td>
+</tr>
+<tr>
+<td>Librería <code>requests</code> (prácticas 8 y 12)</td>
+<td><code>pip install requests</code></td>
+</tr>
+<tr>
+<td><em>(Opcional)</em> Wireshark</td>
+<td>Práctica 11</td>
+</tr>
+<tr>
+<td><em>(Opcional)</em> Un Shelly real</td>
+<td>Solo para sustituir la IP; ver más abajo</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="contra-qué-hacemos-las-prácticas">¿Contra qué hacemos las prácticas?</h3>
+<p>Todas las prácticas se hacen contra el <strong>simulador Shelly</strong> incluido en la carpeta <code>simulador/</code>, que responde igual que un Shelly real (mismas rutas y mismo formato JSON). Así puedes practicar en casa o en clase <strong>sin dispositivos</strong>.</p>
+<p><strong>Arrancarlo</strong> (déjalo abierto en una terminal y usa otra para las prácticas):</p>
+<pre><code class="language-powershell">cd simulador
+python simulador_shelly.py
+</code></pre>
+<p>Debe mostrar: <code>Simulador Shelly escuchando en http://127.0.0.1:8080</code>.</p>
+<p>Cada petición que reciba aparecerá en esa terminal: <strong>mírala mientras haces las prácticas</strong>, es como ver el &quot;otro lado&quot; de la conversación.</p>
+<blockquote>
+<p><strong>Con un Shelly real:</strong> sustituye <code>127.0.0.1:8080</code> por la IP del dispositivo (p. ej. <code>192.168.1.50</code>). Recuerda que un Shelly real es de <strong>Gen1 o Gen2</strong>: si una ruta te da <code>404</code>, prueba la de la otra generación. Cómo saber cuál es: documento 03, sección 2.</p>
+</blockquote>
+<h3 id="convenciones-y-trucos-de-windows-léelos-te-ahorrarán-tiempo">Convenciones y trucos de Windows (léelos, te ahorrarán tiempo)</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Situación</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>En <strong>PowerShell</strong>, <code>curl</code> es un alias de otro comando</td>
+<td>Escribe siempre <strong><code>curl.exe</code></strong></td>
+</tr>
+<tr>
+<td>La URL contiene <code>&amp;</code></td>
+<td>Pon la URL <strong>entre comillas dobles</strong>, si no PowerShell corta el comando</td>
+</tr>
+<tr>
+<td>La URL contiene <code>[</code> <code>]</code> (p. ej. <code>rgb=[255,0,0]</code>)</td>
+<td>Añade <strong><code>-g</code></strong> a curl, si no curl los toma como un rango y falla en silencio</td>
+</tr>
+<tr>
+<td>Enviar JSON con <code>-d</code> en PowerShell</td>
+<td>Escapa las comillas dobles: <code>-d '{\&quot;id\&quot;:1}'</code>. Sin la <code>\</code>, el servidor recibe <code>{id:1}</code> (JSON inválido)</td>
+</tr>
+<tr>
+<td>Trabajas en Git Bash, Linux o macOS</td>
+<td>Aquí se escribe <code>-d '{&quot;id&quot;:1}'</code> sin escapar</td>
+</tr>
+</tbody>
+</table></div>
+<p>En los ejemplos usaré la variable <code>$B</code> para no repetir la dirección. En PowerShell:</p>
+<pre><code class="language-powershell">$B = &quot;http://127.0.0.1:8080&quot;
+</code></pre>
+<hr />
+<h2 id="práctica-1--tu-primer-comando-http-desde-el-navegador">Práctica 1 · Tu primer comando HTTP desde el navegador</h2>
+<p><strong>Objetivo:</strong> ver que &quot;encender una luz&quot; es solo una URL.</p>
+<ol>
+<li>Con el simulador arrancado, abre en el navegador:<pre><code>http://127.0.0.1:8080/relay/0?turn=on
+</code></pre>
+</li>
+<li>Observa la respuesta JSON. Localiza el campo <code>&quot;ison&quot;</code>.</li>
+<li>Cambia <code>on</code> por <code>off</code> y recarga. ¿Cambia <code>ison</code>?</li>
+<li>Abre la URL <strong>sin parámetros</strong>: <code>http://127.0.0.1:8080/relay/0</code>. ¿Cambia el estado? ¿Qué hace esa petición?</li>
+<li>Abre las <strong>DevTools</strong> (F12) → pestaña <strong>Red / Network</strong> → recarga. Haz clic en la petición y anota:</li>
+</ol>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Dato</th>
+<th>Tu observación</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Método</td>
+<td></td>
+</tr>
+<tr>
+<td>Código de estado</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Content-Type</code> de la respuesta</td>
+<td></td>
+</tr>
+<tr>
+<td>Tiempo de la petición (ms)</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="6">
+<li>Mira la terminal del simulador: ¿aparece tu petición?</li>
+</ol>
+<p><strong>Preguntas</strong></p>
+<ul>
+<li>¿Qué hace <code>turn=toggle</code>? Pruébalo dos veces seguidas.</li>
+<li>¿Es idempotente <code>turn=on</code>? ¿Y <code>turn=toggle</code>? Justifícalo.</li>
+</ul>
+<hr />
+<h2 id="práctica-2--ver-la-conversación-completa-con-curl--v">Práctica 2 · Ver la conversación completa con <code>curl -v</code></h2>
+<p><strong>Objetivo:</strong> identificar las partes de una petición y una respuesta.</p>
+<pre><code class="language-powershell">curl.exe -v &quot;$B/relay/0?turn=on&quot;
+</code></pre>
+<p><code>curl -v</code> marca con <code>&gt;</code> lo que <strong>envía</strong> el cliente y con <code>&lt;</code> lo que <strong>recibe</strong>.</p>
+<ol>
+<li>Localiza y copia:
+<ul>
+<li>La <strong>línea de petición</strong> (<code>&gt; GET /relay/0?turn=on HTTP/1.1</code>).</li>
+<li>Las <strong>cabeceras</strong> de la petición.</li>
+<li>La <strong>línea de estado</strong> de la respuesta.</li>
+<li>Las <strong>cabeceras</strong> de la respuesta y el <strong>cuerpo</strong>.</li>
+</ul>
+</li>
+<li>Rellena:</li>
+</ol>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Elemento</th>
+<th>Valor</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Método</td>
+<td></td>
+</tr>
+<tr>
+<td>Ruta</td>
+<td></td>
+</tr>
+<tr>
+<td>Query string</td>
+<td></td>
+</tr>
+<tr>
+<td>Cabecera <code>Host</code></td>
+<td></td>
+</tr>
+<tr>
+<td>Código de estado</td>
+<td></td>
+</tr>
+<tr>
+<td><code>Content-Length</code></td>
+<td></td>
+</tr>
+<tr>
+<td>¿Aparece <code>Access-Control-Allow-Origin</code>? Valor</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<ol start="3">
+<li>Repite con <code>curl.exe -i &quot;$B/relay/0&quot;</code> y con <code>curl.exe -I &quot;$B/relay/0&quot;</code>. <strong>¿Qué diferencia hay entre <code>-i</code> y <code>-I</code>?</strong> (pista: mira qué método usa cada uno con <code>-v</code>).</li>
+</ol>
+<hr />
+<h2 id="práctica-3--métodos-y-códigos-de-estado">Práctica 3 · Métodos y códigos de estado</h2>
+<p><strong>Objetivo:</strong> provocar distintos métodos y códigos y entender qué significan.</p>
+<p>El simulador tiene una ruta <code>/echo</code> que <strong>te devuelve lo que has enviado</strong> (método, parámetros, cabeceras y cuerpo). Es ideal para ver cómo llega tu petición al servidor.</p>
+<h3 id="31-métodos">3.1 Métodos</h3>
+<pre><code class="language-powershell">curl.exe -s &quot;$B/echo&quot;                                # GET
+curl.exe -s -X POST   &quot;$B/echo&quot; -d &quot;temperatura=21&quot;  # POST con cuerpo
+curl.exe -s -X PUT    &quot;$B/echo&quot; -d &quot;temperatura=22&quot;  # PUT
+curl.exe -s -X DELETE &quot;$B/echo&quot;                      # DELETE
+curl.exe -sI &quot;$B/echo&quot;                               # HEAD
+</code></pre>
+<p>Para cada uno anota el campo <code>&quot;method&quot;</code> y <code>&quot;body&quot;</code> de la respuesta (HEAD no devuelve cuerpo: ¿por qué?).</p>
+<h3 id="32-códigos-de-estado">3.2 Códigos de estado</h3>
+<p>Muestra <strong>solo</strong> el código con <code>-w</code>:</p>
+<pre><code class="language-powershell">curl.exe -s -o NUL -w &quot;%{http_code}`n&quot; &quot;$B/relay/0&quot;               # ?
+curl.exe -s -o NUL -w &quot;%{http_code}`n&quot; &quot;$B/rele/0&quot;                # ?
+curl.exe -s -o NUL -w &quot;%{http_code}`n&quot; &quot;$B/relay/0?turn=banana&quot;   # ?
+curl.exe -s -o NUL -w &quot;%{http_code}`n&quot; &quot;$B/rpc/Nada.Existe&quot;       # ?
+</code></pre>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Petición</th>
+<th style="text-align:center">Código</th>
+<th>¿Error de cliente o de servidor?</th>
+<th>Mensaje del cuerpo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>/relay/0</code></td>
+<td style="text-align:center"></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>/rele/0</code></td>
+<td style="text-align:center"></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>/relay/0?turn=banana</code></td>
+<td style="text-align:center"></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>/rpc/Nada.Existe</code></td>
+<td style="text-align:center"></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>En Git Bash / Linux escribe <code>\n</code> en lugar de <code>`n</code>.</p>
+</blockquote>
+<p><strong>Pregunta:</strong> ¿por qué <code>/rele/0</code> da 404 pero <code>turn=banana</code> da 400?</p>
+<hr />
+<h2 id="práctica-4--parámetros-query-string-y-codificación">Práctica 4 · Parámetros: query string y codificación</h2>
+<p><strong>Objetivo:</strong> ver cómo viajan los parámetros y qué hace la codificación de URL.</p>
+<ol>
+<li>
+<p>Envía dos parámetros y mira cómo los recibe el servidor:</p>
+<pre><code class="language-powershell">curl.exe -s &quot;$B/echo?nombre=Salon&amp;estado=on&quot;
+</code></pre>
+<p>¿Cómo aparecen en <code>&quot;query&quot;</code>?</p>
+</li>
+<li>
+<p>Ahora con caracteres especiales. <strong>Sin codificar</strong>, el <code>&amp;</code> rompe el valor:</p>
+<pre><code class="language-powershell">curl.exe -s &quot;$B/echo?nombre=Ana&amp;Luis&quot;
+</code></pre>
+<p>¿Cuántos parámetros ve el servidor? ¿Qué valor tiene <code>nombre</code>?</p>
+</li>
+<li>
+<p><strong>Codificado</strong> (<code>&amp;</code> → <code>%26</code>, espacio → <code>%20</code>):</p>
+<pre><code class="language-powershell">curl.exe -s &quot;$B/echo?nombre=Ana%20%26%20Luis&quot;
+</code></pre>
+<p>¿Y ahora?</p>
+</li>
+<li>
+<p>Codifica tú a mano y comprueba: <code>Luz salón &amp; terraza</code>.<br />
+<em>(Comprobación rápida en Python: <code>python -c &quot;import urllib.parse as u; print(u.quote('Luz salón &amp; terraza'))&quot;</code>)</em></p>
+</li>
+<li>
+<p><strong>Ejercicio de bug:</strong> un compañero te pasa esta URL para poner la lámpara RGBW en azul y no funciona:</p>
+<pre><code>curl.exe &quot;$B/rpc/RGBW.Set?id=0&amp;on=true&amp;rgb=[0,0,255]&quot;
+</code></pre>
+<p>Ejecútala tal cual. ¿Qué pasa? ¿Cómo lo arreglas? (Pista: teoría, sección 15). Comprueba después con <code>curl.exe -s &quot;$B/rpc/RGBW.GetStatus?id=0&quot;</code> que el color ha cambiado de verdad.</p>
+</li>
+</ol>
+<hr />
+<h2 id="práctica-5--leer-json">Práctica 5 · Leer JSON</h2>
+<p><strong>Objetivo:</strong> extraer un dato concreto de una respuesta JSON.</p>
+<ol>
+<li>Pide el estado en bruto (con el JSON &quot;aplastado&quot; en una línea):<pre><code class="language-powershell">curl.exe -s &quot;$B/color/0&quot;
+</code></pre>
+</li>
+<li>Formatéalo para leerlo mejor:<pre><code class="language-powershell">curl.exe -s &quot;$B/color/0&quot; | python -m json.tool
+</code></pre>
+</li>
+<li>Extrae <strong>solo un campo</strong> con PowerShell:<pre><code class="language-powershell">$r = Invoke-RestMethod &quot;$B/color/0&quot;     # convierte el JSON en un objeto
+$r.ison
+$r.red, $r.green, $r.blue
+</code></pre>
+</li>
+<li>Ahora con la API Gen2 y una lista:<pre><code class="language-powershell">$r = Invoke-RestMethod &quot;$B/rpc/RGBW.GetStatus?id=0&quot;
+$r.rgb          # lista [r,g,b]
+$r.rgb[0]       # primer elemento
+</code></pre>
+</li>
+</ol>
+<p><strong>Rellena:</strong> tipo de dato JSON de <code>ison</code> → ____ · de <code>red</code> → ____ · de <code>rgb</code> → ____ · de <code>source</code> → ____.</p>
+<hr />
+<h2 id="práctica-6--la-misma-tarea-en-gen1-y-en-gen2">Práctica 6 · La misma tarea en Gen1 y en Gen2</h2>
+<p><strong>Objetivo:</strong> entender la diferencia entre la API REST (Gen1) y la RPC (Gen2+). El simulador entiende <strong>las dos</strong>.</p>
+<p>Completa la tabla escribiendo el comando <code>curl.exe</code> de cada celda y <strong>ejecútalo</strong> para comprobarlo. Ayúdate del documento 03 (secciones 5 y 6).</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tarea</th>
+<th>Gen1 (REST)</th>
+<th>Gen2+ (RPC)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encender la lámpara</td>
+<td><code>/relay/0?turn=on</code></td>
+<td><code>/rpc/Switch.Set?id=0&amp;on=true</code></td>
+</tr>
+<tr>
+<td>Apagar la lámpara</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Alternar la lámpara</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Consultar el estado de la lámpara</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>RGBW: rojo al 100 %</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>RGBW: apagar</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Persiana: subir</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Persiana: bajar</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Persiana: parar</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Persiana: ir al 50 %</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Persiana: consultar posición</td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Preguntas</strong></p>
+<ol>
+<li>¿Qué dos cosas cambian en la <strong>ruta</strong> al pasar de Gen1 a Gen2?</li>
+<li>En Gen1, <code>/relay/0?turn=on</code> devuelve el estado nuevo. En Gen2, <code>Switch.Set</code> devuelve <code>{&quot;was_on&quot;: …}</code>. ¿Qué significa <code>was_on</code> y qué necesitas hacer para conocer el estado <strong>actual</strong>?</li>
+<li><code>Cover.Open</code> devuelve <code>null</code> en el cuerpo. ¿Significa que ha fallado? ¿Cómo lo sabes?</li>
+</ol>
+<hr />
+<h2 id="práctica-7--la-persiana-en-movimiento-consultar-el-estado-en-bucle">Práctica 7 · La persiana en movimiento: consultar el estado en bucle</h2>
+<p><strong>Objetivo:</strong> entender que HTTP es <em>petición → respuesta</em> y que, para seguir un proceso largo, hay que <strong>preguntar repetidamente</strong> (<em>polling</em>).</p>
+<p>En el simulador la persiana tarda <strong>10 s</strong> en recorrer todo.</p>
+<ol>
+<li>Súbela del todo y bájala:<pre><code class="language-powershell">curl.exe -s &quot;$B/rpc/Cover.Open?id=0&quot;
+Start-Sleep 11
+curl.exe -s &quot;$B/rpc/Cover.Close?id=0&quot;
+</code></pre>
+</li>
+<li>Sin esperar, consulta el estado varias veces seguidas:<pre><code class="language-powershell">curl.exe -s &quot;$B/rpc/Cover.GetStatus?id=0&quot;
+</code></pre>
+Observa cómo cambian <code>state</code> y <code>current_pos</code>.</li>
+<li><strong>Bucle de seguimiento</strong> (se detiene cuando la persiana se para):<pre><code class="language-powershell">do {
+    $c = Invoke-RestMethod &quot;$B/rpc/Cover.GetStatus?id=0&quot;
+    &quot;{0}  estado={1,-8} posición={2}%&quot; -f (Get-Date -Format T), $c.state, $c.current_pos
+    Start-Sleep 1
+} while ($c.state -in &quot;opening&quot;,&quot;closing&quot;)
+</code></pre>
+</li>
+<li>Lanza de nuevo <code>Cover.Close</code>, y a los 3 segundos <code>Cover.Stop</code>. ¿En qué posición se queda?</li>
+<li>Prueba <code>Cover.GoToPosition?id=0&amp;pos=40</code> y luego la versión Gen1: <code>&quot;$B/roller/0?go=to_pos&amp;roller_pos=80&quot;</code>.</li>
+</ol>
+<p><strong>Preguntas</strong></p>
+<ul>
+<li>¿Cuántas peticiones HTTP ha hecho tu bucle mientras la persiana se movía?</li>
+<li>¿Qué otra forma habría de enterarse el cliente de que la persiana ha terminado sin preguntar continuamente? (pista: teoría sección 14 y documento 03, <em>webhooks</em>).</li>
+</ul>
+<hr />
+<h2 id="práctica-8--automatizar-con-python">Práctica 8 · Automatizar con Python</h2>
+<p><strong>Objetivo:</strong> hacer peticiones HTTP desde un programa.</p>
+<p>Instala la librería (una sola vez): <code>pip install requests</code></p>
+<h3 id="81-get-y-lectura-de-json">8.1 GET y lectura de JSON</h3>
+<p>Crea <code>p8_lampara.py</code>:</p>
+<pre><code class="language-python">import requests
+
+BASE = &quot;http://127.0.0.1:8080&quot;
+
+# Gen2: encender la lámpara. `params` construye la query string por nosotros
+r = requests.get(f&quot;{BASE}/rpc/Switch.Set&quot;, params={&quot;id&quot;: 0, &quot;on&quot;: &quot;true&quot;}, timeout=3)
+print(&quot;URL enviada:&quot;, r.url)
+print(&quot;Código:&quot;, r.status_code)
+print(&quot;Respuesta:&quot;, r.json())
+
+# Consultar el estado actual
+estado = requests.get(f&quot;{BASE}/rpc/Switch.GetStatus&quot;, params={&quot;id&quot;: 0}, timeout=3).json()
+print(&quot;¿Encendida?&quot;, estado[&quot;output&quot;])
+</code></pre>
+<p>Ejecuta: <code>python p8_lampara.py</code>. Fíjate en que <code>requests</code> <strong>codifica los parámetros por ti</strong>.</p>
+<h3 id="82-post-con-json-estilo-json-rpc">8.2 POST con JSON (estilo JSON-RPC)</h3>
+<pre><code class="language-python">import requests
+
+BASE = &quot;http://127.0.0.1:8080&quot;
+
+cuerpo = {&quot;id&quot;: 1, &quot;method&quot;: &quot;Switch.Toggle&quot;, &quot;params&quot;: {&quot;id&quot;: 0}}
+r = requests.post(f&quot;{BASE}/rpc&quot;, json=cuerpo, timeout=3)   # json= pone Content-Type y serializa
+print(r.status_code, r.json())
+</code></pre>
+<p>Ejecútalo tres veces. ¿Qué pasa con <code>was_on</code>? ¿Es idempotente <code>Switch.Toggle</code>?</p>
+<h3 id="83-manejo-de-errores">8.3 Manejo de errores</h3>
+<p>Un programa robusto distingue <strong>error de red</strong> de <strong>error HTTP</strong>:</p>
+<pre><code class="language-python">import requests
+
+def llamar(url, **params):
+    try:
+        r = requests.get(url, params=params, timeout=3)
+        r.raise_for_status()            # lanza excepción si el código es 4xx o 5xx
+        return r.json()
+    except requests.exceptions.HTTPError as e:
+        print(&quot;El dispositivo respondió con error HTTP:&quot;, e.response.status_code, e.response.text)
+    except requests.exceptions.ConnectionError:
+        print(&quot;No se pudo conectar: ¿IP correcta? ¿dispositivo encendido?&quot;)
+    except requests.exceptions.Timeout:
+        print(&quot;El dispositivo no respondió a tiempo&quot;)
+
+print(llamar(&quot;http://127.0.0.1:8080/relay/0&quot;, turn=&quot;on&quot;))
+print(llamar(&quot;http://127.0.0.1:8080/relay/0&quot;, turn=&quot;banana&quot;))   # 400
+print(llamar(&quot;http://127.0.0.1:1/relay/0&quot;))                     # nadie escucha en el puerto 1
+</code></pre>
+<p><strong>Ejercicio:</strong> amplía <code>llamar</code> para que devuelva <code>None</code> si hay error y escribe una función <code>encender_rgbw(r, g, b)</code> que use la API Gen2 (<code>rgb=[r,g,b]</code>; en <code>requests</code> pásalo como texto: <code>&quot;rgb&quot;: f&quot;[{r},{g},{b}]&quot;</code>).</p>
+<hr />
+<h2 id="práctica-9--javascript-fetch-desde-el-navegador-y-cors">Práctica 9 · JavaScript <code>fetch</code> desde el navegador (y CORS)</h2>
+<p><strong>Objetivo:</strong> hacer peticiones desde una página web, que es lo que hará nuestra web de control.</p>
+<ol>
+<li>
+<p>Abre una pestaña <strong>en blanco</strong> (<code>about:blank</code>), pulsa F12 → <strong>Consola</strong> y escribe:</p>
+<pre><code class="language-javascript">const r = await fetch(&quot;http://127.0.0.1:8080/relay/0?turn=on&quot;);
+console.log(r.status, r.headers.get(&quot;content-type&quot;));
+console.log(await r.json());
+</code></pre>
+<p>Funciona porque el simulador (igual que un Shelly real) envía <code>Access-Control-Allow-Origin: *</code>.</p>
+</li>
+<li>
+<p>Ver un bloqueo del navegador: abre la consola en la pestaña de <strong>cualquier web HTTPS</strong> (por ejemplo <code>https://www.wikipedia.org</code>) y ejecuta:</p>
+<pre><code class="language-javascript">fetch(&quot;http://127.0.0.1:8080/relay/0&quot;)
+</code></pre>
+<p>Una página HTTPS que llama a un servidor HTTP suele quedar bloqueada (<strong>contenido mixto</strong>, o la política de seguridad de esa web). Lee el mensaje completo de la consola y anota qué dice. En <code>curl</code> esta misma petición funciona sin problema.</p>
+</li>
+<li>
+<p>Escribe una función reutilizable:</p>
+<pre><code class="language-javascript">async function shelly(ip, ruta, params = {}) {
+  const qs = new URLSearchParams(params).toString();
+  const r = await fetch(`http://${ip}${ruta}${qs ? &quot;?&quot; + qs : &quot;&quot;}`);
+  return r.json();
+}
+await shelly(&quot;127.0.0.1:8080&quot;, &quot;/color/0&quot;, { turn: &quot;on&quot;, red: 0, green: 255, blue: 0 });
+</code></pre>
+</li>
+<li>
+<p>Abre ahora la <strong>web de control</strong> (<code>web/index.html</code>), pulsa F12 → <strong>Red</strong> y acciona los controles. Comprueba que las URLs que ves en la pestaña Red son <strong>exactamente</strong> las que has escrito con <code>curl</code> en las prácticas anteriores.</p>
+</li>
+</ol>
+<p><strong>Preguntas</strong></p>
+<ul>
+<li>¿Por qué <code>curl</code> no tiene problemas de CORS y el navegador sí?</li>
+<li>¿Qué es una petición <em>preflight</em> (<code>OPTIONS</code>) y en qué caso la haría el navegador?</li>
+</ul>
+<hr />
+<h2 id="práctica-10--cuando-algo-falla-red-frente-a-http">Práctica 10 · Cuando algo falla: red frente a HTTP</h2>
+<p><strong>Objetivo:</strong> aprender a diagnosticar. <strong>Un dispositivo apagado no devuelve un código de error.</strong></p>
+<ol>
+<li>Con el simulador funcionando, mide el tiempo de una petición correcta:<pre><code class="language-powershell">curl.exe -s -o NUL -w &quot;codigo=%{http_code} tiempo=%{time_total}s`n&quot; &quot;$B/relay/0&quot;
+</code></pre>
+</li>
+<li><strong>Detén el simulador</strong> (Ctrl+C en su terminal) y repite. Anota el mensaje.</li>
+<li>Arranca el simulador en <strong>otro puerto</strong> (<code>python simulador_shelly.py 9000</code>) y llama al puerto viejo (8080) y al nuevo (9000).</li>
+<li>Simula un dispositivo &quot;colgado&quot; (IP que no existe en tu red) con un límite de tiempo:<pre><code class="language-powershell">curl.exe -s --max-time 3 &quot;http://10.255.255.1/relay/0&quot;
+</code></pre>
+</li>
+<li>Completa la tabla de diagnóstico:</li>
+</ol>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>¿Fallo de red o de HTTP?</th>
+<th>Causa probable</th>
+<th>Qué compruebas</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Failed to connect… Connection refused</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td><code>Operation timed out</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Código <code>404</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Código <code>400</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Código <code>401</code></td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>Responde <code>200</code> pero la luz no cambia</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="práctica-11--ver-el-tráfico-real-con-wireshark-opcional">Práctica 11 · Ver el tráfico real con Wireshark <em>(opcional)</em></h2>
+<p><strong>Objetivo:</strong> comprobar que HTTP viaja <strong>en texto claro</strong>.</p>
+<ol>
+<li>Instala Wireshark. Selecciona la interfaz <strong>Adapter for loopback traffic capture</strong> (para el simulador en <code>127.0.0.1</code>) o tu interfaz Wi-Fi/Ethernet (para un Shelly real).</li>
+<li>Pon el filtro de visualización: <code>http</code></li>
+<li>Lanza <code>curl.exe -s &quot;$B/relay/0?turn=on&quot;</code>.</li>
+<li>Localiza el paquete de la petición (<em>GET /relay/0?turn=on</em>) → clic derecho → <strong>Follow → HTTP Stream</strong>.</li>
+</ol>
+<p><strong>Preguntas</strong></p>
+<ul>
+<li>¿Puedes leer la URL y la respuesta JSON sin ninguna herramienta especial?</li>
+<li>Si el Shelly tuviera contraseña Basic, ¿podrías leerla en la captura? ¿Y con Digest? (Documento 03, sección 8).</li>
+<li>¿Qué implica esto para la seguridad de una instalación domótica?</li>
+</ul>
+<hr />
+<h2 id="práctica-12--mini-proyecto-escena-buenas-noches">Práctica 12 · Mini-proyecto: escena «Buenas noches»</h2>
+<p><strong>Objetivo:</strong> juntar todo. Escribe un script Python <code>buenas_noches.py</code> que, con una sola ejecución:</p>
+<ol>
+<li><strong>Apague</strong> la lámpara normal.</li>
+<li>Ponga la lámpara RGBW en <strong>azul tenue</strong> (brillo 15 %, blanco 0).</li>
+<li><strong>Baje la persiana</strong> por completo y espere, consultando el estado, a que termine.</li>
+<li>Imprima un <strong>resumen</strong> del estado final de los tres dispositivos.</li>
+<li>Gestione los <strong>errores</strong> de red y de HTTP sin romperse.</li>
+</ol>
+<p><strong>Requisitos</strong></p>
+<ul>
+<li>Todas las direcciones IP en variables al principio del script (<code>IP_LAMPARA</code>, <code>IP_RGBW</code>, <code>IP_PERSIANA</code>), porque en un montaje real serán distintas.</li>
+<li>Una función <code>llamar()</code> común, como en la práctica 8.3.</li>
+<li>Usa la API <strong>Gen2</strong>. <em>(Ampliación: parámetro <code>GEN = 1 | 2</code> que elige la API; ver Práctica 6)</em>.</li>
+</ul>
+<p><strong>Esqueleto</strong></p>
+<pre><code class="language-python">import time
+import requests
+
+IP_LAMPARA = &quot;127.0.0.1:8080&quot;
+IP_RGBW = &quot;127.0.0.1:8080&quot;
+IP_PERSIANA = &quot;127.0.0.1:8080&quot;
+
+
+def llamar(ip, ruta, **params):
+    &quot;&quot;&quot;GET a un Shelly. Devuelve el JSON, o None si algo falla.&quot;&quot;&quot;
+    ...
+
+
+def apagar_lampara():
+    ...
+
+
+def rgbw_azul_tenue():
+    ...
+
+
+def bajar_persiana_y_esperar():
+    ...
+
+
+def resumen():
+    ...
+
+
+if __name__ == &quot;__main__&quot;:
+    apagar_lampara()
+    rgbw_azul_tenue()
+    bajar_persiana_y_esperar()
+    resumen()
+</code></pre>
+<p><strong>Pruebas que debe superar</strong> (haz una captura de cada una)</p>
+<ul>
+<li>[ ] Funciona con el simulador arrancado.</li>
+<li>[ ] Si el simulador está apagado, muestra un mensaje claro y <strong>no</strong> lanza un traceback.</li>
+<li>[ ] Si cambias <code>IP_PERSIANA</code> por una IP inexistente, las otras dos acciones se ejecutan igualmente.</li>
+<li>[ ] La persiana termina en <code>current_pos == 0</code>.</li>
+</ul>
+<hr />
+<h2 id="hoja-de-entrega-y-evaluación">Hoja de entrega y evaluación</h2>
+<p>Entrega un documento con: capturas de las prácticas 1, 2, 3, 7 y 10; las tablas rellenas; el código de las prácticas 8 y 12.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th style="text-align:center">Peso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prácticas 1–5 (fundamentos de HTTP: métodos, códigos, parámetros, JSON)</td>
+<td style="text-align:center">30 %</td>
+</tr>
+<tr>
+<td>Práctica 6 (Gen1 vs Gen2 correcta y comprobada)</td>
+<td style="text-align:center">20 %</td>
+</tr>
+<tr>
+<td>Prácticas 7–10 (persiana, Python, fetch, diagnóstico)</td>
+<td style="text-align:center">25 %</td>
+</tr>
+<tr>
+<td>Práctica 12 (proyecto: funcionamiento y gestión de errores)</td>
+<td style="text-align:center">25 %</td>
+</tr>
+</tbody>
+</table></div>
+<hr />
+<h2 id="soluciones-y-pistas">Soluciones y pistas</h2>
+<details>
+<summary><strong>Práctica 1</strong></summary>
+<ul>
+<li><code>GET /relay/0</code> <strong>sin</strong> <code>turn</code> solo <strong>consulta</strong> el estado, no lo cambia.</li>
+<li><code>turn=on</code> es idempotente (repetirlo deja la luz encendida). <code>turn=toggle</code> <strong>no</strong> lo es (cada vez cambia).</li>
+</ul>
+</details>
+<details>
+<summary><strong>Práctica 2</strong></summary>
+<p><code>-i</code> hace un GET normal y muestra las cabeceras <strong>además</strong> del cuerpo. <code>-I</code> envía un <strong>HEAD</strong>: el servidor responde solo con cabeceras, sin cuerpo.</p>
+</details>
+<details>
+<summary><strong>Práctica 3</strong></summary>
+<p>Códigos: <code>/relay/0</code> → 200 · <code>/rele/0</code> → 404 · <code>turn=banana</code> → 400 · <code>/rpc/Nada.Existe</code> → 404. Los cuatro tipos de error son del <strong>cliente</strong>.<br />
+<code>/rele/0</code> no existe (recurso no encontrado); en <code>turn=banana</code> la ruta existe pero el <strong>valor</strong> del parámetro no es válido → 400.<br />
+HEAD no devuelve cuerpo por definición del método.</p>
+</details>
+<details>
+<summary><strong>Práctica 4</strong></summary>
+<ul>
+<li>Sin codificar, <code>nombre=Ana&amp;Luis</code> se ve como <strong>dos</strong> parámetros: <code>nombre=Ana</code> y <code>Luis=&quot;&quot;</code>.</li>
+<li>Con <code>%26</code> es uno solo: <code>nombre = &quot;Ana &amp; Luis&quot;</code>.</li>
+<li><code>Luz%20sal%C3%B3n%20%26%20terraza</code>.</li>
+<li>Bug: <code>curl</code> interpreta <code>[0,0,255]</code> como un rango y falla con <code>curl: (3) bad range in URL position …</code> (con <code>-s</code> ni siquiera verías el aviso). Solución: <strong><code>curl.exe -g &quot;…&quot;</code></strong>.</li>
+</ul>
+</details>
+<details>
+<summary><strong>Práctica 5</strong></summary>
+<p><code>ison</code> → booleano · <code>red</code> → número · <code>rgb</code> → lista (array) · <code>source</code> → texto.</p>
+</details>
+<details>
+<summary><strong>Práctica 6</strong></summary>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tarea</th>
+<th>Gen1</th>
+<th>Gen2+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Encender</td>
+<td><code>/relay/0?turn=on</code></td>
+<td><code>/rpc/Switch.Set?id=0&amp;on=true</code></td>
+</tr>
+<tr>
+<td>Apagar</td>
+<td><code>/relay/0?turn=off</code></td>
+<td><code>/rpc/Switch.Set?id=0&amp;on=false</code></td>
+</tr>
+<tr>
+<td>Alternar</td>
+<td><code>/relay/0?turn=toggle</code></td>
+<td><code>/rpc/Switch.Toggle?id=0</code></td>
+</tr>
+<tr>
+<td>Estado</td>
+<td><code>/relay/0</code></td>
+<td><code>/rpc/Switch.GetStatus?id=0</code></td>
+</tr>
+<tr>
+<td>RGBW rojo 100 %</td>
+<td><code>/color/0?turn=on&amp;red=255&amp;green=0&amp;blue=0&amp;white=0&amp;gain=100</code></td>
+<td><code>-g &quot;/rpc/RGBW.Set?id=0&amp;on=true&amp;rgb=[255,0,0]&amp;white=0&amp;brightness=100&quot;</code></td>
+</tr>
+<tr>
+<td>RGBW apagar</td>
+<td><code>/color/0?turn=off</code></td>
+<td><code>/rpc/RGBW.Set?id=0&amp;on=false</code></td>
+</tr>
+<tr>
+<td>Persiana subir</td>
+<td><code>/roller/0?go=open</code></td>
+<td><code>/rpc/Cover.Open?id=0</code></td>
+</tr>
+<tr>
+<td>Persiana bajar</td>
+<td><code>/roller/0?go=close</code></td>
+<td><code>/rpc/Cover.Close?id=0</code></td>
+</tr>
+<tr>
+<td>Persiana parar</td>
+<td><code>/roller/0?go=stop</code></td>
+<td><code>/rpc/Cover.Stop?id=0</code></td>
+</tr>
+<tr>
+<td>Persiana al 50 %</td>
+<td><code>/roller/0?go=to_pos&amp;roller_pos=50</code></td>
+<td><code>/rpc/Cover.GoToPosition?id=0&amp;pos=50</code></td>
+</tr>
+<tr>
+<td>Persiana estado</td>
+<td><code>/roller/0</code></td>
+<td><code>/rpc/Cover.GetStatus?id=0</code></td>
+</tr>
+</tbody>
+</table></div>
+<ol>
+<li>Aparece el prefijo <code>/rpc/</code> y la ruta pasa a ser <code>Componente.Método</code>; además se añade <code>id=0</code> como parámetro (en Gen1 el &quot;0&quot; iba <strong>en la ruta</strong>).</li>
+<li><code>was_on</code> = &quot;estaba encendido <strong>antes</strong> de la orden&quot;. Para el estado actual hay que llamar a <code>Switch.GetStatus</code> (o <code>GetStatus</code> general).</li>
+<li>No, <code>null</code> es la respuesta normal de esos métodos. El éxito lo indica el <strong>código 200</strong>; el efecto real se comprueba con <code>Cover.GetStatus</code>.</li>
+</ol>
+</details>
+<details>
+<summary><strong>Práctica 7</strong></summary>
+<p>Con 10 s de recorrido y 1 petición por segundo, unas 10–11 peticiones. Para no preguntar continuamente: <strong>webhooks / notificaciones</strong> (el dispositivo llama al servidor cuando cambia el estado), <strong>MQTT</strong> o <strong>WebSocket</strong>.</p>
+</details>
+<details>
+<summary><strong>Práctica 8</strong></summary>
+<p><code>Switch.Toggle</code> <strong>no</strong> es idempotente: <code>was_on</code> alterna en cada ejecución. Ejemplo para <code>encender_rgbw</code>:</p>
+<pre><code class="language-python">def encender_rgbw(ip, r, g, b, brillo=100):
+    return llamar(f&quot;http://{ip}/rpc/RGBW.Set&quot;, id=0, on=&quot;true&quot;,
+                  rgb=f&quot;[{r},{g},{b}]&quot;, white=0, brightness=brillo)
+</code></pre>
+</details>
+<details>
+<summary><strong>Práctica 9</strong></summary>
+<ul>
+<li>CORS es una restricción <strong>del navegador</strong> para proteger al usuario; <code>curl</code> no ejecuta código de terceros ni tiene &quot;origen&quot;.</li>
+<li><em>Preflight</em>: petición <code>OPTIONS</code> previa que hace el navegador cuando la petición lleva cabeceras &quot;no simples&quot; (p. ej. <code>Content-Type: application/json</code>) o métodos distintos de GET/POST/HEAD.</li>
+</ul>
+</details>
+<details>
+<summary><strong>Práctica 10</strong></summary>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Síntoma</th>
+<th>Tipo</th>
+<th>Causa probable</th>
+<th>Comprobar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Connection refused</td>
+<td>Red</td>
+<td>Nadie escucha en ese puerto / equipo sin servicio</td>
+<td>Puerto, que el dispositivo o simulador esté en marcha</td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td>Red</td>
+<td>IP inexistente, dispositivo apagado o en otra red</td>
+<td><code>ping</code>, misma subred</td>
+</tr>
+<tr>
+<td>404</td>
+<td>HTTP (cliente)</td>
+<td>Ruta mal escrita o generación equivocada</td>
+<td>Gen1 vs Gen2</td>
+</tr>
+<tr>
+<td>400</td>
+<td>HTTP (cliente)</td>
+<td>Parámetro inválido o ausente</td>
+<td>Nombres y valores</td>
+</tr>
+<tr>
+<td>401</td>
+<td>HTTP (cliente)</td>
+<td>Falta autenticación</td>
+<td>Contraseña del dispositivo (doc. 03 §8)</td>
+</tr>
+<tr>
+<td>200 y no cambia</td>
+<td>Aplicación</td>
+<td>Comando válido pero no el esperado: ID de canal distinto, modo del dispositivo equivocado (p. ej. RGBW2 en modo <em>white</em>)</td>
+<td>Consultar el estado con GetStatus</td>
+</tr>
+</tbody>
+</table></div>
+</details>
+<details>
+<summary><strong>Práctica 11</strong></summary>
+<p>Sí: HTTP viaja en texto claro. <strong>Basic</strong> es Base64 (reversible al instante), así que la contraseña se lee. <strong>Digest</strong> no envía la contraseña, pero el resto (URL, respuestas) sigue visible. Conclusión: red aislada, contraseña, sin exponer a Internet, VPN para acceso remoto.</p>
+</details>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>
