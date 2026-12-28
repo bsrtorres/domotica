@@ -74,7 +74,7 @@ footer{padding:0 clamp(18px,5vw,72px) 28px;color:#4a5d7c;font-size:16px}
 <section class="p" id="proyecto-panel" role="tabpanel" aria-labelledby="t-proyecto" hidden><img src="proyecto.jpg" width="1000" height="625" loading="lazy" alt="Recorrido del aviso desde el ESP32 hasta Alexa"><div class="tx"><h2>Pasillo inteligente</h2><p>El proyecto final: un sensor avisa, Node-RED decide, un Shelly enciende y Alexa lo dice. Con archivos, pruebas y criterios de evaluación.</p><a class="b" href="proyecto.html">Ver el proyecto</a></div></section>
 <section class="p" id="test-panel" role="tabpanel" aria-labelledby="t-test" hidden><img src="test.jpg" width="1000" height="625" loading="lazy" alt="Pregunta de test con la respuesta correcta en verde"><div class="tx"><h2>Test por temas</h2><p>40 preguntas de ocho temas, con la explicación de cada respuesta.</p><a class="b" href="test.html">Empezar</a></div></section>
 </main>
-<footer>© 2026 Benito Sánchez</footer>
+<footer>© 2026 ßenito Sánchez</footer>
 <script>
 const ids=['shelly','knx','http','sensores','mqtt','node-red','esphome','alexa','logo','home-assistant','proyecto','test'];
 function show(id,push){if(!ids.includes(id))id='shelly';ids.forEach(x=>{const on=x===id,t=document.getElementById('t-'+x);t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;document.getElementById(x+'-panel').hidden=!on});if(push)history.replaceState(null,'','#'+id)}
