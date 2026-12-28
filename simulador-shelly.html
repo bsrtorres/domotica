@@ -113,6 +113,26 @@ textarea,#url{font-family:ui-monospace,Consolas,monospace;font-size:16px}
 .dos>*{min-width:0}.dos pre{margin:4px 0 0;min-height:120px;white-space:pre-wrap;overflow-wrap:anywhere}
 label{font-weight:600}
 @media(max-width:560px){#pet .l{grid-template-columns:100px minmax(0,1fr)}#pet .l input{grid-column:1/-1;grid-row:2}}
+
+/* Cuadrícula: todas las tarjetas miden lo mismo y sus partes quedan a la misma altura */
+.cards{align-items:stretch}
+.card{display:flex;flex-direction:column}
+.card header{display:block;margin-bottom:12px}
+.card header h2{white-space:nowrap}
+.card header select{width:100%;margin-top:10px}
+.bulb-wrap,.card .window{height:120px;padding:0;margin:4px auto}
+.state{min-height:58px;display:grid;place-items:center;margin:8px 0}
+.card .row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0}
+.card .row .ancho,.card .boton .btn{grid-column:1/-1}
+.card .boton{margin-top:12px}
+.ult{position:relative;flex:1;min-height:150px;margin-top:16px;background:var(--code-bg);border-radius:10px;overflow:hidden}
+.ult div{position:absolute;inset:0;overflow:auto;padding:10px 12px;font:14px/1.45 ui-monospace,Consolas,monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+.ult b{font-family:"Barlow",sans-serif;font-size:15px;color:#0b3f8c}
+@media(min-width:1080px){
+.pareja{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.pareja .reg{display:flex;flex-direction:column}
+.pareja .log{flex:1 1 0;height:0;min-height:0;max-height:none}
+}
 </style>
 </head>
 <body>
@@ -129,8 +149,10 @@ label{font-weight:600}
         <div class="row">
           <button type="button" class="btn primary" data-act="lamp:on">Encender</button>
           <button type="button" class="btn" data-act="lamp:off">Apagar</button>
-          <button type="button" class="btn" data-act="lamp:toggle">Alternar</button>
+          <button type="button" class="btn ancho" data-act="lamp:toggle">Alternar</button>
         </div>
+        <div class="ult"><div tabindex="0" id="ult-lamp" aria-label="Última petición"><b>Última petición</b>
+Pulsa un botón para verla.</div></div>
       </article>
 
       <!-- Lámpara RGBW -->
@@ -166,6 +188,8 @@ label{font-weight:600}
           <label for="rgbw-bright">Brillo <output id="rgbw-bright-out">100</output>%</label>
           <input id="rgbw-bright" type="range" min="0" max="100" value="100">
         </div>
+        <div class="ult"><div tabindex="0" id="ult-rgbw" aria-label="Última petición"><b>Última petición</b>
+Pulsa un botón para verla.</div></div>
       </article>
 
       <!-- Persiana -->
@@ -179,13 +203,15 @@ label{font-weight:600}
         <p class="state" id="roller-state">—</p>
         <div class="row">
           <button type="button" class="btn primary" data-act="roller:open">▲ Subir</button>
-          <button type="button" class="btn" data-act="roller:stop">■ Parar</button>
           <button type="button" class="btn primary" data-act="roller:close">▼ Bajar</button>
+          <button type="button" class="btn ancho" data-act="roller:stop">■ Parar</button>
         </div>
         <div class="field">
           <label for="roller-pos">Posición <output id="roller-pos-out">—</output>% abierta</label>
           <input id="roller-pos" type="range" min="0" max="100" value="100">
         </div>
+        <div class="ult"><div tabindex="0" id="ult-roller" aria-label="Última petición"><b>Última petición</b>
+Pulsa un botón para verla.</div></div>
       </article>
       <article class="card" id="card-hue">
         <header><div><h2>Philips Hue</h2><span class="ip">Bridge · 192.168.1.53</span></div><select id="gen-hue" data-dev="hue" data-field="gen" aria-label="Versión de Philips Hue"><option value="1">API v1</option><option value="2">API v2</option></select></header>
@@ -200,8 +226,11 @@ label{font-weight:600}
         <div class="field"><label for="hue-bri">Brillo <output id="hue-bri-out">100</output>%</label><input id="hue-bri" type="range" min="1" max="100" value="100"></div>
         <div class="row boton"><button type="button" class="btn" id="hue-boton">Pulsar el botón del Bridge</button></div>
         <p class="ip" id="hue-aviso">Hace falta para pedir una clave nueva. La clave «alumno» ya funciona.</p>
+        <div class="ult"><div tabindex="0" id="ult-hue" aria-label="Última petición"><b>Última petición</b>
+Pulsa un botón para verla.</div></div>
       </article>
     </section>
+    <div class="pareja">
     <section class="panel"><h2>Escribe tu propia petición</h2>
       <form id="pet">
         <div><label for="ej">Empieza con un ejemplo</label><select id="ej"></select></div>
@@ -210,11 +239,12 @@ label{font-weight:600}
       </form>
       <div class="dos" style="margin-top:14px" aria-live="polite"><div><b>Lo que envías</b><pre id="ida">Pulsa Enviar para verlo.</pre></div><div><b>Lo que te responden</b><pre id="vuelta"></pre></div></div>
     </section>
-    <section class="panel">
+    <section class="panel reg">
       <div class="log-head"><h2>Registro de peticiones HTTP</h2><span><button type="button" class="btn small" id="refresh-all">Leer todos los estados</button> <button type="button" class="btn small" id="log-clear">Limpiar</button></span></div>
       <p class="hint">Cada botón de arriba es una petición. La más reciente sale primero.</p>
       <ol id="log" class="log"></ol>
     </section>
+    </div>
 </main>
 <footer class="pie">© 2026 Benito Sánchez</footer>
 <script>
@@ -442,6 +472,12 @@ async function request(dev, path, params = {}) {
 
 /* Registro visual de peticiones (textContent siempre: nunca innerHTML con datos de red) */
 function addLog({ method, url, sent, status, body, error }) {
+  // La orden manda: las consultas de estado que la siguen no la tapan
+  const dev = Object.keys(cfg).find(d => url.includes(`//${cfg[d].host}/`));
+  if (dev && !(method === 'GET' && /GetStatus|\/(relay|color|roller)\/0$|\/lights\/1$|\/resource\/light\//.test(url))) {
+    const t = document.createElement('b'); t.textContent = `Última petición · ${status ?? 'sin respuesta'}`;
+    $(`#ult-${dev}`).replaceChildren(t, `\n${method} ${url.replace(/^https?:\/\/[^/]+/, '')}${sent ? '\n' + sent : ''}\n→ ${error || body}`);
+  }
   const li = document.createElement('li');
   const line = document.createElement('div');
   line.className = 'line';
