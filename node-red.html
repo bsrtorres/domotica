@@ -39,41 +39,7 @@ $('fl').onclick=e=>{const b=e.target.closest('button');if(b)pon(+b.dataset.i)};$
 <li><strong>Deploy (Desplegar):</strong> el botón que pone en marcha lo que has dibujado.</li>
 </ul>
 <p>Por los cables viajan mensajes. Cada mensaje se llama <code>msg</code>, y su dato principal es <code>msg.payload</code>. Si un sensor mide 24.5 grados, el payload es <code>24.5</code>.</p>
-<div class="tabla"><table>
-<thead>
-<tr>
-<th>Tipo de payload</th>
-<th>Ejemplo</th>
-<th>Para qué se usa</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Número</td>
-<td><code>24.5</code></td>
-<td>Temperatura, humedad</td>
-</tr>
-<tr>
-<td>Texto</td>
-<td><code>&quot;ON&quot;</code></td>
-<td>Órdenes y avisos</td>
-</tr>
-<tr>
-<td>Verdadero o falso</td>
-<td><code>true</code></td>
-<td>Puerta abierta o cerrada</td>
-</tr>
-<tr>
-<td>Objeto</td>
-<td><code>{&quot;temp&quot;: 24.5, &quot;hum&quot;: 60}</code></td>
-<td>Varios datos juntos</td>
-</tr>
-</tbody>
-</table></div>
-<p>Con un objeto, cada dato se pide por su nombre: <code>msg.payload.temp</code> vale <code>24.5</code>.</p>
-<blockquote>
-<p>No es lo mismo el número <code>24</code> que el texto <code>&quot;24&quot;</code>. Con el número, <code>24 + 1</code> da <code>25</code>. Con el texto, <code>&quot;24&quot; + 1</code> da <code>&quot;241&quot;</code>.</p>
-</blockquote>
+<p>Ese dato puede ser de varios <a href="#los-tipos-de-datos">tipos</a>, y conviene saber de cuál es antes de usarlo.</p>
 <h2 id="instalarlo-en-windows">Instalarlo en Windows</h2>
 <ol>
 <li>Instala <strong>Node.js</strong> (versión LTS) desde <a href="https://nodejs.org">https://nodejs.org</a>.</li>
@@ -95,6 +61,233 @@ node-red
 <li>Pulsa el botón que hay a la izquierda del nodo <strong>inject</strong>.</li>
 </ol>
 <p>Aparece <code>&quot;Hola&quot;</code>: es el payload que ha viajado por el cable.</p>
+<h2 id="los-tipos-de-datos">Los tipos de datos</h2>
+<p>Muchos flujos fallan porque un nodo espera un tipo de dato y le llega otro. Son estos:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tipo</th>
+<th>Ejemplo</th>
+<th>Cómo lo enseña <strong>debug</strong></th>
+<th>Para qué se usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Número</strong></td>
+<td><code>24.5</code></td>
+<td><code>number</code></td>
+<td>Medidas y cuentas</td>
+</tr>
+<tr>
+<td><strong>Texto</strong></td>
+<td><code>&quot;ON&quot;</code></td>
+<td><code>string[2]</code></td>
+<td>Órdenes y avisos</td>
+</tr>
+<tr>
+<td><strong>Booleano</strong></td>
+<td><code>true</code></td>
+<td><code>boolean</code></td>
+<td>Sí o no, abierto o cerrado</td>
+</tr>
+<tr>
+<td><strong>Objeto</strong></td>
+<td><code>{&quot;temp&quot;: 24, &quot;hum&quot;: 60}</code></td>
+<td><code>object</code></td>
+<td>Varios datos con nombre</td>
+</tr>
+<tr>
+<td><strong>Lista</strong></td>
+<td><code>[255, 0, 128]</code></td>
+<td><code>array[3]</code></td>
+<td>Varios valores en orden</td>
+</tr>
+<tr>
+<td><strong>Buffer</strong></td>
+<td><code>48 6f 6c 61</code></td>
+<td><code>buffer[4]</code></td>
+<td>Datos en bruto: archivos, imágenes, puerto serie</td>
+</tr>
+</tbody>
+</table></div>
+<p>El número entre corchetes es la longitud: <code>string[2]</code> es un texto de 2 letras, y <code>array[3]</code>, una lista de 3 valores.</p>
+<h3 id="sacar-un-dato-de-dentro">Sacar un dato de dentro</h3>
+<ul>
+<li><strong>De un objeto</strong>, por su nombre: <code>msg.payload.temp</code> vale <code>24</code>.</li>
+<li><strong>De una lista</strong>, por su posición, empezando por 0: <code>msg.payload[0]</code> vale <code>255</code>.</li>
+<li><strong>De un objeto dentro de otro</strong>, encadenando: <code>msg.payload.salon.temp</code>.</li>
+</ul>
+<p>Si pides algo que no existe, sale <code>undefined</code>: «no definido».</p>
+<blockquote>
+<p><strong>Un truco:</strong> en el panel de depuración, pasa el ratón por encima de un dato y pulsa <strong>Copy path</strong>. Node-RED te da escrito el camino para llegar a él.</p>
+</blockquote>
+<h3 id="el-error-más-común-json-que-parece-un-objeto">El error más común: JSON que parece un objeto</h3>
+<p>Estos dos datos se ven casi iguales, pero no lo son:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Texto JSON</th>
+<th>Objeto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Cómo es</td>
+<td><code>'{&quot;temp&quot;:24}'</code></td>
+<td><code>{&quot;temp&quot;: 24}</code></td>
+</tr>
+<tr>
+<td>En <strong>debug</strong></td>
+<td><code>string[11]</code></td>
+<td><code>object</code></td>
+</tr>
+<tr>
+<td><code>msg.payload.temp</code></td>
+<td><code>undefined</code></td>
+<td><code>24</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Por la red solo viajan textos. El nodo <strong>json</strong> convierte el texto en objeto, y también al revés.</p>
+<style>.conv{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:16px}.tres{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.8fr) minmax(0,1fr);gap:12px;align-items:stretch}.tres>div{border:3px solid #7a9cc6;border-radius:12px;padding:12px 14px;min-height:112px}.tres>div:nth-child(2){border-color:#d9a400;background:#fdf6df}.tres>div:nth-child(3){border-color:#5b9a5b;background:#eef6ee}.tres>div.mal{border-color:#b3261e;background:#fde8e6}.tres small{display:block;color:#4a5d7c;font-size:15px}.tres b{display:block;font-size:19px;color:#0b3f8c;margin:2px 0 6px}.tres code{background:none;padding:0;overflow-wrap:anywhere;font-size:16px}@media(max-width:620px){.conv,.tres{grid-template-columns:minmax(0,1fr)}.tres>div{min-height:0}}</style>
+<section class="juego" id="convertidor"><h2>¿En qué se convierte?</h2><p>Elige el dato que entra y el nodo por el que pasa. Intenta adivinar la salida antes de cambiarlo.</p>
+<div class="conv"><div><label for="td">Entra este dato</label><select id="td"></select></div><div><label for="tn">Pasa por</label><select id="tn"></select></div></div>
+<div class="tres"><div><small>Entra</small><b id="t1"></b><code id="v1t"></code></div><div><small>Nodo</small><b id="t2"></b><code id="v2t"></code></div><div id="c3"><small>Sale</small><b id="t3"></b><code id="v3t"></code></div></div><p class="sale" id="tx" style="margin-top:14px" aria-live="polite"></p></section>
+<script>{
+const $=i=>document.getElementById(i),D=[['El texto {"temp":24}','{"temp":24}'],['El objeto {"temp":24}',{temp:24}],['El texto "24"','24'],['El número 24',24],['El texto "24,5"','24,5'],['El texto "Hola"','Hola'],['La lista [255, 0, 128]',[255,0,128]],['El booleano true',true]];
+const obj=p=>p!==null&&typeof p==='object',tipo=p=>Array.isArray(p)?`array[${p.length}]`:typeof p==='string'?`string[${p.length}]`:obj(p)?'object':typeof p,val=p=>p===undefined?'undefined':Number.isNaN(p)?'NaN':typeof p==='string'&&p.includes('"')?`'${p}'`:JSON.stringify(p);
+const N=[
+['json','json','convierte',p=>{if(typeof p!=='string')return[JSON.stringify(p),'No era un texto, así que el nodo hace lo contrario: lo convierte en texto JSON.'];try{const r=JSON.parse(p);return[r,obj(r)?'El texto se ha convertido en un objeto. Ahora sí puedes pedir msg.payload.temp.':'El texto era JSON válido y se ha convertido en su valor.']}catch{return[null,'El texto no es JSON válido. El nodo da un error y el mensaje no sigue.',1]}}],
+['function: Number()','function','msg.payload = Number(msg.payload)',p=>{const r=Number(p);return[r,Number.isNaN(r)?typeof p==='string'&&p.includes(',')?'NaN significa «no es un número». La coma decimal no vale: hay que usar punto. Prueba con msg.payload.replace(",", ".")':'NaN significa «no es un número». Ese dato no se puede convertir.':typeof p==='number'?'Ya era un número: se queda igual.':'Ya es un número y se pueden hacer cuentas con él.']}],
+['function: sumar 1','function','msg.payload = msg.payload + 1',p=>{const r=p+1;return[r,typeof p==='number'?'Con un número, suma.':typeof p==='string'?'Con un texto, no suma: pega el 1 al final. Conviértelo antes con Number().':typeof p==='boolean'?'true vale 1, así que da 2. Mejor no hacer cuentas con booleanos.':'Lo pasa todo a texto y pega el 1. Casi nunca es lo que quieres.']}],
+['change: pedir temp','change','msg.payload = msg.payload.temp',p=>{const r=p.temp;return[r,r!==undefined?'Del objeto se saca solo ese dato, que es un número.':typeof p==='string'&&p[0]==='{'?'Parece un objeto, pero es un texto. Pasa antes por el nodo json.':'Ahí dentro no hay ningún dato que se llame temp.',r===undefined?2:0]}],
+['split','split','separa una lista',p=>Array.isArray(p)?[p[0],`Salen ${p.length} mensajes, uno por cada valor: ${p.join(', ')}. Aquí ves el primero.`]:obj(p)?[Object.values(p)[0],'Sale un mensaje por cada dato del objeto. El nombre va en msg.parts.key.']:typeof p==='string'?[p,'Separa los textos por líneas. Como solo hay una, sale igual.']:[p,'No hay nada que separar: pasa igual.']],
+['function: devolver el payload','function','return msg.payload',p=>typeof p==='object'&&!Array.isArray(p)?[undefined,'El objeto se toma como si fuera el mensaje entero, y se pierde el payload. Escribe siempre return msg.',2]:Array.isArray(p)?[null,'Node-RED entiende que son mensajes para varias salidas, y los números no son mensajes. Escribe siempre return msg.',1]:[null,'Da un error: una función tiene que devolver un mensaje, no un dato suelto. Escribe siempre return msg.',1]]];
+$('td').innerHTML=D.map((d,i)=>`<option value="${i}">${d[0]}</option>`).join('');$('tn').innerHTML=N.map((n,i)=>`<option value="${i}">${n[0]}</option>`).join('');
+function ver(){const d=D[$('td').value][1],n=N[$('tn').value],[r,t,m]=n[3](d);$('t1').textContent=tipo(d);$('v1t').textContent=val(d);$('t2').textContent=n[1];$('v2t').textContent=n[2];$('c3').className=m===1?'mal':'';$('t3').textContent=m===1?'error':tipo(r);$('v3t').textContent=m===1?'no sale ningún mensaje':val(r);$('tx').textContent=t}
+$('td').onchange=$('tn').onchange=ver;ver();
+}</script>
+
+<h3 id="qué-entrega-cada-nodo">Qué entrega cada nodo</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Nodo</th>
+<th>Tipo que sale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>inject</strong></td>
+<td>El que elijas. El <em>timestamp</em> es un número muy largo: los milisegundos desde 1970</td>
+</tr>
+<tr>
+<td><strong>mqtt in</strong>, en automático</td>
+<td><code>24.5</code> llega como número, <code>ON</code> como texto y <code>{&quot;temp&quot;:24}</code> como objeto</td>
+</tr>
+<tr>
+<td><strong>mqtt in</strong>, con salida <em>a String</em></td>
+<td>Siempre texto</td>
+</tr>
+<tr>
+<td><strong>http request</strong></td>
+<td>Texto, salvo que en <strong>Return</strong> elijas <em>a parsed JSON object</em></td>
+</tr>
+<tr>
+<td><strong>json</strong></td>
+<td>Objeto si entra un texto; texto si entra un objeto</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="convertir-de-un-tipo-a-otro">Convertir de un tipo a otro</h3>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>De</th>
+<th>A</th>
+<th>Cómo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Texto JSON</td>
+<td>Objeto</td>
+<td>Nodo <strong>json</strong></td>
+</tr>
+<tr>
+<td>Objeto</td>
+<td>Texto JSON</td>
+<td>Nodo <strong>json</strong></td>
+</tr>
+<tr>
+<td>Texto <code>&quot;24.5&quot;</code></td>
+<td>Número</td>
+<td><code>msg.payload = Number(msg.payload);</code></td>
+</tr>
+<tr>
+<td>Texto <code>&quot;24,5&quot;</code></td>
+<td>Número</td>
+<td><code>msg.payload = Number(msg.payload.replace(&quot;,&quot;, &quot;.&quot;));</code></td>
+</tr>
+<tr>
+<td>Número</td>
+<td>Texto</td>
+<td><code>msg.payload = String(msg.payload);</code></td>
+</tr>
+<tr>
+<td><code>&quot;ON&quot;</code> u <code>&quot;OFF&quot;</code></td>
+<td>Booleano</td>
+<td><code>msg.payload = msg.payload === &quot;ON&quot;;</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Las órdenes en código van dentro de un nodo <strong>function</strong>, que termina siempre con <code>return msg;</code>.</p>
+<blockquote>
+<p>No escribas <code>return msg.payload;</code>. Un nodo tiene que entregar el mensaje entero, no solo el dato.</p>
+</blockquote>
+<h3 id="el-resto-del-mensaje">El resto del mensaje</h3>
+<p>El payload no viaja solo. Junto a él van otros datos, que se conservan al pasar de nodo en nodo mientras no los borres:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Dato</th>
+<th>Qué lleva</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>msg.topic</code></td>
+<td>El tema. Con MQTT, el topic por el que ha llegado</td>
+</tr>
+<tr>
+<td><code>msg.statusCode</code></td>
+<td>El código HTTP de la respuesta: 200, 404…</td>
+</tr>
+<tr>
+<td><code>msg._msgid</code></td>
+<td>Un identificador que pone Node-RED</td>
+</tr>
+</tbody>
+</table></div>
+<p>Puedes añadir los tuyos, como <code>msg.habitacion = &quot;salon&quot;;</code>. Para verlos todos, pon el nodo <strong>debug</strong> en <em>complete msg object</em>.</p>
+<h3 id="ejercicios-de-tipos">Ejercicios de tipos</h3>
+<ol>
+<li>En <strong>debug</strong> aparece <code>string[4]</code> con el valor <code>&quot;24.5&quot;</code>. ¿Qué da <code>msg.payload + 1</code>?</li>
+<li>Un sensor envía <code>{&quot;temp&quot;:21,&quot;hum&quot;:55}</code> y <code>msg.payload.hum</code> sale <code>undefined</code>. ¿Qué ha pasado?</li>
+<li>De la lista <code>[255, 0, 128]</code>, ¿qué es <code>msg.payload[2]</code>?</li>
+<li>Una centralita antigua envía <code>&quot;19,8&quot;</code>. ¿Cómo lo comparas con 20?</li>
+</ol>
+<details>
+<summary><strong>Soluciones</strong></summary>
+<ol>
+<li>El texto <code>&quot;24.51&quot;</code>. Al ser texto, pega el 1 al final.</li>
+<li>Ha llegado como texto. Falta un nodo <strong>json</strong>, o elegir la salida en automático en <strong>mqtt in</strong>.</li>
+<li><code>128</code>, el tercero, porque se empieza a contar en 0.</li>
+<li>Se cambia la coma por un punto y se convierte: <code>Number(msg.payload.replace(&quot;,&quot;, &quot;.&quot;))</code>. Después, un nodo <strong>switch</strong>.</li>
+</ol>
+</details>
 <h2 id="los-nodos-que-más-se-usan">Los nodos que más se usan</h2>
 <div class="tabla"><table>
 <thead>
