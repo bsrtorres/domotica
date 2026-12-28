@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="extra.css">
 </head>
 <body>
-<header class="cab"><nav class="nav"><a href="index.html#mqtt">Inicio</a><a href="mqtt.html" aria-current=page>MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html">Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html">Test</a></nav><h1>MQTT</h1><p>El sistema de avisos que une los ESP32, ESPHome, Node-RED y Home Assistant.</p></header>
+<header class="cab"><nav class="nav"><a href="index.html#mqtt">← Volver</a><a href="mqtt.html" aria-current=page>MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html">Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html">Test</a></nav><h1>MQTT</h1><p>El sistema de avisos que une los ESP32, ESPHome, Node-RED y Home Assistant.</p></header>
 <style>.subs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:14px}.sub{border:3px solid #c5d3e6;border-radius:12px;padding:12px}.sub.si{border-color:#8b5fbf;background:#f3edfa}.sub h3{font:600 23px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 8px}.sub output{display:block;margin-top:10px;min-height:3em;font-size:16px;overflow-wrap:anywhere}.pub{display:grid;gap:10px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end}@media(max-width:620px){.pub{grid-template-columns:minmax(0,1fr)}}</style>
 <section class="juego"><h2>Un broker para jugar</h2><p>Publica un mensaje y mira quién lo recibe. Cambia los filtros de los tres suscriptores y prueba los comodines <code>+</code> y <code>#</code>.</p>
 <div class="pub"><div><label for="top">Topic</label><input id="top" type="text" list="tl" value="casa/salon/luz" autocapitalize="off" autocomplete="off"><datalist id="tl"><option>casa/salon/luz<option>casa/cocina/luz<option>casa/salon/temperatura<option>aula/puerta</datalist></div><div><label for="pay">Payload</label><input id="pay" type="text" value="ON" autocomplete="off"></div><button class="b1" id="pub">Publicar</button></div>
@@ -178,6 +178,6 @@ allow_anonymous true
 </ol>
 </details>
 </main>
-<footer class="pie">© 2026 ßenito Sánchez</footer>
+<footer class="pie"><a href="index.html#mqtt" style="color:inherit">← Volver a Domótica</a><br>© 2026 ßenito Sánchez</footer>
 </body>
 </html>

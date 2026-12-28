@@ -11,7 +11,7 @@
 <link rel="stylesheet" href="extra.css">
 </head>
 <body>
-<header class="cab"><nav class="nav"><a href="index.html#test">Inicio</a><a href="mqtt.html">MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html">Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html" aria-current=page>Test</a></nav><h1>Test por temas</h1><p>40 preguntas con explicación para comprobar lo que sabes.</p></header>
+<header class="cab"><nav class="nav"><a href="index.html#test">← Volver</a><a href="mqtt.html">MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html">Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html" aria-current=page>Test</a></nav><h1>Test por temas</h1><p>40 preguntas con explicación para comprobar lo que sabes.</p></header>
 <style>.preg{border:0;border-top:1px solid #d3deec;padding:18px 0 8px;margin:0}.preg legend{font-weight:600;font-size:19px;padding:0;float:left;width:100%;margin-bottom:10px}.preg button{clear:both;display:block;width:100%;text-align:left;margin:0 0 8px;border-color:#c5d3e6;color:#10264a;font-weight:500}.preg button.ok{background:#dff3e6;border-color:#14713b;color:#0d4a27}.preg button.no{background:#fde8e6;border-color:#b3261e;color:#7c1710}.preg button:disabled{cursor:default}.preg p{margin:4px 0 8px}.nota{position:sticky;top:0;background:#fff;padding:12px 0;font-weight:600;border-bottom:3px solid #ffd34d;z-index:1}</style>
 <section class="juego" style="max-width:860px;margin-bottom:32px"><h2>Elige un tema</h2><p>Cinco preguntas por tema. Al contestar ves la explicación. Las respuestas no se guardan ni se envían a nadie.</p><div class="fila" id="tm"></div><div class="nota" id="nota" aria-live="polite"></div><div id="ps"></div><button class="b1" id="otra">Repetir este tema</button></section>
 <script>{
@@ -33,6 +33,6 @@ function pon(i){k=i;bien=hechas=0;document.querySelectorAll('#tm button').forEac
 $('tm').onclick=e=>{const b=e.target.closest('button');if(b)pon(+b.dataset.i)};$('otra').onclick=()=>{pon(k);$('tm').scrollIntoView({behavior:'smooth'})};
 const h=decodeURIComponent(location.hash.slice(1));pon(Math.max(0,N.indexOf(h)));
 }</script>
-<footer class="pie">© 2026 ßenito Sánchez</footer>
+<footer class="pie"><a href="index.html#test" style="color:inherit">← Volver a Domótica</a><br>© 2026 ßenito Sánchez</footer>
 </body>
 </html>

@@ -3,170 +3,121 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Automatismos con contactores</title>
-<style>*,*::before,*::after{box-sizing:border-box}html{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<title>Automatismos con contactores · Domótica</title>
+<meta name="description" content="Contactores: símbolos, esquemas simulables, álgebra de contactos, De Morgan y ejercicios resueltos.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
 <style>
-:root{
-  --bg:#EDF0F3;--paper:#FBFCFD;--ink:#18212C;--muted:#586473;--rule:#C9D2DB;--grid:#E2E8EE;
-  --accent:#1D5AA6;--live:#D2461C;--neu:#2D6FC4;--coil:#F0B429;--lamp:#FFD43B;
-  --stop:#C4302B;--go:#2A8740;--code:#E3E9EF;--chip:#DAE1E8;
-  --display:"Barlow Semi Condensed","Arial Narrow",sans-serif;
-  --sans:"Source Sans 3","Segoe UI",system-ui,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
-}
-
-body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
-.wrap{max-width:880px;margin:0 auto;padding-inline:20px;padding-block:28px 90px}
-h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
-h2{font-size:31px;font-weight:700;margin-top:64px;margin-bottom:14px;display:flex;gap:12px;align-items:baseline}
-h2 .n{font:600 16px var(--mono);color:var(--accent)}
-h3{font-size:22px;font-weight:600;margin-top:36px;margin-bottom:8px}
-p,ul,ol{max-width:68ch}
-p{margin:10px 0}
-li{margin:4px 0}
-a{color:var(--accent)}
+:root{--bg:#e8eef6;--paper:#fff;--ink:#10264a;--muted:#4a5d7c;--rule:#c5d3e6;--grid:#eaf0f7;--accent:#0f5fc9;--live:#d2461c;--neu:#1557c0;--coil:#ffd34d;--lamp:#ffd43b;--stop:#c4302b;--go:#1f8a45;--code:#e8eef6;--display:"Barlow Condensed","Arial Narrow",sans-serif;--sans:"Barlow",system-ui,sans-serif;--mono:ui-monospace,Consolas,"Cascadia Mono",monospace}
+*,*::before,*::after{box-sizing:border-box}[hidden]{display:none!important}
+html{color-scheme:light;scroll-padding-top:20px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 18px/1.55 var(--sans)}
+strong,b{font-weight:600}a{color:#0b4ba3}
 code,.m{font-family:var(--mono);font-size:.88em}
-strong{font-weight:700}
-
-/* cajetín */
-.cajetin{border:2px solid var(--ink);display:grid;grid-template-columns:1fr auto;background:var(--paper)}
-.cajetin .t{padding:18px 20px;border-right:2px solid var(--ink)}
-.cajetin .t small{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.cajetin h1{font-size:46px;font-weight:700;margin-top:4px}
-.cajetin .t p{margin:8px 0 0;color:var(--muted);font-size:16px}
-.cajetin dl{margin:0;display:grid;grid-template-columns:auto auto;font-size:13px;min-width:250px}
-.cajetin dt,.cajetin dd{margin:0;padding:6px 12px;border-bottom:1px solid var(--rule)}
-.cajetin dt{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-right:1px solid var(--rule)}
-.cajetin dl>*:nth-last-child(-n+2){border-bottom:0}
-@media (max-width:640px){.cajetin{grid-template-columns:1fr}.cajetin .t{border-right:0;border-bottom:2px solid var(--ink)}.cajetin h1{font-size:36px}}
-
-.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;padding:0;list-style:none;font-size:15px}
-.toc a{text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
-.toc a:hover{border-color:var(--accent)}
-.toc span{font-family:var(--mono);color:var(--accent);font-size:13px;margin-right:4px}
-
-/* ecuaciones */
-.eq{font:500 18px/1.9 var(--mono);background:var(--code);padding:12px 18px;border-radius:4px;overflow-x:auto;white-space:nowrap;margin:14px 0}
-.eq .c{color:var(--muted);font:italic 14px var(--sans);margin-left:14px}
-.eq.big{font-size:22px;text-align:center;padding:22px}
-.ov{display:inline-block;border-top:1.6px solid currentColor;padding-top:1px;line-height:1.2}
+.cab{background:linear-gradient(#0d479c,#0a3a82);color:#fff;padding:18px clamp(16px,4vw,56px) 200px}
+.cab a{color:#fff}.nav{display:flex;flex-wrap:wrap;gap:6px 22px;font-weight:600}
+.cab h1{font:600 clamp(42px,6.4vw,76px)/.95 var(--display);margin:22px 0 10px}
+.cab p{margin:0;max-width:40em;font-size:19px}
+/* contactor por dentro */
+.portada{max-width:1180px;margin:-170px auto 0;padding:0 clamp(12px,3vw,32px)}
+.portada>div{background:#fff;border-radius:16px;padding:clamp(14px,2.5vw,28px);box-shadow:0 8px 30px rgba(16,38,74,.16)}
+.portada h2{margin:0;font-size:34px}
+.guia{background:#10264a;color:#fff;border-radius:10px;padding:14px 18px;margin:14px 0;min-height:84px;display:grid;align-items:center;font-size:18.5px;line-height:1.4}
+.portada .ladder{margin:0}.portada .marco{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:16px;align-items:stretch}
+.portada .sheet{display:grid;place-items:center}.portada .sv svg{max-width:100%;height:auto}
+.dentro{border:1px solid var(--rule);border-radius:12px;background:#f7f9fc;padding:6px}
+.dentro svg{display:block;width:100%;max-width:520px;margin:auto}
+/* cuerpo */
+.cuerpo{max-width:1180px;margin:0 auto;padding:36px clamp(16px,3vw,32px) 40px;display:grid;grid-template-columns:210px minmax(0,1fr);gap:40px}
+.toc{position:sticky;top:16px;align-self:start;list-style:none;margin:0;padding:0;font-weight:600}
+.toc a{display:block;text-decoration:none;color:var(--muted);padding:8px 12px;border-radius:8px;line-height:1.25}
+.toc a:hover{background:#fff}.toc a.aqui{background:var(--accent);color:#fff}
+h2,h3{font-family:var(--display);font-weight:600;color:#0b3f8c;line-height:1.08;text-wrap:balance}
+h2{font-size:42px;margin:64px 0 14px}.wrap>p:first-child+h2{margin-top:32px}
+h3{font-size:28px;margin:36px 0 8px}
+p{margin:12px 0}li{margin:6px 0}ul,ol{padding-left:22px}
+.eq{font:500 19px/2 var(--mono);background:#fff;border-radius:12px;padding:14px 20px;overflow-x:auto;white-space:nowrap;margin:16px 0}
+.eq .c{color:var(--muted);font:400 16px var(--sans);margin-left:14px}
+.eq.big{font-size:clamp(17px,2.4vw,25px);text-align:center;padding:24px 14px}
+.box .eq{background:var(--code)}
+.ov{display:inline-block;border-top:2px solid currentColor;padding-top:1px;line-height:1.2}
 .pp{color:var(--accent);font-weight:600}
-
-/* cajas */
-.box{border:1px solid var(--rule);background:var(--paper);padding:14px 18px;margin:18px 0;border-radius:4px}
-.box .lab{font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);display:block;margin-bottom:4px}
+.c-det{color:#b3261e}.c-mar{color:#146c35}.c-man{color:#0b4ba3}
+.box{background:#fff;border-radius:14px;padding:18px 22px;margin:20px 0}
+.box .lab{display:block;font:600 24px/1.1 var(--display);color:#0b3f8c;margin-bottom:8px}
 .box p:first-of-type{margin-top:0}.box>*:last-child{margin-bottom:0}
-
-/* tablas */
-.tw{overflow-x:auto;margin:14px 0}
-table{border-collapse:collapse;font-size:15px;min-width:100%}
-th,td{border-bottom:1px solid var(--rule);padding:6px 12px;text-align:left;vertical-align:top}
-th{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.box.aviso{background:#fff5d6}.box.final{background:#10264a;color:#fff}.box.final .lab{color:#ffd34d}
+.tw{overflow-x:auto;margin:16px 0;background:#fff;border-radius:14px;padding:4px 8px}
+table{border-collapse:collapse;font-size:17px;width:100%}
+th,td{border-bottom:1px solid #dbe4f0;padding:9px 12px;text-align:left;vertical-align:top}
+tr:last-child td{border-bottom:0}th{color:#0b3f8c;font-weight:600;border-bottom:2px solid var(--rule)}
 td.b,th.b{text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums}
-td.hi{font-weight:700;color:var(--accent)}
-tr.sep td{border-bottom:2px solid var(--ink)}
-
+td.hi{font-weight:700;background:#e4eefb;color:#0b4ba3}
 /* símbolos */
-.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:16px 0}
-.sym-card{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:8px 12px 12px}
-.sym-card svg{display:block;margin:0 auto}
-.sym-card b{display:block;font-size:15px;line-height:1.3}
-.sym-card span{display:block;font-size:13.5px;color:var(--muted);line-height:1.35;margin-top:2px}
-
+.symgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:18px 0}
+.sym-card{font:inherit;color:inherit;text-align:left;background:#fff;border:2px solid transparent;border-radius:14px;padding:12px 16px 14px;cursor:pointer}
+.sym-card:hover{border-color:var(--rule)}.sym-card[aria-pressed=true]{border-color:var(--live);background:#fff8f5}
+.sym-card svg{display:block;width:100%;height:132px}
+.sym-card b{display:block;font-size:18px;line-height:1.25}.sym-card span{display:block;font-size:16px;color:var(--muted);line-height:1.35;margin-top:3px}
+.sym-card em{display:block;font-style:normal;font-weight:600;font-size:15.5px;color:var(--accent);margin-top:6px}.sym-card[aria-pressed=true] em{color:#a5330f}
 /* esquemas */
-figure.ladder{margin:22px 0 30px}
-.sheet{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border:1px solid var(--rule);border-radius:4px;overflow-x:auto}
+figure.ladder{margin:22px 0 32px;background:#fff;border-radius:16px;padding:14px}
+.sheet{background:#fff linear-gradient(var(--grid) 1px,transparent 1px);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:24px 24px;border:1px solid var(--rule);border-radius:12px;overflow-x:auto}
 .sv svg{display:block;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.wires line{stroke:var(--ink);stroke-width:1.7;stroke-linecap:round}
-.wires.on line{stroke:var(--live);stroke-width:2.9}
-.rail{stroke-width:3.2;stroke-linecap:round}.rail.l{stroke:var(--live)}.rail.n{stroke:var(--neu)}
-.dash{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3}
-.sy{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
-.coil{fill:var(--paper);stroke:var(--ink);stroke-width:1.7}.coil.on{fill:var(--coil)}
-.lamp{fill:var(--paper);stroke:var(--ink);stroke-width:1.7}.lamp.on{fill:var(--lamp);filter:drop-shadow(0 0 5px var(--lamp))}
+.wires line{stroke:var(--ink);stroke-width:1.7;stroke-linecap:round}.wires.on line{stroke:var(--live);stroke-width:3}
+.rail{stroke-width:3.4;stroke-linecap:round}.rail.l{stroke:var(--live)}.rail.n{stroke:var(--neu)}
+.dash{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3}.sy{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.coil{fill:#fff;stroke:var(--ink);stroke-width:1.7}.coil.on{fill:var(--coil)}
+.lamp{fill:#fff;stroke:var(--ink);stroke-width:1.7}.lamp.on{fill:var(--lamp);filter:drop-shadow(0 0 5px var(--lamp))}
 .dots circle{fill:var(--ink)}.dots circle.on{fill:var(--live)}
-text.dev{font:700 12.5px var(--sans);fill:var(--ink)}
-text.big{font-size:14px}
-text.note{font:italic 11px var(--sans);fill:var(--muted)}
-text.term{font:10px var(--mono);fill:var(--muted)}
-text.colnum{font:600 11px var(--mono);fill:var(--muted);text-anchor:middle}
-text.rl{font:700 13px var(--mono)}text.rl.l{fill:var(--live)}text.rl.n{fill:var(--neu)}
-text.xref{font:9.5px var(--mono);fill:var(--muted)}
-.hit{fill:transparent;cursor:pointer}
-.hit:hover{fill:color-mix(in srgb,var(--accent) 12%,transparent)}
-
-.panel{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 2px 0}
-.pbs,.outs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.pb{font:600 14px var(--sans);display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:999px;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-.pb b{font-family:var(--mono);font-size:13px}
-.pb .led{width:15px;height:15px;border-radius:50%;background:var(--muted);box-shadow:inset 0 -2px 0 rgba(0,0,0,.28);flex:none}
-.pb.red .led{background:var(--stop)}.pb.green .led{background:var(--go)}
-.pb.toggle .led,.pb.sensor .led{background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--muted)}
-.pb.toggle.act .led,.pb.sensor.act .led{background:var(--live);box-shadow:none}
-.pb.act{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--paper));transform:translateY(1px)}
-.pb.sensor{cursor:default;border-style:dashed}
-.pb:focus-visible,.ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.chip{font:600 13px var(--mono);padding:4px 10px;border-radius:4px;background:var(--chip);color:var(--ink)}
-.chip.on{background:var(--coil);color:#241a00}
-.tools{display:flex;gap:14px;align-items:center;margin-left:auto;font-size:14px;color:var(--muted)}
-.tools label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
-.ghost{font:600 13px var(--sans);background:none;border:1px solid var(--rule);color:var(--ink);padding:4px 10px;border-radius:4px;cursor:pointer}
-.status{width:100%;font-size:14px;color:var(--muted);display:flex;gap:10px;align-items:center}
-.door{width:200px;max-width:50%;height:10px;background:var(--chip);border-radius:2px;overflow:hidden}
-.door span{display:block;height:100%;background:var(--accent)}
-figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:72ch}
-
-details{border:1px solid var(--rule);border-radius:4px;background:var(--paper);padding:10px 16px;margin:10px 0 16px}
-summary{cursor:pointer;font-weight:600;color:var(--accent)}
-details[open] summary{margin-bottom:6px}
-.ex{margin-top:26px}
-.ex h3{margin-top:0}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-@media (max-width:700px){.two{grid-template-columns:1fr}}
-.steps{counter-reset:s;list-style:none;padding:0}
-.steps li{counter-increment:s;padding-left:38px;position:relative;margin:10px 0}
-.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font:600 13px/23px var(--mono);text-align:center}
-@media (prefers-reduced-motion:reduce){.pb.act{transform:none}}
+text.dev{font:600 14px var(--sans);fill:var(--ink)}text.big{font-size:15px}
+text.note{font:400 12px var(--sans);fill:var(--muted)}text.term{font:10.5px var(--mono);fill:var(--muted)}
+text.colnum{font:600 13px var(--sans);fill:var(--muted);text-anchor:middle}
+text.rl{font:600 16px var(--sans)}text.rl.l{fill:var(--live)}text.rl.n{fill:var(--neu)}text.xref{font:11px var(--mono);fill:var(--muted)}
+.hit{fill:transparent;cursor:pointer}.hit:hover{fill:rgba(15,95,201,.13)}
+.desliza{display:none;margin:6px 2px 0;font-size:15px;color:var(--muted)}
+.mandos{display:flex;gap:20px;align-items:center;padding:16px 4px 0}.izq{flex:1 1 0;display:grid;gap:16px}
+.pbs{display:flex;flex-wrap:wrap;gap:12px 18px}
+.pb{font:600 16px/1.2 var(--sans);width:86px;display:grid;justify-items:center;gap:7px;background:none;border:0;padding:0;color:var(--ink);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;text-align:center;align-content:start}
+.pb .led{position:relative;width:62px;height:62px;border-radius:50%;background:radial-gradient(circle at 50% 38%,#eef2f7,#aab8c9);box-shadow:0 2px 5px rgba(16,38,74,.35);display:block}
+.pb .led::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#7d8ca1;box-shadow:0 5px 0 rgba(0,0,0,.28);transform:translateY(-3px);transition:transform .07s,box-shadow .07s}
+.pb.red .led::after{background:var(--stop)}.pb.green .led::after{background:var(--go)}
+.pb.push.act .led::after{transform:translateY(2px);box-shadow:0 0 0 rgba(0,0,0,.28);filter:brightness(1.18)}
+.pb.toggle .led::after{inset:9px 24px;border-radius:7px;background:#10264a;box-shadow:none;transform:rotate(-38deg);transition:transform .15s}
+.pb.toggle.act .led::after{transform:rotate(38deg);background:var(--live)}
+.pb.sensor{cursor:default}.pb.sensor .led{width:62px;height:62px;background:none;box-shadow:none}.pb.sensor .led::after{inset:17px;background:#c5d3e6;box-shadow:0 0 0 4px #e8eef6;transform:none}.pb.sensor.act .led::after{background:var(--live);box-shadow:0 0 0 5px #fbd9cc}
+.pb b{font-size:19px;display:block}.pb i{font-style:normal;font-weight:400;font-size:15.5px;color:var(--muted);display:block}
+.pb:focus-visible .led{outline:4px solid #e0a500;outline-offset:3px}.pb:focus-visible{outline:none}
+.outs{display:flex;flex-wrap:wrap;gap:8px}.chip{font:600 17px var(--mono);padding:6px 12px;border-radius:8px;background:#e8eef6}.chip.on{background:var(--coil)}
+.tools{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-size:16px;margin-top:12px;padding:12px 4px 0;border-top:1px solid #dbe4f0}
+.tools label{display:inline-flex;gap:8px;align-items:center;cursor:pointer;min-height:44px}.tools input{width:20px;height:20px}
+.ghost{font:600 16px var(--sans);background:#fff;border:2px solid var(--rule);color:#0b4ba3;padding:8px 16px;min-height:44px;border-radius:10px;cursor:pointer;margin-left:auto}.ghost:hover{border-color:var(--accent)}
+a:focus-visible,.ghost:focus-visible,summary:focus-visible,.sym-card:focus-visible{outline:4px solid #e0a500;outline-offset:2px}
+.escena{flex:0 0 250px}.escena svg{display:block;width:100%}
+figcaption{font-size:16px;color:var(--muted);margin:10px 4px 0}
+details{background:#fff;border-radius:14px;padding:14px 20px;margin:12px 0 18px}summary{cursor:pointer;font-weight:600;color:#0b4ba3;min-height:28px}
+details .eq{background:var(--code)}details figure.ladder{padding:0}
+.ex{margin-top:40px}.ex h3{margin-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two .box{margin:12px 0}
+.steps{counter-reset:s;list-style:none;padding:0}.steps li{counter-increment:s;padding-left:54px;position:relative;margin:14px 0;min-height:38px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:-3px;width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;font:600 20px/38px var(--sans);text-align:center}
+.gira{animation:gira .8s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes gira{to{transform:rotate(360deg)}}
+.corre{animation:corre 1.1s linear infinite}@keyframes corre{to{stroke-dashoffset:-44}}
+.pie{text-align:center;padding:12px 16px 26px;font-size:16px;color:var(--muted)}
+@media(max-width:960px){.cuerpo{grid-template-columns:minmax(0,1fr);gap:20px;padding-top:24px}.toc{position:static;display:flex;flex-wrap:wrap;gap:6px}.toc a{background:#fff;padding:8px 12px}}
+@media(max-width:760px){.portada .marco,.two{grid-template-columns:minmax(0,1fr)}.symgrid{grid-template-columns:repeat(2,minmax(0,1fr))}h2{font-size:36px;margin-top:48px}.sym-card{padding:10px 12px}.desliza{display:block}.mandos{flex-direction:column;align-items:stretch}.escena{flex:none;width:100%;max-width:290px;margin:0 auto}.portada .ladder{display:flex;flex-direction:column}.portada .marco{display:contents}.portada .dentro{order:1}.portada .mandos{order:2}.portada .tools{order:3}.portada .sheet{order:4;margin-top:14px}figure.ladder{padding:10px}.tw table{min-width:520px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.gira,.corre{animation:none}.pb .led::after{transition:none}}
 </style>
 </head>
 <body>
-
-<div class="wrap">
-
-<header class="cajetin">
-  <div class="t">
-    <small>Apuntes · Automatismos eléctricos</small>
-    <h1>Automatismos con contactores</h1>
-    <p>Esquemas desarrollados verticales, álgebra de contactos, leyes de De Morgan y la ecuación de mando del contactor.</p>
-  </div>
-  <dl>
-    <dt>Norma</dt><dd>UNE-EN 60617 / IEC 61082</dd>
-    <dt>Esquema</dt><dd>Desarrollado vertical</dd>
-    <dt>Tensión mando</dt><dd>230 V c.a. (L–N)</dd>
-    <dt>Curso</dt><dd>2026-27</dd>
-  </dl>
-</header>
-
-<ul class="toc">
-  <li><a href="#simbolos"><span>1</span>Elementos y símbolos</a></li>
-  <li><a href="#vertical"><span>2</span>El esquema vertical</a></li>
-  <li><a href="#algebra"><span>3</span>Álgebra de contactos</a></li>
-  <li><a href="#morgan"><span>4</span>Leyes de De Morgan</a></li>
-  <li><a href="#formula"><span>5</span>La ecuación del contactor</a></li>
-  <li><a href="#ejemplos"><span>6</span>Ejemplos</a></li>
-  <li><a href="#ejercicios"><span>7</span>Ejercicios</a></li>
-  <li><a href="#resumen"><span>8</span>Resumen</a></li>
-</ul>
-
-<div class="box" style="margin-top:26px">
-  <span class="lab">Cómo usar los esquemas</span>
-  <p>Todos los esquemas son simulables: pulsa los botones de debajo (o directamente sobre el pulsador en el dibujo). Los conductores que quedan con tensión (a potencial de fase L) se dibujan en <strong style="color:var(--live)">naranja</strong>; las bobinas con tensión se rellenan en amarillo. Activa <em>Retener pulsadores</em> si quieres mantener varios pulsados a la vez.</p>
-</div>
-
-<!-- 1 -->
-<h2 id="simbolos"><span class="n">1</span>Elementos y símbolos</h2>
+<header class="cab"><nav class="nav"><a href="index.html#logo">← Volver a Domótica</a><a href="logo.html">Apuntes LOGO!</a><a href="logo-marcha-paro.html">Marcha-paro</a><a href="grafcet-animaciones.html">Máquinas GRAFCET</a></nav>
+<h1>Automatismos con contactores</h1><p>Esquemas verticales que funcionan, álgebra de contactos, leyes de De Morgan y la ecuación del contactor.</p></header>
+<section class="portada"><div><h2>Un contactor por dentro</h2><p class="guia" id="guia" aria-live="polite"></p><figure class="ladder" id="f-hero" style="padding:0"></figure></div></section>
+<div class="cuerpo">
+<nav class="toc" aria-label="Apartados"><a href="#simbolos">Elementos y símbolos</a><a href="#vertical">El esquema vertical</a><a href="#algebra">Álgebra de contactos</a><a href="#morgan">Leyes de De Morgan</a><a href="#formula">La ecuación del contactor</a><a href="#ejemplos">Ejemplos</a><a href="#ejercicios">Ejercicios</a><a href="#resumen">Resumen</a></nav>
+<main class="wrap">
+<p style="margin-top:0"><strong>Todos los esquemas funcionan.</strong> Pulsa los botones, o el propio pulsador en el dibujo. Los cables con tensión de fase se ven en <strong style="color:#b63a14">naranja</strong> y las bobinas con tensión, en amarillo. Marca <em>Retener pulsadores</em> para mantener varios pulsados. Tensión de mando: 230 V c.a. Símbolos según UNE-EN 60617 y esquemas según IEC 61082.</p>
+<h2 id="simbolos">Elementos y símbolos</h2>
 <p>Un <strong>contactor</strong> es un interruptor accionado por electroimán. Cuando su <strong>bobina</strong> (bornes A1–A2) recibe tensión, todos sus contactos cambian de estado a la vez: los principales cierran el circuito de potencia del motor y los <strong>auxiliares</strong> se usan en el circuito de mando.</p>
 <ul>
   <li><strong>Contacto NO</strong> (normalmente abierto, del inglés <em>normally open</em>): abierto en reposo, se cierra al accionarlo.</li>
@@ -174,6 +125,7 @@ details[open] summary{margin-bottom:6px}
 </ul>
 <p>“Reposo” significa <em>sin accionar</em>: pulsador sin pulsar, bobina sin tensión, térmico sin disparar. <strong>Los esquemas siempre se dibujan en reposo.</strong></p>
 
+<p>Toca cada símbolo para accionarlo y ver cómo cambia.</p>
 <div class="symgrid" id="symgrid"></div>
 
 <div class="box">
@@ -188,7 +140,7 @@ details[open] summary{margin-bottom:6px}
 </div>
 
 <!-- 2 -->
-<h2 id="vertical"><span class="n">2</span>El esquema desarrollado vertical</h2>
+<h2 id="vertical">El esquema desarrollado vertical</h2>
 <p>En el esquema desarrollado cada circuito se dibuja como una <strong>columna</strong> entre dos líneas horizontales de alimentación. Es la forma más cómoda para leer el funcionamiento y para traducirlo a ecuaciones.</p>
 <ul>
   <li>Arriba la <strong>fase (L)</strong>, abajo el <strong>neutro (N)</strong>. La corriente “baja” por cada columna.</li>
@@ -200,7 +152,7 @@ details[open] summary{margin-bottom:6px}
 </ul>
 
 <!-- 3 -->
-<h2 id="algebra"><span class="n">3</span>Álgebra de contactos</h2>
+<h2 id="algebra">Álgebra de contactos</h2>
 <p>A cada aparato le asociamos una <strong>variable binaria</strong> que vale <span class="m">1</span> cuando está accionado (pulsador pulsado, térmico disparado, bobina con tensión) y <span class="m">0</span> en reposo. Así, un circuito de contactos se convierte en una expresión del álgebra de Boole:</p>
 <div class="tw"><table>
   <thead><tr><th>En el esquema</th><th>En la ecuación</th><th>Operación lógica</th></tr></thead>
@@ -216,7 +168,7 @@ details[open] summary{margin-bottom:6px}
 <figure class="ladder" id="f-alg"></figure>
 
 <!-- 4 -->
-<h2 id="morgan"><span class="n">4</span>Leyes de De Morgan</h2>
+<h2 id="morgan">Leyes de De Morgan</h2>
 <p>Permiten transformar la negación de una suma en un producto de negaciones, y al revés. Son la herramienta que convierte “lo que detiene” en contactos NC.</p>
 
 <div class="two">
@@ -254,19 +206,19 @@ details[open] summary{margin-bottom:6px}
 <figure class="ladder" id="f-m2"></figure>
 
 <!-- 5 -->
-<h2 id="formula"><span class="n">5</span>La ecuación del contactor</h2>
+<h2 id="formula">La ecuación del contactor</h2>
 <p>Casi cualquier contactor gobernado por pulsadores responde a esta estructura:</p>
-<div class="eq big">KM = <span class="ov">lo que detiene</span> · (marcha + mantenimiento)</div>
+<div class="eq big">KM = <span class="ov c-det">lo que detiene</span> · (<span class="c-mar">marcha</span> + <span class="c-man">mantenimiento</span>)</div>
 <p>O, escrita en una línea: <span class="m">KM = /(lo que detiene) · (marcha + mantenimiento)</span>.</p>
 <div class="tw"><table>
   <thead><tr><th>Término</th><th>Qué incluye</th><th>Cómo se dibuja</th></tr></thead>
   <tbody>
-    <tr><td><strong>Lo que detiene</strong></td><td>Todas las condiciones que deben desconectar el contactor o impedir que conecte, unidas con <span class="m">+</span> (basta una): pulsadores de paro, relé térmico, finales de carrera, seta de emergencia, enclavamientos con otros contactores, condiciones previas no cumplidas…</td><td>Aplicando De Morgan: cada condición es un <strong>NC en serie</strong> (o un NO en serie si la condición ya estaba negada).</td></tr>
-    <tr><td><strong>Marcha</strong></td><td>Todas las órdenes de puesta en marcha, unidas con <span class="m">+</span>: pulsadores de marcha, sensores, contactos de otros aparatos…</td><td>Contactos <strong>NO en paralelo</strong>.</td></tr>
-    <tr><td><strong>Mantenimiento</strong></td><td>El propio contactor: <span class="m">KM</span>. Recuerda la orden de marcha cuando se suelta el pulsador (<em>autoenclavamiento</em> o <em>realimentación</em>).</td><td>Contacto <strong>NO de KM (13–14)</strong> en paralelo con la marcha.</td></tr>
+    <tr><td class="c-det"><strong>Lo que detiene</strong></td><td>Todas las condiciones que deben desconectar el contactor o impedir que conecte, unidas con <span class="m">+</span> (basta una): pulsadores de paro, relé térmico, finales de carrera, seta de emergencia, enclavamientos con otros contactores, condiciones previas no cumplidas…</td><td>Aplicando De Morgan: cada condición es un <strong>NC en serie</strong> (o un NO en serie si la condición ya estaba negada).</td></tr>
+    <tr><td class="c-mar"><strong>Marcha</strong></td><td>Todas las órdenes de puesta en marcha, unidas con <span class="m">+</span>: pulsadores de marcha, sensores, contactos de otros aparatos…</td><td>Contactos <strong>NO en paralelo</strong>.</td></tr>
+    <tr><td class="c-man"><strong>Mantenimiento</strong></td><td>El propio contactor: <span class="m">KM</span>. Recuerda la orden de marcha cuando se suelta el pulsador (<em>autoenclavamiento</em> o <em>realimentación</em>).</td><td>Contacto <strong>NO de KM (13–14)</strong> en paralelo con la marcha.</td></tr>
   </tbody>
 </table></div>
-<div class="box">
+<div class="box aviso">
   <span class="lab">Prioridad al paro</span>
   <p>El factor <span class="m"><span class="ov">lo que detiene</span></span> multiplica a todo lo demás: si cualquier condición de paro está activa, <span class="m">KM = 0</span> aunque se esté pulsando marcha. Es la solución segura y la que exige la norma de seguridad de máquinas UNE-EN 60204-1: <em>la orden de paro prevalece sobre la de marcha</em>.</p>
 </div>
@@ -281,7 +233,7 @@ details[open] summary{margin-bottom:6px}
 </ol>
 
 <!-- 6 -->
-<h2 id="ejemplos"><span class="n">6</span>Ejemplos</h2>
+<h2 id="ejemplos">Ejemplos</h2>
 
 <div class="ex">
 <h3>Ejemplo 1 · Marcha-paro con autoenclavamiento y señalización</h3>
@@ -348,7 +300,7 @@ details[open] summary{margin-bottom:6px}
 </div>
 
 <!-- 7 -->
-<h2 id="ejercicios"><span class="n">7</span>Ejercicios propuestos</h2>
+<h2 id="ejercicios">Ejercicios propuestos</h2>
 <p>Resuelve cada uno con el método de cinco pasos antes de abrir la solución.</p>
 
 <div class="ex">
@@ -392,8 +344,8 @@ details[open] summary{margin-bottom:6px}
 </div>
 
 <!-- 8 -->
-<h2 id="resumen"><span class="n">8</span>Resumen</h2>
-<div class="box">
+<h2 id="resumen">Resumen</h2>
+<div class="box final">
   <span class="lab">Para llevar al examen</span>
   <ul>
     <li>NO = variable directa · NC = variable negada · serie = producto (Y) · paralelo = suma (O).</li>
@@ -407,12 +359,52 @@ details[open] summary{margin-bottom:6px}
   </ul>
 </div>
 
-</div>
-
+</main></div>
+<footer class="pie"><a href="index.html#logo">← Volver a Domótica</a><br>© 2026 ßenito Sánchez</footer>
 <script>
 (function(){
 const CW=110, EH=72, BG=14, AX=50, LM=34, RM=34, TOP=38;
 let C;
+/* ---------- dibujos animados que acompañan a los esquemas ---------- */
+const FAN=(x,y,r)=>`<g transform="translate(${x} ${y})"><circle r="${r}" fill="#dfe7f1" stroke="#10264a" stroke-width="3"/><g class="fan"><circle r="${r*.86}" fill="none"/>${[0,120,240].map(a=>`<path transform="rotate(${a})" d="M0 0C${-r*.45} ${-r*.25} ${-r*.35} ${-r*.8} 0 ${-r*.8}C${r*.25} ${-r*.6} ${r*.12} ${-r*.3} 0 0Z" fill="#0f5fc9"/>`).join('')}</g><circle r="${r*.17}" fill="#10264a"/></g>`;
+const esc=(vb,html,al)=>`<svg viewBox="${vb}" role="img" aria-label="${al}" font-family="Barlow,sans-serif" font-size="17" fill="#10264a">${html}</svg>`;
+const q=(e,s)=>e.querySelector(s),gira=(e,s,on)=>q(e,s).classList.toggle('gira',on);
+const MOTOR=k=>({svg:esc('0 0 250 130',`<path d="M120 28h88a10 10 0 0 1 10 10v54a10 10 0 0 1-10 10h-88z" fill="#5d7494"/><path d="M134 34v62M148 34v62M162 34v62M176 34v62M190 34v62M204 34v62" stroke="#48607f" stroke-width="4"/><path d="M128 102h82v10h-82z" fill="#10264a"/><path d="M218 58h20v14h-20z" fill="#8fa3bd"/>${FAN(92,65,42)}<text class="tx" x="150" y="128" text-anchor="middle" font-weight="600"></text>`,'Motor'),up:(e,st)=>{gira(e,'.fan',!!st[k]);q(e,'.tx').textContent=st[k]?'En marcha':'Parado'}});
+const PUERTA={svg:esc('0 0 250 170',`<path d="M8 46 125 6l117 40v12H8z" fill="#c4302b"/><path d="M20 58h210v104H20z" fill="#dfe7f1"/><path d="M50 70h150v92H50z" fill="#10264a"/><path d="M82 138q2-10 12-12l10-14q3-4 9-4h26q6 0 9 4l10 14q10 2 12 12v14H82z" fill="#ffd34d"/><circle cx="100" cy="152" r="8" fill="#5d7494"/><circle cx="152" cy="152" r="8" fill="#5d7494"/><clipPath id="hueco"><path d="M50 70h150v92H50z"/></clipPath><g clip-path="url(#hueco)"><g class="hoja"><path d="M50 70h150v92H50z" fill="#8fa3bd"/><path d="M50 88h150M50 106h150M50 124h150M50 142h150M50 161h150" stroke="#5d7494" stroke-width="3"/></g></g><text class="tx" x="125" y="52" text-anchor="middle" font-weight="600" fill="#fff"></text>`,'Puerta de garaje'),up:(e,st)=>{q(e,'.hoja').setAttribute('transform',`translate(0 ${-.92*st.pos})`);q(e,'.tx').textContent=st.KM1?'Abriendo':st.KM2?'Cerrando':st.pos>=100?'Abierta':st.pos<=0?'Cerrada':`Parada al ${Math.round(st.pos)} %`}};
+const cinta=(x,y,w,c)=>`<rect x="${x}" y="${y}" width="${w}" height="22" rx="11" fill="#10264a"/>${[x+11,x+w/2,x+w-11].map(a=>`<circle cx="${a}" cy="${y+11}" r="7" fill="#8fa3bd"/>`).join('')}<line class="${c}" x1="${x+4}" y1="${y-9}" x2="${x+w-4}" y2="${y-9}" stroke="#d9912b" stroke-width="16" stroke-dasharray="18 26"/>`;
+const CINTAS={svg:esc('0 0 250 150',`<text x="10" y="17" font-weight="600">Cinta 2</text>${cinta(10,46,130,'k2')}<text x="150" y="146" font-weight="600">Cinta 1</text>${cinta(108,104,134,'k1')}`,'Dos cintas transportadoras'),up:(e,st)=>{q(e,'.k1').classList.toggle('corre',!!st.KM1);q(e,'.k2').classList.toggle('corre',!!st.KM2)}};
+const SIERRA={svg:esc('0 0 250 150',`<g transform="translate(125 86)"><g class="fan">${Array.from({length:12},(_,i)=>`<path transform="rotate(${i*30})" d="M-9-40 4-54 9-38z" fill="#5d7494"/>`).join('')}<circle r="43" fill="#8fa3bd" stroke="#5d7494" stroke-width="3"/><path d="M0-34V34M-34 0H34" stroke="#5d7494" stroke-width="5"/></g><circle r="9" fill="#10264a"/></g><path d="M20 98h210v16H20z" fill="#d9912b"/><path d="M34 114h14v32H34zM202 114h14v32h-14z" fill="#10264a"/><path class="tapa" d="M62 96a63 63 0 0 1 126 0z" fill="#ffd34d" fill-opacity=".72" stroke="#b98900" stroke-width="4"/><text class="tx" x="125" y="17" text-anchor="middle" font-weight="600"></text>`,'Sierra con tapa de protección'),up:(e,st)=>{gira(e,'.fan',!!st.KM);q(e,'.tapa').setAttribute('transform',st.S5?'':'rotate(-62 62 96)');q(e,'.tx').textContent=st.S5?(st.KM?'En marcha':'Tapa cerrada'):'Tapa abierta'}};
+const DEPOSITO={svg:esc('0 0 262 170',`<path d="M96 14v146h118V14" fill="#f7f9fc" stroke="#10264a" stroke-width="5"/><rect class="ag" x="99" width="112" fill="#3f8fe0"/><path class="ch" d="M66 44h42v92" fill="none" stroke="#3f8fe0" stroke-width="9"/><path d="M34 128h64v26H34z" fill="none"/>${FAN(38,118,30)}<path d="M38 88V44h32" fill="none" stroke="#8fa3bd" stroke-width="13"/><path d="M38 88V44h66" fill="none" stroke="#dfe7f1" stroke-width="5"/><g font-weight="600"><circle class="b2" cx="240" cy="38" r="9"/><text x="240" y="68" text-anchor="middle">B2</text><circle class="b1" cx="240" cy="122" r="9"/><text x="240" y="152" text-anchor="middle">B1</text></g>`,'Depósito con bomba'),up:(e,st)=>{const h=1.36*st.niv,a=q(e,'.ag');a.setAttribute('height',h);a.setAttribute('y',157.5-h);gira(e,'.fan',!!st.KM);q(e,'.ch').style.display=st.KM?'':'none';for(const b of['B1','B2'])q(e,'.'+b.toLowerCase()).setAttribute('fill',st[b]?'#d2461c':'#c5d3e6')}};
+
+/* contactor visto por dentro */
+const X=[62,116,170],FASE=['#7a4319','#111','#6b7480'];
+const polo=(x,c,k)=>`<path d="M${x-13} 34V138" stroke="${c}" stroke-width="5" fill="none"/><path class="sal" d="M${x+13} 138V318" stroke="${c}" stroke-width="5" fill="none"/><path d="M${x-22} 138h16M${x+6} 138h16" stroke="#b08a3c" stroke-width="7"/><text x="${x-13}" y="26" text-anchor="middle" font-weight="600">L${k+1}</text>`;
+const DENTRO=esc('0 0 440 480',`
+<rect x="28" y="58" width="384" height="236" rx="12" fill="#e3eaf3" stroke="#8fa3bd" stroke-width="3"/>
+${X.map((x,i)=>polo(x,FASE[i],i)).join('')}
+<g stroke-width="4" fill="none"><path class="no" d="M231 74V138"/><path class="no2" d="M257 138V190h26"/><path class="ncf" d="M325 74V142"/><path class="ncf2" d="M351 142V190h26"/></g>
+<path d="M222 138h16M250 138h16M316 142h16M344 142h16" stroke="#b08a3c" stroke-width="7"/>
+<g font-size="15" fill="#4a5d7c"><text x="244" y="72" text-anchor="middle">NO 13–14</text><text x="342" y="72" text-anchor="middle">NC 21–22</text></g>
+<g class="mov"><rect x="40" y="92" width="336" height="15" rx="4" fill="#5d7494"/>${X.map(x=>`<path d="M${x} 107v11" stroke="#5d7494" stroke-width="7"/><rect x="${x-23}" y="117" width="46" height="8" rx="2" fill="#d9912b"/>`).join('')}<path d="M244 107v11" stroke="#5d7494" stroke-width="7"/><rect x="221" y="117" width="46" height="8" rx="2" fill="#d9912b"/><path d="M338 107v40" stroke="#5d7494" stroke-width="7"/><rect x="315" y="145" width="46" height="8" rx="2" fill="#d9912b"/><path d="M294 107v88" stroke="#5d7494" stroke-width="10"/><rect x="236" y="195" width="116" height="16" rx="3" fill="#48607f"/></g>
+<path d="M238 230v56h112v-56h-18v40h-76v-40z" fill="#48607f"/>
+<g class="bob"><rect x="270" y="232" width="48" height="36" rx="5"/><path d="M270 239h48M270 246h48M270 253h48M270 260h48" stroke="#7a4319" stroke-width="2.5"/></g>
+<g class="camp" fill="none" stroke="#e0a500" stroke-width="3.5"><path d="M262 238q-26-20-6-34M326 238q26-20 6-34"/></g>
+<path class="ali" d="M270 240H222V312M318 260h72v52" fill="none" stroke-width="4"/><text x="222" y="330" text-anchor="middle" font-weight="600">A1</text><text x="390" y="330" text-anchor="middle" font-weight="600">A2</text>
+<text class="tb" x="306" y="358" text-anchor="middle" font-size="18" font-weight="600"></text>
+<rect x="36" y="318" width="164" height="42" rx="6" fill="#fff" stroke="#8fa3bd" stroke-width="3"/>${X.map(x=>`<path class="sal" d="M${x+13} 318v11h-9v12h9v19" fill="none" stroke="#10264a" stroke-width="3"/>`).join('')}<text x="16" y="345" font-weight="600">F1</text>
+${X.map((x,i)=>`<path class="sal" d="M${x+13} 360C${x+13} 384 ${118+i*12} 376 ${118+i*12} 396" fill="none" stroke="${FASE[i]}" stroke-width="5"/>`).join('')}
+${FAN(130,428,44)}<text class="tm" x="190" y="434" font-size="20" font-weight="600"></text>`,'Interior de un contactor: bobina, armadura, contactos y motor');
+function dentro(e,st){const on=!!st.KM,v='#d2461c',g='#8fa3bd';q(e,'.mov').style.transform=`translateY(${on?17:0}px)`;q(e,'.mov').style.transition='transform .12s';
+ q(e,'.bob rect').setAttribute('fill',on?'#ffd34d':'#e9d3b4');q(e,'.camp').style.display=on?'':'none';q(e,'.ali').setAttribute('stroke',on?v:g);q(e,'.no').setAttribute('stroke',v);q(e,'.no2').setAttribute('stroke',on?v:g);q(e,'.ncf').setAttribute('stroke',v);q(e,'.ncf2').setAttribute('stroke',on?g:v);
+ e.querySelectorAll('.sal').forEach(p=>p.style.opacity=on?1:.25);gira(e,'.fan',on);q(e,'.tb').textContent=on?'Bobina con tensión':'Bobina sin tensión';q(e,'.tm').textContent=on?'Motor en marcha':'Motor parado'}
+let vio=0;
+function guia(st){
+ if(st.F1)return'El relé térmico ha detectado una sobrecarga y su contacto NC ha cortado la bobina. Rearma F1 para poder arrancar.';
+ if(st.S0)return'El paro corta la corriente de la bobina. El muelle separa los contactos y el motor se para.';
+ if(st.KM&&st.S1){vio=1;return'La bobina atrae la armadura y todos los contactos se mueven a la vez: los NO se cierran y el NC se abre. Ahora suelta S1.'}
+ if(st.KM)return'Has soltado S1 y el motor sigue. La corriente pasa ahora por KM 13–14: el contactor se mantiene a sí mismo. Pulsa S0 para pararlo.';
+ return vio?'Ha vuelto al reposo. Aunque sueltes el paro, no arranca solo: hay que pulsar S1 otra vez.':'En reposo, la bobina no tiene tensión y el muelle mantiene separados los contactos. Pulsa S1.';
+}
 const L=(x1,y1,x2,y2,on)=>{const s=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; if(on)C.lw+=s; else C.w+=s;};
 const D=(x,y,on)=>{C.dots+=`<circle cx="${x}" cy="${y}" r="3.2" class="${on?'on':''}"/>`;};
 const T=(x,y,t,cls)=>{C.txt+=`<text x="${x}" y="${y}" class="${cls}">${t}</text>`;};
@@ -488,6 +480,7 @@ function drOut(o,x,y,live){
 }
 function fresh(st,inputs){C={w:'',lw:'',sym:'',dots:'',txt:'',hit:'',st,inputs:inputs||{},contacts:[],col:1};}
 
+const esca=()=>innerWidth<760?1.12:1.3;
 function drawDiagram(cfg,st){
   fresh(st,cfg.inMap);
   const R=cfg.rungs,n=cfg.trunk?(cfg.trunkCount||R.length):0;
@@ -523,7 +516,7 @@ function drawDiagram(cfg,st){
   const H=bot+(maxLines?16+maxLines*13:14);
   const rails=`<line class="rail l" x1="${LM-6}" y1="${TOP}" x2="${W-12}" y2="${TOP}"/><line class="rail n" x1="${LM-6}" y1="${bot}" x2="${W-12}" y2="${bot}"/>`+
     `<text class="rl l" x="10" y="${TOP+5}">L</text><text class="rl n" x="10" y="${bot+5}">N</text>`;
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${cfg.aria||'Esquema de mando'}">${rails}<g class="wires">${C.w}</g><g class="wires on">${C.lw}</g><g>${C.sym}</g><g class="dots">${C.dots}</g><g>${C.txt}</g>${C.hit}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W*esca()}" height="${H*esca()}" role="img" aria-label="${cfg.aria||'Esquema de mando'}">${rails}<g class="wires">${C.w}</g><g class="wires on">${C.lw}</g><g>${C.sym}</g><g class="dots">${C.dots}</g><g>${C.txt}</g>${C.hit}</svg>`;
 }
 
 function mount(id,cfg){
@@ -532,13 +525,13 @@ function mount(id,cfg){
   const inMap={};(cfg.inputs||[]).forEach(i=>inMap[i.v]=i);cfg.inMap=inMap;
   let latch=!!cfg.latch,held=null;
   const hasPush=(cfg.inputs||[]).some(i=>i.kind==='push');
-  fig.innerHTML=`<div class="sheet"><div class="sv"></div></div>`+
-    (cfg.inputs?`<div class="panel"><div class="pbs">${cfg.inputs.map(i=>`<button type="button" class="pb ${i.kind} ${i.color||''}" data-v="${i.v}" aria-pressed="false"${i.kind==='sensor'?' tabindex="-1"':''}><span class="led"></span><b>${i.v}</b>${i.label}</button>`).join('')}</div>
-    <div class="outs"></div>
-    <div class="tools">${hasPush?`<label><input type="checkbox" id="${id}-latch"${latch?' checked':''}> Retener pulsadores</label>`:''}<button type="button" class="ghost" id="${id}-reset">Reiniciar</button></div>
-    ${cfg.status?'<div class="status"></div>':''}</div>`:'')+
+  const hoja=`<div class="sheet"><div class="sv"></div></div>`;
+  fig.innerHTML=(cfg.dentro?`<div class="marco">${hoja}<div class="dentro">${DENTRO}</div></div>`:hoja+'<p class="desliza" hidden>Desliza el esquema hacia los lados para verlo entero.</p>')+
+    (cfg.inputs?`<div class="mandos"><div class="izq"><div class="pbs">${cfg.inputs.map(i=>`<button type="button" class="pb ${i.kind} ${i.color||''}" data-v="${i.v}" aria-pressed="false"${i.kind==='sensor'?' tabindex="-1"':''}><span class="led"></span><span><b>${i.v}</b><i>${i.label.trim()===i.v?'':i.label}</i></span></button>`).join('')}</div><div class="outs"></div></div>
+    ${cfg.escena?`<div class="escena">${cfg.escena.svg}</div>`:''}</div>
+    <div class="tools">${hasPush?`<label><input type="checkbox" id="${id}-latch"${latch?' checked':''}> Retener pulsadores</label>`:''}<button type="button" class="ghost" id="${id}-reset">Reiniciar</button></div>`:'')+
     (cfg.caption?`<figcaption>${cfg.caption}</figcaption>`:'');
-  const sv=fig.querySelector('.sv'),outs=fig.querySelector('.outs'),stat=fig.querySelector('.status');
+  const sv=fig.querySelector('.sv'),outs=fig.querySelector('.outs'),sh=fig.querySelector('.sheet'),des=fig.querySelector('.desliza');
   function solve(){
     const n=cfg.trunk?(cfg.trunkCount||cfg.rungs.length):0;
     for(let k=0;k<12;k++){
@@ -555,7 +548,9 @@ function mount(id,cfg){
     sv.innerHTML=drawDiagram(cfg,st);
     fig.querySelectorAll('.pb').forEach(b=>{const on=!!st[b.dataset.v];b.classList.toggle('act',on);b.setAttribute('aria-pressed',on);});
     if(outs)outs.innerHTML=cfg.rungs.map(r=>`<span class="chip${st[r.out.dev]?' on':''}">${r.out.dev} = ${st[r.out.dev]?1:0}</span>`).join('');
-    if(stat)stat.innerHTML=cfg.status(st);
+    if(cfg.escena)cfg.escena.up(fig.querySelector('.escena'),st);
+    if(cfg.dentro){dentro(fig.querySelector('.dentro'),st);document.getElementById('guia').textContent=guia(st);}
+    if(des)des.hidden=sh.scrollWidth<=sh.clientWidth+4;
   }
   const set=(v,val)=>{if(!!st[v]===val)return;st[v]=val;solve();render();};
   function down(v){const i=inMap[v];if(!i||i.kind==='sensor')return;if(i.kind==='push'&&!latch){held=v;set(v,true);}else set(v,!st[v]);}
@@ -568,7 +563,9 @@ function mount(id,cfg){
   if(lc)lc.addEventListener('change',()=>{latch=lc.checked;up();});
   const rb=document.getElementById(id+'-reset');
   if(rb)rb.addEventListener('click',()=>{held=null;Object.keys(st).forEach(k=>delete st[k]);Object.assign(st,cfg.init||{});solve();render();});
-  if(cfg.tick)setInterval(()=>{if(cfg.tick(st,0.1)){solve();render();}},100);
+  if(cfg.tick)setInterval(()=>{if(fig.offsetParent&&cfg.tick(st,0.1)){solve();render();}},100);
+  let an=innerWidth;window.addEventListener('resize',()=>{if(an!==innerWidth){an=innerWidth;render();}});
+  const dt=fig.closest('details');if(dt)dt.addEventListener('toggle',render);
   solve();render();
 }
 
@@ -584,15 +581,18 @@ const gallery=[
   [coil('KM'),'Bobina de contactor','A1–A2. Es la salida de la ecuación.'],
   [lamp('H1'),'Piloto de señalización','X1–X2. Se enciende con tensión.']
 ];
-const gg=document.getElementById('symgrid');
-gg.innerHTML=gallery.map(([el,name,txt])=>{
-  fresh({},{});const x=64,y=6;
-  if(el.t==='coil'||el.t==='lamp')drOut(el,x,y,false);else drEl(el,x,y,false);
-  return `<div class="sym-card"><svg viewBox="0 0 150 84" width="150" height="84" aria-hidden="true"><g class="wires">${C.w}</g><g>${C.sym}</g><g>${C.txt}</g></svg><b>${name}</b><span>${txt}</span></div>`;
-}).join('');
+const gg=document.getElementById('symgrid'),acc=gallery.map(()=>false);
+const EST={NO:['Abierto','Cerrado, pasa la corriente'],NC:['Cerrado, pasa la corriente','Abierto'],coil:['Sin tensión','Con tensión, mueve sus contactos'],lamp:['Apagado','Encendido']};
+function simb(el,on){
+  fresh(on?{[el.dev]:true}:{},{});const sal=el.t==='coil'||el.t==='lamp';
+  if(sal)drOut(el,64,6,on);else drEl(el,64,6,true);
+  return `<svg viewBox="14 0 110 84" aria-hidden="true"><g class="wires">${C.w}</g><g class="wires on">${C.lw}</g><g>${C.sym}</g><g>${C.txt}</g></svg>`;
+}
+gg.innerHTML=gallery.map(([el,name,txt],i)=>`<button type="button" class="sym-card" data-i="${i}" aria-pressed="false"><div>${simb(el,false)}</div><b>${name}</b><span>${txt}</span><em>En reposo: ${EST[el.t][0].toLowerCase()}</em></button>`).join('');
+gg.addEventListener('click',e=>{const b=e.target.closest('.sym-card');if(!b)return;const i=+b.dataset.i,el=gallery[i][0],on=acc[i]=!acc[i];b.setAttribute('aria-pressed',on);b.firstChild.innerHTML=simb(el,on);b.querySelector('em').textContent=(on?'Accionado: ':'En reposo: ')+EST[el.t][+on].toLowerCase();});
 
 /* configuraciones */
-const AB=[{v:'A',label:' Interruptor A',kind:'toggle'},{v:'B',label:' Interruptor B',kind:'toggle'}];
+const AB=[{v:'A',label:' Interruptor',kind:'toggle'},{v:'B',label:' Interruptor',kind:'toggle'}];
 
 mount('f-alg',{aria:'Serie, paralelo y negación',inputs:AB,
   rungs:[{body:S(na('A','13','14','man'),na('B','13','14','man')),out:lamp('H1','A·B')},
@@ -616,17 +616,20 @@ const s0={v:'S0',label:' Paro',kind:'push',color:'red'};
 const s1={v:'S1',label:' Marcha',kind:'push',color:'green'};
 const f1={v:'F1',label:' Disparo térmico',kind:'toggle'};
 
-mount('f-e1',{aria:'Marcha-paro con autoenclavamiento',inputs:[s0,s1,f1],
+mount('f-hero',{aria:'Marcha-paro con contactor',dentro:true,inputs:[s1,s0,f1],
+  rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro'),P(na('S1','13','14','push','Marcha'),na('KM','13','14'))),out:coil('KM','Motor')}]});
+
+mount('f-e1',{escena:MOTOR('KM'),aria:'Marcha-paro con autoenclavamiento',inputs:[s0,s1,f1],
   rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro'),P(na('S1','13','14','push','Marcha'),na('KM','13','14'))),out:coil('KM','Motor')},
          {body:na('KM','23','24'),out:lamp('H1','Marcha')},
          {body:na('F1','97','98','thermal'),out:lamp('H2','Disparo')}],
   caption:'KM = /S0·/F1·(S1+KM). Bajo la bobina, las referencias cruzadas: contacto NO 13–14 en la columna 1 y NO 23–24 en la columna 2.'});
 
-mount('f-e2',{aria:'Mando desde dos puntos',inputs:[{v:'S0',label:' Paro A',kind:'push',color:'red'},{v:'S1',label:' Marcha A',kind:'push',color:'green'},{v:'S2',label:' Paro B',kind:'push',color:'red'},{v:'S3',label:' Marcha B',kind:'push',color:'green'},f1],
+mount('f-e2',{escena:MOTOR('KM'),aria:'Mando desde dos puntos',inputs:[{v:'S0',label:' Paro A',kind:'push',color:'red'},{v:'S1',label:' Marcha A',kind:'push',color:'green'},{v:'S2',label:' Paro B',kind:'push',color:'red'},{v:'S3',label:' Marcha B',kind:'push',color:'green'},f1],
   rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro A'),nc('S2','11','12','push','Paro B'),P(na('S1','13','14','push','Marcha A'),na('S3','13','14','push','Marcha B'),na('KM','13','14'))),out:coil('KM','Motor')}],
   caption:'Paros NC en serie, marchas NO en paralelo, y el mantenimiento KM 13–14 en paralelo con ellas.'});
 
-mount('f-e3',{aria:'Inversión de giro con finales de carrera',
+mount('f-e3',{escena:PUERTA,aria:'Inversión de giro con finales de carrera',
   inputs:[s0,{v:'S1',label:' Abrir',kind:'push',color:'green'},{v:'S2',label:' Cerrar',kind:'push',color:'green'},f1,{v:'S3',label:' FC abierta',kind:'sensor'},{v:'S4',label:' FC cerrada',kind:'sensor'}],
   trunk:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro')),trunkCount:2,
   rungs:[{body:S(nc('S3','11','12','limit','FC abierta'),nc('KM2','21','22'),P(na('S1','13','14','push','Abrir'),na('KM1','13','14'))),out:coil('KM1','Abrir')},
@@ -634,10 +637,9 @@ mount('f-e3',{aria:'Inversión de giro con finales de carrera',
   init:{pos:0,S4:true},
   tick:(st,dt)=>{let p=st.pos;if(st.KM1&&!st.KM2)p+=dt*20;if(st.KM2&&!st.KM1)p-=dt*20;p=Math.max(0,Math.min(100,p));
     const s3=p>=100,s4=p<=0,ch=p!==st.pos||s3!==!!st.S3||s4!==!!st.S4;st.pos=p;st.S3=s3;st.S4=s4;return ch;},
-  status:st=>`Puerta <div class="door"><span style="width:${st.pos}%"></span></div> ${Math.round(st.pos)} % abierta`,
   caption:'Tramo común /S0·/F1 en la columna 1 y derivación a las dos bobinas. El NC de KM2 en la columna 1 y el de KM1 en la columna 2 forman el enclavamiento eléctrico.'});
 
-mount('f-e4',{aria:'Arranque secuencial de dos cintas',
+mount('f-e4',{escena:CINTAS,aria:'Arranque secuencial de dos cintas',
   inputs:[{v:'S0',label:' Paro general',kind:'push',color:'red'},{v:'S1',label:' Marcha cinta 1',kind:'push',color:'green'},{v:'S2',label:' Marcha cinta 2',kind:'push',color:'green'},{v:'S3',label:' Paro cinta 2',kind:'push',color:'red'},f1,{v:'F2',label:' Disparo térmico 2',kind:'toggle'}],
   trunk:nc('S0','11','12','push','Paro gral.'),trunkCount:2,
   rungs:[{body:S(nc('F1','95','96','thermal'),P(na('S1','13','14','push','Marcha 1'),na('KM1','13','14'))),out:coil('KM1','Cinta 1')},
@@ -649,24 +651,26 @@ mount('f-e5',{aria:'Prioridad al paro frente a prioridad a la marcha',inputs:[s0
          {body:P(na('S1','23','24','push'),S(nc('S0','21','22','push'),na('KB','13','14'))),out:coil('KB','Marcha prior.')}],
   caption:'Mismos pulsadores (cada uno con dos bloques de contactos), dos montajes distintos.'});
 
-mount('f-x1',{aria:'Solución ejercicio 1',
+mount('f-x1',{escena:MOTOR('KM'),aria:'Solución ejercicio 1',
   inputs:[{v:'S0',label:' Paro',kind:'push',color:'red'},{v:'S4',label:' Paro',kind:'push',color:'red'},{v:'S1',label:' Marcha',kind:'push',color:'green'},{v:'S2',label:' Marcha',kind:'push',color:'green'},{v:'S3',label:' Marcha',kind:'push',color:'green'},f1],
   rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push'),nc('S4','11','12','push'),P(na('S1','13','14','push'),na('S2','13','14','push'),na('S3','13','14','push'),na('KM','13','14'))),out:coil('KM','Motor')}]});
 
-mount('f-x2',{aria:'Solución ejercicio 2',
+mount('f-x2',{escena:SIERRA,init:{S5:true},aria:'Solución ejercicio 2',
   inputs:[s0,s1,f1,{v:'S5',label:' Tapa cerrada',kind:'toggle'}],
   rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro'),na('S5','13','14','limit','Tapa'),P(na('S1','13','14','push','Marcha'),na('KM','13','14'))),out:coil('KM','Sierra')}]});
 
-mount('f-x3',{aria:'Solución ejercicio 3',
-  inputs:[s0,s1,f1,{v:'B1',label:' Nivel mínimo',kind:'toggle'},{v:'B2',label:' Nivel máximo',kind:'toggle'}],
+mount('f-x3',{escena:DEPOSITO,aria:'Solución ejercicio 3',init:{niv:55},
+  tick:(st,dt)=>{const n=Math.max(0,Math.min(100,st.niv+dt*(st.KM?14:-5))),b1=n<=20,b2=n>=95,ch=n!==st.niv;st.niv=n;st.B1=b1;st.B2=b2;return ch;},
+  caption:'El agua se gasta sola. Cuando baja hasta B1, la bomba arranca, y no para hasta llegar a B2.',
+  inputs:[s0,s1,f1,{v:'B1',label:' Nivel mínimo',kind:'sensor'},{v:'B2',label:' Nivel máximo',kind:'sensor'}],
   rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro'),nc('B2','11','12','limit','Máximo'),P(na('S1','13','14','push','Marcha'),na('B1','13','14','limit','Mínimo'),na('KM','13','14'))),out:coil('KM','Bomba')}]});
 
 mount('f-x4',{aria:'Solución ejercicio 4',
   inputs:[{v:'A',label:' A',kind:'toggle'},{v:'B',label:' B',kind:'toggle'},{v:'C',label:' C',kind:'toggle'}],
   rungs:[{body:S(na('A','13','14','man'),nc('B','11','12','man'),na('C','13','14','man')),out:coil('KA')}]});
+const enl=[...document.querySelectorAll('.toc a')],obs=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting)enl.forEach(a=>a.classList.toggle('aqui',a.hash==='#'+e.target.id));},{rootMargin:'0px 0px -70% 0px'});
+document.querySelectorAll('h2[id]').forEach(h=>obs.observe(h));
 })();
 </script>
-
-<footer style="flex:none;text-align:center;padding:12px 16px 16px;font:500 14px/1.4 Barlow,system-ui,sans-serif;color:inherit">© 2026 ßenito Sánchez</footer>
 </body>
 </html>
