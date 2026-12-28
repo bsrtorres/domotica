@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MQTT · Domótica</title>
+<meta name="description" content="El sistema de avisos que une los ESP32, ESPHome, Node-RED y Home Assistant.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#mqtt">Inicio</a><a href="mqtt.html" aria-current=page>MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html">Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html">Test</a></nav><h1>MQTT</h1><p>El sistema de avisos que une los ESP32, ESPHome, Node-RED y Home Assistant.</p></header>
+<style>.subs{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));margin-top:14px}.sub{border:3px solid #c5d3e6;border-radius:12px;padding:12px}.sub.si{border-color:#8b5fbf;background:#f3edfa}.sub h3{font:600 23px/1.1 "Barlow Condensed","Arial Narrow",sans-serif;margin:0 0 8px}.sub output{display:block;margin-top:10px;min-height:3em;font-size:16px;overflow-wrap:anywhere}.pub{display:grid;gap:10px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end}@media(max-width:620px){.pub{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="juego"><h2>Un broker para jugar</h2><p>Publica un mensaje y mira quién lo recibe. Cambia los filtros de los tres suscriptores y prueba los comodines <code>+</code> y <code>#</code>.</p>
+<div class="pub"><div><label for="top">Topic</label><input id="top" type="text" list="tl" value="casa/salon/luz" autocapitalize="off" autocomplete="off"><datalist id="tl"><option>casa/salon/luz<option>casa/cocina/luz<option>casa/salon/temperatura<option>aula/puerta</datalist></div><div><label for="pay">Payload</label><input id="pay" type="text" value="ON" autocomplete="off"></div><button class="b1" id="pub">Publicar</button></div>
+<div class="fila" style="margin:10px 0 0"><label style="font-weight:400"><input type="checkbox" id="ret"> Mensaje retenido</label></div>
+<div class="subs" id="subs"></div><p class="sale" id="sal" style="margin-top:14px" aria-live="polite">Aún no hay mensajes.</p></section>
+<script>{
+const $=i=>document.getElementById(i),S=[['Lámpara del salón','casa/salon/luz'],['Panel de luces','casa/+/luz'],['Registro','casa/#']],ret={};
+$('subs').innerHTML=S.map(([n,f],i)=>`<div class="sub" id="s${i}"><h3>${n}</h3><label for="f${i}">Suscrito a</label><input type="text" id="f${i}" value="${f}" autocapitalize="off" autocomplete="off"><output id="o${i}"></output></div>`).join('');
+const vale=f=>{const p=f.split('/');return f!==''&&p.every((x,i)=>x==='+'||(x==='#'&&i===p.length-1)||!/[+#]/.test(x))};
+const casa=(f,t)=>{const a=f.split('/'),b=t.split('/');for(let i=0;i<a.length;i++){if(a[i]==='#')return true;if(i>=b.length||(a[i]!=='+'&&a[i]!==b[i]))return false}return a.length===b.length};
+$('pub').onclick=()=>{const t=$('top').value.trim(),p=$('pay').value;
+ if(!t||/[+#]/.test(t)){$('sal').textContent=t?'No se puede publicar con comodines: el topic tiene que ser uno concreto.':'Escribe un topic.';return}
+ if($('ret').checked){if(p==='')delete ret[t];else ret[t]=p}
+ let n=0;S.forEach((_,i)=>{const f=$('f'+i).value.trim(),si=vale(f)&&casa(f,t);$('s'+i).classList.toggle('si',si);if(si){n++;$('o'+i).textContent=`${t} → ${p}`}else $('o'+i).textContent=vale(f)?'No le llega.':'Filtro no válido: # solo puede ir al final y solo en su nivel.'});
+ $('sal').textContent=`Publicado una vez. Lo ${n===1?'ha recibido 1 suscriptor':`han recibido ${n} suscriptores`}.${$('ret').checked?p===''?' Un retenido vacío borra el que hubiera guardado.':' El broker guarda este valor: cambia un filtro y verás que le llega al suscribirse.':''}`};
+S.forEach((_,i)=>$('f'+i).onchange=()=>{const f=$('f'+i).value.trim(),g=vale(f)?Object.keys(ret).filter(t=>casa(f,t)):[];$('s'+i).classList.toggle('si',g.length>0);$('o'+i).textContent=!vale(f)?'Filtro no válido: # solo puede ir al final y solo en su nivel.':g.length?'Retenido: '+g.map(t=>`${t} → ${ret[t]}`).join(' · '):'Suscrito. No hay nada retenido para este filtro.'});
+}</script>
+<main class="doc">
+<h2 id="qué-es-mqtt">Qué es MQTT</h2>
+<p>MQTT es la forma en que los aparatos se envían mensajes por la red. Funciona como un grupo de WhatsApp: uno escribe en el grupo y lo reciben todos los que están en él.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Palabra</th>
+<th>Qué es</th>
+<th>En WhatsApp sería</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Broker</strong></td>
+<td>El servidor por el que pasan todos los mensajes</td>
+<td>El servicio de WhatsApp</td>
+</tr>
+<tr>
+<td><strong>Topic</strong></td>
+<td>El tema del mensaje, como <code>casa/salon/luz</code></td>
+<td>El nombre del grupo</td>
+</tr>
+<tr>
+<td><strong>Payload</strong></td>
+<td>El dato enviado, como <code>ON</code></td>
+<td>El texto que escribes</td>
+</tr>
+<tr>
+<td><strong>Publicar</strong></td>
+<td>Enviar un mensaje a un topic</td>
+<td>Escribir en el grupo</td>
+</tr>
+<tr>
+<td><strong>Suscribirse</strong></td>
+<td>Pedir los mensajes de un topic</td>
+<td>Estar en el grupo</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="mqtt-o-http">MQTT o HTTP</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>HTTP</th>
+<th>MQTT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Quién habla con quién</td>
+<td>El cliente con un aparato</td>
+<td>Todos con el broker</td>
+</tr>
+<tr>
+<td>Quién empieza</td>
+<td>Siempre el cliente</td>
+<td>Cualquiera, cuando pasa algo</td>
+</tr>
+<tr>
+<td>Un aviso para varios</td>
+<td>Una petición a cada uno</td>
+<td>Un solo mensaje</td>
+</tr>
+<tr>
+<td>Qué hace falta</td>
+<td>La IP del aparato</td>
+<td>Un broker en marcha</td>
+</tr>
+</tbody>
+</table></div>
+<p>HTTP va muy bien para <strong>dar una orden</strong> a un aparato concreto. MQTT va muy bien para <strong>avisar</strong> de que algo ha pasado.</p>
+<h2 id="los-topics-y-sus-comodines">Los topics y sus comodines</h2>
+<p>Un topic se escribe por niveles separados con <code>/</code>, de lo general a lo concreto. Distingue mayúsculas: <code>Casa</code> y <code>casa</code> son topics distintos.</p>
+<ul>
+<li><strong><code>+</code></strong> vale por <strong>un</strong> nivel. <code>casa/+/luz</code> recibe <code>casa/salon/luz</code> y <code>casa/cocina/luz</code>.</li>
+<li><strong><code>#</code></strong> vale por <strong>todos los que queden</strong>, y va siempre al final. <code>casa/#</code> recibe todo lo de la casa.</li>
+</ul>
+<p>Los comodines sirven para suscribirse, nunca para publicar.</p>
+<h2 id="mensajes-retenidos-y-calidad">Mensajes retenidos y calidad</h2>
+<ul>
+<li><strong>Retenido (retain):</strong> el broker guarda el último mensaje del topic y se lo da a quien se suscriba después. Útil para estados, como <code>ON</code> u <code>OFF</code>.</li>
+<li><strong>QoS 0:</strong> se envía una vez, sin comprobar. Suficiente para un sensor que repite cada minuto.</li>
+<li><strong>QoS 1:</strong> se repite hasta confirmar. Puede llegar dos veces.</li>
+<li><strong>QoS 2:</strong> llega exactamente una vez. Es la más lenta.</li>
+</ul>
+<h2 id="montar-un-broker-con-mosquitto">Montar un broker con Mosquitto</h2>
+<ol>
+<li>Descárgalo de <a href="https://mosquitto.org/download/">https://mosquitto.org/download/</a> e instálalo.</li>
+<li>Crea un archivo <code>aula.conf</code> con estas dos líneas, para que entren otros equipos del aula:</li>
+</ol>
+<pre><code>listener 1883
+allow_anonymous true
+</code></pre>
+<ol start="3">
+<li>Arráncalo desde su carpeta, en PowerShell:</li>
+</ol>
+<pre><code class="language-powershell">cd &quot;C:\Program Files\mosquitto&quot;
+.\mosquitto.exe -v -c C:\ruta\a\aula.conf
+</code></pre>
+<p>Si al instalarlo quedó funcionando como servicio, detenlo antes: el puerto 1883 solo lo puede usar uno.</p>
+<blockquote>
+<p><code>allow_anonymous true</code> deja entrar a cualquiera de la red. Úsalo solo en una red de prácticas aislada. En una instalación real se ponen usuario y contraseña.</p>
+</blockquote>
+<h2 id="probarlo-con-dos-ventanas">Probarlo con dos ventanas</h2>
+<p>En la primera, suscríbete a todo:</p>
+<pre><code class="language-powershell">.\mosquitto_sub.exe -h localhost -t &quot;casa/#&quot; -v
+</code></pre>
+<p>En la segunda, publica:</p>
+<pre><code class="language-powershell">.\mosquitto_pub.exe -h localhost -t &quot;casa/salon/luz&quot; -m &quot;ON&quot;
+</code></pre>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Puerto</th>
+<th>Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1883</td>
+<td>MQTT normal, sin cifrar</td>
+</tr>
+<tr>
+<td>8883</td>
+<td>MQTT cifrado</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p><strong>Los brokers públicos de internet son públicos de verdad.</strong> Cualquiera puede leer y publicar en tus topics. No los uses para mover nada real.</p>
+</blockquote>
+<h2 id="ejercicios">Ejercicios</h2>
+<ol>
+<li>¿Qué recibe quien se suscribe a <code>casa/+/temperatura</code>: <code>casa/salon/temperatura</code>, <code>casa/salon/luz</code> o <code>casa/planta1/salon/temperatura</code>?</li>
+<li>¿Qué filtro usarías para recibir todo lo del salón?</li>
+<li>Un panel se enciende y no sabe si la luz está encendida. ¿Qué lo soluciona?</li>
+<li>¿Por qué un ESP32 con pila prefiere avisar por MQTT a que le pregunten por HTTP cada segundo?</li>
+</ol>
+<details>
+<summary><strong>Soluciones</strong></summary>
+<ol>
+<li>Solo <code>casa/salon/temperatura</code>. El <code>+</code> vale por un nivel, no por dos.</li>
+<li><code>casa/salon/#</code></li>
+<li>Publicar el estado como mensaje <strong>retenido</strong>.</li>
+<li>Porque puede dormir y conectarse solo cuando tiene algo que decir.</li>
+</ol>
+</details>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>

@@ -1,0 +1,242 @@
+[
+ {
+  "id": "f1",
+  "type": "tab",
+  "label": "Shelly por HTTP",
+  "disabled": false,
+  "info": ""
+ },
+ {
+  "id": "c1",
+  "type": "comment",
+  "z": "f1",
+  "name": "Con un Shelly real, cambia 127.0.0.1:8080 por su IP",
+  "info": "",
+  "x": 290,
+  "y": 40,
+  "wires": []
+ },
+ {
+  "id": "i1",
+  "type": "inject",
+  "z": "f1",
+  "x": 120,
+  "y": 100,
+  "wires": [
+   [
+    "h1"
+   ]
+  ],
+  "name": "Encender",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "true",
+  "payloadType": "bool"
+ },
+ {
+  "id": "i2",
+  "type": "inject",
+  "z": "f1",
+  "x": 120,
+  "y": 140,
+  "wires": [
+   [
+    "h1"
+   ]
+  ],
+  "name": "Apagar",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "false",
+  "payloadType": "bool"
+ },
+ {
+  "id": "h1",
+  "type": "http request",
+  "z": "f1",
+  "x": 330,
+  "y": 120,
+  "wires": [
+   [
+    "d1"
+   ]
+  ],
+  "name": "GET Switch.Set",
+  "method": "GET",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "http://127.0.0.1:8080/rpc/Switch.Set?id=0&on={{{payload}}}",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": []
+ },
+ {
+  "id": "d1",
+  "type": "debug",
+  "z": "f1",
+  "x": 540,
+  "y": 120,
+  "wires": [],
+  "name": "Respuesta",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto"
+ },
+ {
+  "id": "i3",
+  "type": "inject",
+  "z": "f1",
+  "x": 120,
+  "y": 220,
+  "wires": [
+   [
+    "h2"
+   ]
+  ],
+  "name": "Alternar",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "{\"id\":1,\"method\":\"Switch.Toggle\",\"params\":{\"id\":0}}",
+  "payloadType": "json"
+ },
+ {
+  "id": "h2",
+  "type": "http request",
+  "z": "f1",
+  "x": 330,
+  "y": 220,
+  "wires": [
+   [
+    "d2"
+   ]
+  ],
+  "name": "POST /rpc",
+  "method": "POST",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "http://127.0.0.1:8080/rpc",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": []
+ },
+ {
+  "id": "d2",
+  "type": "debug",
+  "z": "f1",
+  "x": 540,
+  "y": 220,
+  "wires": [],
+  "name": "Respuesta POST",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto"
+ },
+ {
+  "id": "i4",
+  "type": "inject",
+  "z": "f1",
+  "x": 120,
+  "y": 300,
+  "wires": [
+   [
+    "h3"
+   ]
+  ],
+  "name": "¿Cómo está?",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "",
+  "payloadType": "date"
+ },
+ {
+  "id": "h3",
+  "type": "http request",
+  "z": "f1",
+  "x": 340,
+  "y": 300,
+  "wires": [
+   [
+    "d3"
+   ]
+  ],
+  "name": "GET Switch.GetStatus",
+  "method": "GET",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "http://127.0.0.1:8080/rpc/Switch.GetStatus?id=0",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": []
+ },
+ {
+  "id": "d3",
+  "type": "debug",
+  "z": "f1",
+  "x": 540,
+  "y": 300,
+  "wires": [],
+  "name": "Estado",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto"
+ }
+]

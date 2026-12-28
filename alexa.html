@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alexa e interruptores virtuales · Domótica</title>
+<meta name="description" content="Maneja tus montajes con la voz y haz que Alexa avise.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#alexa">Inicio</a><a href="mqtt.html">MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html" aria-current=page>Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html">Test</a></nav><h1>Alexa e interruptores virtuales</h1><p>Maneja tus montajes con la voz y haz que Alexa avise.</p></header>
+<script src="cadena.js"></script>
+<section class="juego"><h2>Alexa virtual</h2><p>Escribe lo que le dirías al altavoz, o usa un ejemplo, y mira qué viaja en cada tramo. Hay dos aparatos: la <b>lámpara</b> y la <b>persiana</b>.</p>
+<div class="fila"><label for="fr">Alexa,</label><input id="fr" type="text" value="enciende la lámpara" style="flex:1 1 220px;width:auto" autocomplete="off"><button class="b1" id="di">Decir</button></div><div class="fila" id="ej"></div>
+<div id="cad"></div><p class="sale" id="sal" aria-live="polite">Pulsa Decir.</p></section>
+<script>{
+const $=i=>document.getElementById(i),env=cadena($('cad'),[{n:'Tu voz',t:'la frase',c:'#4a5d7c'},{n:'Amazon',t:'entiende la voz, en internet',c:'#1f9bb5'},{n:'Echo',t:'envía un PUT, como a un Hue',c:'#1f9bb5'},{n:'ESP32',t:'lo convierte en una orden',c:'#c8102e'},{n:'Shelly',t:'actúa y contesta',c:'#0f5fc9'}]);
+const E=['enciende la lámpara','apaga la lámpara','pon la persiana al 40 %','sube la persiana','enciende la tele'];$('ej').innerHTML=E.map(x=>`<button>${x}</button>`).join('');
+const sin=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+function di(){const f=$('fr').value.trim().replace(/^alexa[,\s]*/i,''),s=sin(f),v=`«Alexa, ${f}»`,lam=/lampara/.test(s),per=/persiana/.test(s),p=s.match(/(\d+)\s*(%|por ciento)?/),n=p?+p[1]:null;
+ $('sal').textContent='…';const fin=t=>()=>{$('sal').textContent=t};
+ if(!f)return $('sal').textContent='Escribe una frase.';
+ if(!lam&&!per)return env([v,{mal:'no conoce ningún aparato con ese nombre'}],fin('Alexa solo encuentra los nombres que pusiste en addDevice: Lámpara y Persiana.'));
+ if(lam&&per)return env([v,{mal:'dos aparatos en una frase'}],fin('Da una sola orden cada vez.'));
+ if(per&&/\b(sube|baja|abre|cierra)\b/.test(s)&&n===null)return env([v,{mal:'una luz no se sube ni se baja'}],fin('Para Alexa, tu persiana es una luz, porque el ESP32 imita a Hue. Di «pon la persiana al 100 %», o crea una rutina con la frase «sube la persiana».'));
+ const off=/\bapaga\b/.test(s),on=/\benciende\b/.test(s);
+ if(n===null&&!off&&!on)return env([v,{mal:'no entiende la acción'}],fin('Prueba con «enciende», «apaga» o «pon… al 40 %».'));
+ if(n!==null&&n>100)return env([v,{mal:'el máximo es el 100 %'}],fin('El brillo va de 0 a 100 %.'));
+ const a=off?0:n!==null?n:100,json=off||a===0?'{"on":false}':n!==null?`{"on":true,"bri":${Math.round(a*2.54)}}`:'{"on":true}',id=lam?1:2;
+ const g=lam?`GET /rpc/Switch.Set?id=0&on=${a>0}`:`GET /rpc/Cover.GoToPosition?id=0&pos=${a}`;
+ env([v,`${lam?'Lámpara':'Persiana'}: ${off||a===0?'apagar':n!==null?`brillo al ${a} %`:'encender'}`,`PUT /api/CLAVE/lights/${id}/state\n${json}`,g,`200 OK\n${lam?(a>0?'Encendida':'Apagada'):a===0?'Bajada':a===100?'Subida':`Al ${a} %`}`],
+ fin(lam?n!==null&&a>0?'La lámpara de este Shelly solo se enciende o se apaga, así que el programa ignora el porcentaje.':'El Echo cree que habla con un Hue. El ESP32 traduce el PUT en un GET para el Shelly.':'Alexa habla de brillo, y el ESP32 lo usa como posición de la persiana.'))}
+$('di').onclick=di;$('fr').onkeydown=e=>{if(e.key==='Enter')di()};$('ej').onclick=e=>{const b=e.target.closest('button');if(b){$('fr').value=b.textContent;di()}};
+}</script>
+<main class="doc">
+<h2 id="qué-es-un-interruptor-virtual">Qué es un interruptor virtual</h2>
+<p>Es un aparato que <strong>no existe físicamente</strong>, pero que Alexa ve como si fuera real. Hay dos formas de usarlo:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Quién manda</th>
+<th>Ejemplo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>1</strong></td>
+<td>Alexa manda sobre tu montaje</td>
+<td>«Alexa, enciende la lámpara»</td>
+</tr>
+<tr>
+<td><strong>2</strong></td>
+<td>Tu montaje manda sobre Alexa</td>
+<td>Un sensor detecta a alguien y Alexa lo dice en voz alta</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="forma-1-el-esp32-se-hace-pasar-por-un-hue">Forma 1: el ESP32 se hace pasar por un Hue</h2>
+<p>Alexa sabe hablar con el Bridge de <a href="philips-hue.html">Philips Hue</a>. La librería <strong>Espalexa</strong> hace que el ESP32 imite uno. Alexa le envía las mismas órdenes <code>PUT</code> que ya conoces, y el ESP32 las convierte en lo que quieras.</p>
+<ul>
+<li>No hace falta crear cuentas ni instalar skills.</li>
+<li>Las órdenes van por tu propia red. Internet solo hace falta para que Alexa entienda la voz.</li>
+<li>Necesitas un <strong>altavoz Echo de verdad</strong>. La aplicación del móvil sola probablemente no lo encuentre.</li>
+</ul>
+<h3 id="preparar-la-librería">Preparar la librería</h3>
+<p>Descarga Espalexa desde su <a href="https://github.com/Aircoookie/Espalexa">página de GitHub</a> con <strong>Code → Download ZIP</strong>. En Arduino, ve a <strong>Programa → Incluir librería → Añadir biblioteca .ZIP</strong>.</p>
+<blockquote>
+<p>Hay avisos de que, con la versión 2.7.0 del Gestor de Librerías, Alexa solo encuentra uno de los aparatos. La copia de GitHub lo corrige.</p>
+</blockquote>
+<h3 id="el-programa">El programa</h3>
+<pre><code class="language-cpp">#include &lt;WiFi.h&gt;
+#include &lt;HTTPClient.h&gt;
+#include &lt;Espalexa.h&gt;
+
+const char* WIFI  = &quot;TU_WIFI&quot;;
+const char* CLAVE = &quot;TU_CLAVE&quot;;
+
+Espalexa alexa;
+
+// Envía un GET a un Shelly y enseña el código de respuesta
+void pedir(String url) {
+  HTTPClient http;
+  http.setConnectTimeout(800);
+  http.setTimeout(1500);
+  http.begin(url);
+  int codigo = http.GET();
+  Serial.println(url + &quot; -&gt; &quot; + String(codigo));
+  http.end();
+}
+
+// Alexa llama a estas funciones. brillo: 0 = apagar, 255 = al máximo
+void lampara(uint8_t brillo) {
+  pedir(String(&quot;http://192.168.1.50/rpc/Switch.Set?id=0&amp;on=&quot;) + (brillo &gt; 0 ? &quot;true&quot; : &quot;false&quot;));
+}
+
+void persiana(uint8_t brillo) {
+  int posicion = alexa.toPercent(brillo);
+  pedir(&quot;http://192.168.1.52/rpc/Cover.GoToPosition?id=0&amp;pos=&quot; + String(posicion));
+}
+
+void setup() {
+  Serial.begin(115200);
+  WiFi.begin(WIFI, CLAVE);
+  while (WiFi.status() != WL_CONNECTED) delay(500);
+  Serial.println(WiFi.localIP());
+
+  alexa.addDevice(&quot;Lámpara&quot;, lampara);
+  alexa.addDevice(&quot;Persiana&quot;, persiana);
+  alexa.begin();
+}
+
+void loop() {
+  alexa.loop();
+  delay(1);
+}
+</code></pre>
+<h3 id="que-alexa-lo-encuentre">Que Alexa lo encuentre</h3>
+<ol>
+<li>Conecta el ESP32 y el Echo a la <strong>misma wifi</strong>. Una red de invitados suele bloquear la búsqueda.</li>
+<li>Abre <code>http://IP_DEL_ESP32/espalexa</code>. Deben salir los dos aparatos.</li>
+<li>Di «Alexa, busca dispositivos» y espera un minuto.</li>
+<li>Di «Alexa, enciende la lámpara» o «Alexa, pon la persiana al 40 %».</li>
+</ol>
+<p>Alexa cree que la persiana es una luz: «al 40 %» es el brillo, y el programa lo usa como posición.</p>
+<blockquote>
+<p>Este sistema imita a Hue, no es algo oficial de Amazon. Con algunos Echo recientes puede dejar de funcionar. Vale para aprender, no para una instalación que tenga que durar.</p>
+</blockquote>
+<p><strong>Con Node-RED:</strong> el nodo <code>node-red-contrib-amazon-echo</code> hace lo mismo sin ESP32.</p>
+<h2 id="forma-2-que-tu-montaje-ponga-en-marcha-a-alexa">Forma 2: que tu montaje ponga en marcha a Alexa</h2>
+<p>Aquí se usa un servicio de internet que te da un interruptor virtual con su propia dirección. Al abrir esa URL, Alexa ejecuta una rutina.</p>
+<ol>
+<li>Crea un disparador en <a href="https://www.virtualsmarthome.xyz/url_routine_trigger/">Virtual Smart Home</a> o en <a href="https://voicemonkey.io">Voice Monkey</a>.</li>
+<li>Activa su skill en la aplicación Alexa y busca dispositivos.</li>
+<li>Crea una rutina. <strong>Cuando:</strong> se active ese disparador. <strong>Acción:</strong> que Alexa diga una frase.</li>
+<li>Pide la URL desde Node-RED, con un nodo <strong>http request</strong>, o desde el ESP32.</li>
+</ol>
+<blockquote>
+<p><strong>Esa URL es una llave.</strong> Quien la tenga puede activar tu rutina: no la publiques ni la dejes en un programa compartido. No la uses para abrir puertas ni para nada relacionado con la seguridad.</p>
+</blockquote>
+<h2 id="ejercicios">Ejercicios</h2>
+<ol>
+<li>¿Qué método HTTP usa el Echo para encender un Hue, y cuál usa el ESP32 para encender el Shelly?</li>
+<li>Dices «pon la persiana al 50 %» y sube del todo. ¿Dónde mirarías primero?</li>
+<li>Se corta internet. ¿Funciona la voz? ¿Y el botón físico del Shelly?</li>
+</ol>
+<details>
+<summary><strong>Soluciones</strong></summary>
+<ol>
+<li>El Echo usa <code>PUT</code>. El ESP32, en este programa, usa <code>GET</code>.</li>
+<li>En el monitor serie: ahí se ve qué posición ha calculado el programa y qué ha contestado el Shelly.</li>
+<li>La voz no, porque Alexa la interpreta en internet. El botón del Shelly sí. Por eso siempre hay que dejar un mando físico.</li>
+</ol>
+</details>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>

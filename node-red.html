@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Node-RED · Domótica</title>
+<meta name="description" content="Une aparatos dibujando: del primer flujo a manejar un Shelly.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#node-red">Inicio</a><a href="mqtt.html">MQTT</a><a href="node-red.html" aria-current=page>Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html">Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html">Test</a></nav><h1>Node-RED</h1><p>Une aparatos dibujando: del primer flujo a manejar un Shelly.</p></header>
+<script src="cadena.js"></script>
+<section class="juego"><h2>Mira cómo viaja un mensaje</h2><p>Elige un flujo y pulsa <b>Enviar</b>. En cada nodo verás el mensaje tal como está en ese momento.</p>
+<div class="fila" id="fl"></div><div class="fila"><label for="dato" id="ldato">Payload</label><input id="dato" type="text" style="flex:1 1 160px;width:auto" autocomplete="off"><button class="b1" id="env">Enviar</button></div>
+<div id="cad"></div><p class="sale" id="sal" aria-live="polite"></p></section>
+<script>{
+const $=i=>document.getElementById(i),G='#7a9cc6',V='#5b9a5b',Y='#d9a400',N='#d07a2d',M='#8b5fbf';
+const F=[
+['Hola','Hola',[['inject','lanza el mensaje',G],['debug','enseña lo que llega',V]],v=>[`payload:\n"${v}"`,`"${v}"`],v=>`En el panel de depuración aparece "${v}".`],
+['Decidir','28',[['inject','la temperatura',G],['switch','¿mayor que 26?',Y],['debug','enseña lo que llega',V]],v=>{const n=Number(v.replace(',','.'));return v.trim()===''||isNaN(n)?[`payload:\n"${v}"`,{mal:'no es un número'}]:n>26?[`payload:\n${n}`,'sí: sigue por la salida 1',`${n}`]:[`payload:\n${n}`,{mal:'no: el mensaje se queda aquí'}]},v=>{const n=Number(v.replace(',','.'));return v.trim()===''||isNaN(n)?'Un texto no se puede comparar así con 26. Escribe un número.':n>26?'Hace calor: el mensaje pasa. Aquí podrías poner un ventilador.':'No pasa de 26, así que el switch no deja seguir al mensaje.'}],
+['MQTT','ON',[['inject','lanza la orden',G],['mqtt out','casa/salon/luz',M],['Broker','reparte el mensaje','#4a5d7c'],['mqtt in','casa/salon/luz',M],['debug','enseña lo que llega',V]],v=>[`payload:\n"${v}"`,'publica en el topic','lo da a los suscritos',`topic:\ncasa/salon/luz\npayload:\n"${v}"`,`"${v}"`],v=>`"${v}" ha salido por mqtt out, ha pasado por el broker y ha vuelto por mqtt in.`],
+['HTTP a un Shelly','true',[['inject','true o false',G],['http request','GET Switch.Set',N],['Shelly','192.168.1.50','#0f5fc9'],['debug','enseña la respuesta',V]],v=>/^(true|false)$/.test(v.trim())?[`payload:\n${v.trim()}`,`GET /rpc/Switch.Set?id=0&on=${v.trim()}`,`200 OK\nlámpara ${v.trim()==='true'?'encendida':'apagada'}`,`{ was_on: ${luz} }`]:[`payload:\n"${v}"`,`GET /rpc/Switch.Set?id=0&on=${v}`,{mal:'400\n«on» debe ser true o false'}],v=>/^(true|false)$/.test(v.trim())?'was_on dice cómo estaba la lámpara antes de la orden.':'El Shelly ha contestado, pero no entiende la orden. Escribe true o false.']];
+let k=0,luz=false,env;
+$('fl').innerHTML=F.map((f,i)=>`<button data-i="${i}">${f[0]}</button>`).join('');
+function pon(i){k=i;$('dato').value=F[i][1];document.querySelectorAll('#fl button').forEach((b,j)=>b.ariaPressed=j===i);env=cadena($('cad'),F[i][2].map(([n,t,c])=>({n,t,c})));$('sal').textContent='Pulsa Enviar.'}
+function lanza(){const v=$('dato').value,f=F[k],t=f[3](v);$('sal').textContent='…';env(t,()=>{$('sal').textContent=f[4](v)});if(k===3&&/^(true|false)$/.test(v.trim()))luz=v.trim()==='true'}
+$('fl').onclick=e=>{const b=e.target.closest('button');if(b)pon(+b.dataset.i)};$('env').onclick=lanza;$('dato').onkeydown=e=>{if(e.key==='Enter')lanza()};pon(0);
+}</script>
+<main class="doc">
+<h2 id="qué-es-node-red">Qué es Node-RED</h2>
+<p>En Node-RED no se escribe un programa: <strong>se dibuja</strong>. Solo hay que conocer cuatro palabras.</p>
+<ul>
+<li><strong>Nodo:</strong> cada caja. Hace una sola tarea, como recibir un dato o mostrarlo.</li>
+<li><strong>Cable:</strong> la línea que une dos nodos. Los datos van siempre de izquierda a derecha.</li>
+<li><strong>Flujo:</strong> el dibujo completo, con sus nodos y sus cables.</li>
+<li><strong>Deploy (Desplegar):</strong> el botón que pone en marcha lo que has dibujado.</li>
+</ul>
+<p>Por los cables viajan mensajes. Cada mensaje se llama <code>msg</code>, y su dato principal es <code>msg.payload</code>. Si un sensor mide 24.5 grados, el payload es <code>24.5</code>.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Tipo de payload</th>
+<th>Ejemplo</th>
+<th>Para qué se usa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Número</td>
+<td><code>24.5</code></td>
+<td>Temperatura, humedad</td>
+</tr>
+<tr>
+<td>Texto</td>
+<td><code>&quot;ON&quot;</code></td>
+<td>Órdenes y avisos</td>
+</tr>
+<tr>
+<td>Verdadero o falso</td>
+<td><code>true</code></td>
+<td>Puerta abierta o cerrada</td>
+</tr>
+<tr>
+<td>Objeto</td>
+<td><code>{&quot;temp&quot;: 24.5, &quot;hum&quot;: 60}</code></td>
+<td>Varios datos juntos</td>
+</tr>
+</tbody>
+</table></div>
+<p>Con un objeto, cada dato se pide por su nombre: <code>msg.payload.temp</code> vale <code>24.5</code>.</p>
+<blockquote>
+<p>No es lo mismo el número <code>24</code> que el texto <code>&quot;24&quot;</code>. Con el número, <code>24 + 1</code> da <code>25</code>. Con el texto, <code>&quot;24&quot; + 1</code> da <code>&quot;241&quot;</code>.</p>
+</blockquote>
+<h2 id="instalarlo-en-windows">Instalarlo en Windows</h2>
+<ol>
+<li>Instala <strong>Node.js</strong> (versión LTS) desde <a href="https://nodejs.org">https://nodejs.org</a>.</li>
+<li>Abre PowerShell y escribe:</li>
+</ol>
+<pre><code class="language-powershell">npm install -g node-red
+node-red
+</code></pre>
+<ol start="3">
+<li>Abre <code>http://localhost:1880</code> en el navegador. No cierres la ventana de PowerShell mientras lo uses.</li>
+</ol>
+<h2 id="tu-primer-flujo">Tu primer flujo</h2>
+<ol>
+<li>Arrastra un nodo <strong>inject</strong> y un nodo <strong>debug</strong>.</li>
+<li>Únelos: desde el cuadradito derecho de <strong>inject</strong> hasta el izquierdo de <strong>debug</strong>.</li>
+<li>Haz doble clic en <strong>inject</strong>. En <code>msg.payload</code> elige texto (string), escribe <code>Hola</code> y pulsa <strong>Done</strong> (Hecho).</li>
+<li>Pulsa <strong>Deploy</strong>.</li>
+<li>Abre el panel de depuración, el del icono del bicho.</li>
+<li>Pulsa el botón que hay a la izquierda del nodo <strong>inject</strong>.</li>
+</ol>
+<p>Aparece <code>&quot;Hola&quot;</code>: es el payload que ha viajado por el cable.</p>
+<h2 id="los-nodos-que-más-se-usan">Los nodos que más se usan</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Nodo</th>
+<th>Qué hace</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>inject</strong></td>
+<td>Lanza un mensaje al pulsarlo o cada cierto tiempo</td>
+</tr>
+<tr>
+<td><strong>debug</strong></td>
+<td>Enseña lo que llega</td>
+</tr>
+<tr>
+<td><strong>change</strong></td>
+<td>Cambia o crea un dato del mensaje</td>
+</tr>
+<tr>
+<td><strong>switch</strong></td>
+<td>Decide por qué salida sigue el mensaje</td>
+</tr>
+<tr>
+<td><strong>function</strong></td>
+<td>Hace lo que escribas en JavaScript</td>
+</tr>
+<tr>
+<td><strong>mqtt in</strong> y <strong>mqtt out</strong></td>
+<td>Reciben y envían por MQTT</td>
+</tr>
+<tr>
+<td><strong>http request</strong></td>
+<td>Envía una petición HTTP, por ejemplo a un Shelly</td>
+</tr>
+<tr>
+<td><strong>trigger</strong></td>
+<td>Envía un valor y otro distinto pasado un tiempo</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="manejar-un-shelly-con-http-request">Manejar un Shelly con http request</h2>
+<p>Necesitas el <a download href="practicas-shelly.zip">simulador en tu ordenador</a> en marcha. Con un Shelly real, cambia <code>127.0.0.1:8080</code> por su IP.</p>
+<p><strong>Con GET</strong></p>
+<ol>
+<li>Pon dos nodos <strong>inject</strong>: uno envía <code>true</code> y el otro <code>false</code> (elige el tipo booleano).</li>
+<li>Únelos a un nodo <strong>http request</strong> y este a un <strong>debug</strong>.</li>
+<li>En <strong>http request</strong>, deja el método en <strong>GET</strong> y escribe esta URL, con tres llaves:</li>
+</ol>
+<pre><code>http://127.0.0.1:8080/rpc/Switch.Set?id=0&amp;on={{{payload}}}
+</code></pre>
+<ol start="4">
+<li>En <strong>Return</strong> elige <em>a parsed JSON object</em>. Pulsa <strong>Deploy</strong> y prueba los dos botones.</li>
+</ol>
+<p>Donde pone <code>{{{payload}}}</code>, Node-RED escribe el dato que llega. Con <code>true</code>, enciende. Con <code>false</code>, apaga.</p>
+<p><strong>Con POST</strong>, el cuerpo es el propio payload. Envía este objeto a <code>http://127.0.0.1:8080/rpc</code>:</p>
+<pre><code class="language-json">{&quot;id&quot;: 1, &quot;method&quot;: &quot;Switch.Toggle&quot;, &quot;params&quot;: {&quot;id&quot;: 0}}
+</code></pre>
+<blockquote>
+<p><strong>Flujo listo para importar:</strong> <a download href="node-red-shelly.json">node-red-shelly.json</a>. En Node-RED, abre el menú de las tres rayas, elige <strong>Import</strong> (Importar) y selecciona el archivo.</p>
+</blockquote>
+<h2 id="práctica">Práctica</h2>
+<ol>
+<li>Importa el flujo y enciende la lámpara con GET. ¿Qué aparece en el panel de depuración?</li>
+<li>Haz que se encienda cada 5 segundos usando <code>Switch.Toggle</code> y la repetición del nodo <strong>inject</strong>.</li>
+<li>Para el simulador y repite. ¿Qué dice Node-RED?</li>
+<li>Añade un <strong>switch</strong> para que solo se encienda si la temperatura pasa de 26.</li>
+</ol>
+<details>
+<summary><strong>Soluciones</strong></summary>
+<ol>
+<li>Un objeto con <code>was_on</code>: cómo estaba la lámpara <strong>antes</strong> de la orden.</li>
+<li>En <strong>inject</strong>, marca la repetición por intervalo cada 5 segundos y únelo a un <strong>http request</strong> con la URL <code>/rpc/Switch.Toggle?id=0</code>.</li>
+<li>Muestra un error de conexión. No hay código 404 ni 500, porque nadie contesta.</li>
+<li><strong>inject</strong> con el número, <strong>switch</strong> con la condición <code>&gt; 26</code> y, a su salida, el <strong>http request</strong> con la URL fija de encender.</li>
+</ol>
+</details>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proyecto final: pasillo inteligente · Domótica</title>
+<meta name="description" content="Sensor, MQTT, Node-RED, Shelly y Alexa trabajando juntos.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#proyecto">Inicio</a><a href="mqtt.html">MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html">Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html" aria-current=page>Proyecto</a><a href="test.html">Test</a></nav><h1>Proyecto final: pasillo inteligente</h1><p>Sensor, MQTT, Node-RED, Shelly y Alexa trabajando juntos.</p></header>
+<script src="cadena.js"></script>
+<section class="juego"><h2>Así tiene que funcionar</h2><p>Mueve la luz del pasillo y haz pasar a alguien.</p>
+<div class="fila"><label for="lz">Luz: <output id="lo">10</output> %</label><input type="range" id="lz" min="0" max="100" value="10" style="flex:1 1 160px;min-height:44px;accent-color:#0f5fc9"><button class="b1" id="pasa">Pasa alguien</button></div>
+<div id="cad"></div><p class="sale" id="sal" aria-live="polite">Lámpara apagada.</p></section>
+<script>{
+const $=i=>document.getElementById(i),env=cadena($('cad'),[{n:'ESP32',t:'detecta y publica',c:'#c8102e'},{n:'Broker',t:'reparte el mensaje',c:'#8b5fbf'},{n:'Node-RED',t:'¿hay menos de 30 % de luz?',c:'#d9a400'},{n:'Shelly',t:'enciende 30 segundos',c:'#0f5fc9'},{n:'Alexa',t:'avisa en voz alta',c:'#1f9bb5'}]);
+let r;$('lz').oninput=()=>$('lo').textContent=$('lz').value;
+$('pasa').onclick=()=>{const l=+$('lz').value,m='aula/pasillo/movimiento\n"ON"';
+ if(l>=30)return env([m,'lo da a Node-RED',{mal:`luz = ${l}\nno hace falta`}],()=>{if(!r)$('sal').textContent='Lámpara apagada. El paso queda registrado.'});
+ env([m,'lo da a Node-RED',`luz = ${l}\nsí: enciende`,'GET Switch.Set\non=true\ntoggle_after=30','«Hay alguien en el pasillo»'],()=>{clearInterval(r);let s=30;const p=()=>{$('sal').textContent=s?`Lámpara encendida. Se apaga en ${s} s.`:'Lámpara apagada. La ha apagado el propio Shelly.';if(!s--){clearInterval(r);r=0}};p();r=setInterval(p,1000)})};
+}</script>
+<main class="doc">
+<h2 id="el-encargo">El encargo</h2>
+<p>Un pasillo que se ilumina solo. Cuando alguien pasa y hay poca luz, la lámpara se enciende 30 segundos y Alexa avisa. De día no se enciende, pero el paso queda registrado.</p>
+<h2 id="quién-hace-qué">Quién hace qué</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Pieza</th>
+<th>Tarea</th>
+<th>Tema</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ESP32 con ESPHome</strong></td>
+<td>Detecta el movimiento, mide la luz y avisa</td>
+<td><a href="esphome.html">ESPHome</a></td>
+</tr>
+<tr>
+<td><strong>Broker MQTT</strong></td>
+<td>Reparte los avisos</td>
+<td><a href="mqtt.html">MQTT</a></td>
+</tr>
+<tr>
+<td><strong>Node-RED</strong></td>
+<td>Decide qué hacer</td>
+<td><a href="node-red.html">Node-RED</a></td>
+</tr>
+<tr>
+<td><strong>Shelly</strong></td>
+<td>Enciende la lámpara</td>
+<td><a href="http-teoria.html">HTTP</a></td>
+</tr>
+<tr>
+<td><strong>Alexa</strong></td>
+<td>Lo dice en voz alta</td>
+<td><a href="alexa.html">Alexa</a></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="material-por-grupo">Material por grupo</h2>
+<ul>
+<li>ESP32, sensor de movimiento PIR y fotorresistencia (LDR) con una resistencia de 10 kΩ</li>
+<li>Un Shelly con su lámpara, o el <a download href="practicas-shelly.zip">simulador</a></li>
+<li>Un ordenador con Mosquitto y Node-RED</li>
+<li>Un Echo, si lo hay. Sin él, el aviso se ve en el panel de depuración</li>
+</ul>
+<blockquote>
+<p><strong>La parte de 230 V</strong> la conecta o la revisa el profesor, siempre sin tensión.</p>
+</blockquote>
+<h2 id="paso-1-el-esp32">Paso 1. El ESP32</h2>
+<p>La salida del PIR va a GPIO27. La LDR va entre 3,3 V y GPIO34, y la resistencia de 10 kΩ entre GPIO34 y GND: cuanta más luz, más tensión.</p>
+<p>Comprueba que la salida de tu PIR es de 3,3 V. En los modelos habituales lo es, aunque se alimenten a 5 V.</p>
+<p>Descarga <a download href="pasillo.yaml">pasillo.yaml</a>, cambia la IP del broker y grábalo con <code>esphome run pasillo.yaml</code>. Publica dos topics:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Payload</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>aula/pasillo/movimiento</code></td>
+<td><code>ON</code> u <code>OFF</code></td>
+</tr>
+<tr>
+<td><code>aula/pasillo/luz</code></td>
+<td>De 0 (oscuro) a 100 (mucha luz)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="paso-2-el-broker">Paso 2. El broker</h2>
+<p>Arranca Mosquitto como en la <a href="mqtt.html">página de MQTT</a> y comprueba que llegan los mensajes:</p>
+<pre><code class="language-powershell">.\mosquitto_sub.exe -h localhost -t &quot;aula/pasillo/#&quot; -v
+</code></pre>
+<p>No sigas hasta verlos.</p>
+<h2 id="paso-3-node-red">Paso 3. Node-RED</h2>
+<p>Importa <a download href="node-red-pasillo.json">node-red-pasillo.json</a>. Guarda la última medida de luz y, cuando llega un <code>ON</code>, decide:</p>
+<pre><code class="language-javascript">const luz = flow.get(&quot;luz&quot;);
+if (msg.payload !== &quot;ON&quot;) return null;
+
+if (luz === undefined || luz &lt; 30) {
+    return [msg, { payload: &quot;Hay alguien en el pasillo&quot; }];
+}
+return [null, { payload: &quot;Paso registrado, hay luz suficiente&quot; }];
+</code></pre>
+<p>La primera salida enciende la lámpara. La segunda es el aviso.</p>
+<blockquote>
+<p>Si todavía no ha llegado ninguna medida de luz, enciende. Ante la duda, es mejor una luz de más que un pasillo a oscuras.</p>
+</blockquote>
+<p><strong>Sin ESP32:</strong> el flujo trae botones que simulan el movimiento, el día y la noche.</p>
+<h2 id="paso-4-el-shelly">Paso 4. El Shelly</h2>
+<p>Node-RED envía esta orden. <code>toggle_after=30</code> hace que <strong>el propio Shelly</strong> apague la lámpara a los 30 segundos, aunque se caiga la red:</p>
+<pre><code>http://127.0.0.1:8080/rpc/Switch.Set?id=0&amp;on=true&amp;toggle_after=30
+</code></pre>
+<p>Cambia <code>127.0.0.1:8080</code> por la IP de tu Shelly. El simulador enciende, pero no cuenta los 30 segundos.</p>
+<h2 id="paso-5-alexa">Paso 5. Alexa</h2>
+<p>Crea el disparador y la rutina como en la <a href="alexa.html">página de Alexa</a>. Después activa en Node-RED el nodo <strong>Aviso a Alexa</strong>, que viene desactivado, y escribe en él tu URL.</p>
+<h2 id="pruebas-que-hay-que-superar">Pruebas que hay que superar</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Prueba</th>
+<th>Qué debe pasar</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>De noche, pasa alguien</td>
+<td>Se enciende y avisa</td>
+</tr>
+<tr>
+<td>De día, pasa alguien</td>
+<td>No se enciende; queda registrado</td>
+</tr>
+<tr>
+<td>Pasan dos personas seguidas</td>
+<td>La cuenta de 30 segundos empieza otra vez</td>
+</tr>
+<tr>
+<td>Se apaga Node-RED con la luz encendida</td>
+<td>La luz se apaga igualmente</td>
+</tr>
+<tr>
+<td>Se desconecta el Shelly</td>
+<td>Node-RED enseña el error y sigue funcionando</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="cómo-se-evalúa">Cómo se evalúa</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Criterio</th>
+<th>Puntos</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>El sensor publica bien los dos topics</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Node-RED decide correctamente de día y de noche</td>
+<td>2</td>
+</tr>
+<tr>
+<td>La lámpara se enciende y se apaga sola</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Supera las cinco pruebas</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Explica el recorrido del mensaje y encuentra un fallo provocado</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Para ampliar:</strong> añade el pasillo a <a href="home-assistant.html">Home Assistant</a> y crea un panel con el estado y la luz.</p>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>

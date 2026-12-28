@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Home Assistant · Domótica</title>
+<meta name="description" content="Todos los aparatos en un mismo panel.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#home-assistant">Inicio</a><a href="mqtt.html">MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html">Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html" aria-current=page>Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html">Test</a></nav><h1>Home Assistant</h1><p>Todos los aparatos en un mismo panel.</p></header>
+<main class="doc">
+<h2 id="qué-es-home-assistant">Qué es Home Assistant</h2>
+<p>Es un programa gratuito que reúne todos los aparatos de la casa, sean de la marca que sean, en un mismo panel. Funciona en un equipo tuyo, sin depender de la nube.</p>
+<pre><code>Shelly ─────┐
+Philips Hue ┤
+ESPHome ────┼──▶ Home Assistant ──▶ Panel en el móvil o el ordenador
+MQTT ───────┤                   └──▶ Automatizaciones
+Node-RED ───┘
+</code></pre>
+<h2 id="home-assistant-o-node-red">Home Assistant o Node-RED</h2>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Home Assistant</th>
+<th>Node-RED</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Punto fuerte</td>
+<td>Ver y manejar todo en un panel</td>
+<td>Dibujar la lógica</td>
+</tr>
+<tr>
+<td>Añadir un aparato</td>
+<td>Suele encontrarlo solo</td>
+<td>Montas tú la petición</td>
+</tr>
+<tr>
+<td>Automatizaciones</td>
+<td>Con formularios o YAML</td>
+<td>Con nodos y cables</td>
+</tr>
+</tbody>
+</table></div>
+<p>No hay que elegir: muchas instalaciones usan los dos.</p>
+<h2 id="dónde-instalarlo">Dónde instalarlo</h2>
+<ul>
+<li><strong>Home Assistant OS:</strong> ocupa un equipo entero, como una Raspberry Pi o un mini PC. Es la opción más completa.</li>
+<li><strong>Máquina virtual:</strong> la misma versión dentro de VirtualBox. Es la mejor para un aula, porque no toca el ordenador.</li>
+<li><strong>Contenedor (Docker):</strong> para quien ya lo conoce. No incluye la tienda de complementos.</li>
+</ul>
+<p>Las instrucciones de cada una están en <a href="https://www.home-assistant.io/installation/">https://www.home-assistant.io/installation/</a>. Al terminar, se abre en <code>http://homeassistant.local:8123</code>.</p>
+<h2 id="añadir-los-aparatos">Añadir los aparatos</h2>
+<p>En <strong>Ajustes → Dispositivos y servicios</strong>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Aparato</th>
+<th>Qué hacer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Shelly</strong></td>
+<td>Suele aparecer solo. Si no, se añade con su IP</td>
+</tr>
+<tr>
+<td><strong>Philips Hue</strong></td>
+<td>Se añade y se pulsa el botón del Bridge</td>
+</tr>
+<tr>
+<td><strong>ESPHome</strong></td>
+<td>Su archivo YAML debe llevar el bloque <code>api:</code>. Después aparece solo</td>
+</tr>
+<tr>
+<td><strong>MQTT</strong></td>
+<td>Se indica la IP del broker</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cada dato o mando que aparece se llama <strong>entidad</strong>. Su nombre interno dice qué es: <code>switch.lampara_aula</code>, <code>sensor.temperatura_aula</code>.</p>
+<h2 id="una-automatización">Una automatización</h2>
+<p>Toda automatización contesta a tres preguntas:</p>
+<ul>
+<li><strong>Disparador:</strong> ¿cuándo?</li>
+<li><strong>Condición:</strong> ¿solo si…?</li>
+<li><strong>Acción:</strong> ¿qué hago?</li>
+</ul>
+<p>«Cuando haya movimiento, solo si es de noche, enciende la lámpara 30 segundos»:</p>
+<pre><code class="language-yaml">alias: Luz del pasillo
+mode: restart
+triggers:
+  - trigger: state
+    entity_id: binary_sensor.movimiento_pasillo
+    to: &quot;on&quot;
+conditions:
+  - condition: sun
+    after: sunset
+    before: sunrise
+actions:
+  - action: switch.turn_on
+    target:
+      entity_id: switch.lampara_pasillo
+  - delay: &quot;00:00:30&quot;
+  - action: switch.turn_off
+    target:
+      entity_id: switch.lampara_pasillo
+</code></pre>
+<p><code>mode: restart</code> hace que cada movimiento nuevo vuelva a contar los 30 segundos desde cero.</p>
+<p>Hazla primero con el formulario de <strong>Ajustes → Automatizaciones</strong>, y luego abre el menú de los tres puntos y elige <strong>Editar en YAML</strong> para ver cómo queda escrita.</p>
+<h2 id="práctica">Práctica</h2>
+<ol>
+<li>Añade un Shelly o un ESP32 con ESPHome y ponlo en un panel.</li>
+<li>Crea la automatización del pasillo con tus entidades.</li>
+<li>Cambia la condición para que dependa de un sensor de luz.</li>
+<li>Apaga el equipo de Home Assistant. ¿Qué sigue funcionando?</li>
+</ol>
+<details>
+<summary><strong>Pistas</strong></summary>
+<ol>
+<li>En el panel, pulsa el lápiz para editar y añade una tarjeta de entidades.</li>
+<li>Lo único que cambia son los tres <code>entity_id</code>.</li>
+<li>Usa una condición de tipo <strong>estado numérico</strong>, por debajo de un valor.</li>
+<li>Los pulsadores físicos y lo que esté programado dentro de cada aparato. Las automatizaciones del servidor, no.</li>
+</ol>
+</details>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>

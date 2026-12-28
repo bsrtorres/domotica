@@ -1,0 +1,336 @@
+[
+ {
+  "id": "p1",
+  "type": "tab",
+  "label": "Pasillo",
+  "disabled": false,
+  "info": ""
+ },
+ {
+  "id": "b1",
+  "type": "mqtt-broker",
+  "name": "Broker del aula",
+  "broker": "localhost",
+  "port": "1883",
+  "clientid": "",
+  "autoConnect": true,
+  "usetls": false,
+  "protocolVersion": "4",
+  "keepalive": "60",
+  "cleansession": true,
+  "birthTopic": "",
+  "closeTopic": "",
+  "willTopic": ""
+ },
+ {
+  "id": "pc",
+  "type": "comment",
+  "z": "p1",
+  "name": "Botones para probar sin ESP32 (publican en el broker)",
+  "info": "",
+  "x": 250,
+  "y": 40,
+  "wires": []
+ },
+ {
+  "id": "q1",
+  "type": "inject",
+  "z": "p1",
+  "x": 120,
+  "y": 80,
+  "wires": [
+   [
+    "o1"
+   ]
+  ],
+  "name": "Pasa alguien",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "ON",
+  "payloadType": "str"
+ },
+ {
+  "id": "q2",
+  "type": "inject",
+  "z": "p1",
+  "x": 110,
+  "y": 120,
+  "wires": [
+   [
+    "o1"
+   ]
+  ],
+  "name": "Se va",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "OFF",
+  "payloadType": "str"
+ },
+ {
+  "id": "o1",
+  "type": "mqtt out",
+  "z": "p1",
+  "x": 340,
+  "y": 100,
+  "wires": [],
+  "name": "movimiento",
+  "topic": "aula/pasillo/movimiento",
+  "qos": "1",
+  "retain": "false",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "b1"
+ },
+ {
+  "id": "q3",
+  "type": "inject",
+  "z": "p1",
+  "x": 120,
+  "y": 180,
+  "wires": [
+   [
+    "o2"
+   ]
+  ],
+  "name": "Es de noche (5)",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "5",
+  "payloadType": "num"
+ },
+ {
+  "id": "q4",
+  "type": "inject",
+  "z": "p1",
+  "x": 120,
+  "y": 220,
+  "wires": [
+   [
+    "o2"
+   ]
+  ],
+  "name": "Es de día (80)",
+  "props": [
+   {
+    "p": "payload"
+   }
+  ],
+  "repeat": "",
+  "crontab": "",
+  "once": false,
+  "onceDelay": 0.1,
+  "topic": "",
+  "payload": "80",
+  "payloadType": "num"
+ },
+ {
+  "id": "o2",
+  "type": "mqtt out",
+  "z": "p1",
+  "x": 320,
+  "y": 200,
+  "wires": [],
+  "name": "luz",
+  "topic": "aula/pasillo/luz",
+  "qos": "1",
+  "retain": "true",
+  "respTopic": "",
+  "contentType": "",
+  "userProps": "",
+  "correl": "",
+  "expiry": "",
+  "broker": "b1"
+ },
+ {
+  "id": "m1",
+  "type": "mqtt in",
+  "z": "p1",
+  "x": 140,
+  "y": 320,
+  "wires": [
+   [
+    "g1"
+   ]
+  ],
+  "name": "Luz",
+  "topic": "aula/pasillo/luz",
+  "qos": "1",
+  "datatype": "auto-detect",
+  "broker": "b1",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0
+ },
+ {
+  "id": "g1",
+  "type": "function",
+  "z": "p1",
+  "x": 360,
+  "y": 320,
+  "wires": [
+   []
+  ],
+  "name": "Guardar la luz",
+  "func": "flow.set(\"luz\", Number(msg.payload));\nnode.status({ text: \"Luz: \" + msg.payload });\nreturn null;",
+  "outputs": 1,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": []
+ },
+ {
+  "id": "m2",
+  "type": "mqtt in",
+  "z": "p1",
+  "x": 140,
+  "y": 400,
+  "wires": [
+   [
+    "g2"
+   ]
+  ],
+  "name": "Movimiento",
+  "topic": "aula/pasillo/movimiento",
+  "qos": "1",
+  "datatype": "auto-detect",
+  "broker": "b1",
+  "nl": false,
+  "rap": true,
+  "rh": 0,
+  "inputs": 0
+ },
+ {
+  "id": "g2",
+  "type": "function",
+  "z": "p1",
+  "x": 360,
+  "y": 400,
+  "wires": [
+   [
+    "h9"
+   ],
+   [
+    "d9",
+    "h8"
+   ]
+  ],
+  "name": "¿Enciendo?",
+  "func": "const luz = flow.get(\"luz\");\nif (msg.payload !== \"ON\") return null;\n\nif (luz === undefined || luz < 30) {\n    return [msg, { payload: \"Hay alguien en el pasillo\" }];\n}\nreturn [null, { payload: \"Paso registrado, hay luz suficiente\" }];",
+  "outputs": 2,
+  "timeout": 0,
+  "noerr": 0,
+  "initialize": "",
+  "finalize": "",
+  "libs": []
+ },
+ {
+  "id": "h9",
+  "type": "http request",
+  "z": "p1",
+  "x": 580,
+  "y": 380,
+  "wires": [
+   [
+    "d8"
+   ]
+  ],
+  "name": "Encender 30 s",
+  "method": "GET",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "http://127.0.0.1:8080/rpc/Switch.Set?id=0&on=true&toggle_after=30",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": []
+ },
+ {
+  "id": "d8",
+  "type": "debug",
+  "z": "p1",
+  "x": 770,
+  "y": 380,
+  "wires": [],
+  "name": "Shelly",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto"
+ },
+ {
+  "id": "d9",
+  "type": "debug",
+  "z": "p1",
+  "x": 560,
+  "y": 440,
+  "wires": [],
+  "name": "Aviso",
+  "active": true,
+  "tosidebar": true,
+  "console": false,
+  "tostatus": true,
+  "complete": "payload",
+  "targetType": "msg",
+  "statusVal": "payload",
+  "statusType": "auto"
+ },
+ {
+  "id": "h8",
+  "type": "http request",
+  "z": "p1",
+  "x": 590,
+  "y": 500,
+  "wires": [
+   []
+  ],
+  "name": "Aviso a Alexa",
+  "method": "GET",
+  "ret": "obj",
+  "paytoqs": "ignore",
+  "url": "https://PEGA-AQUI-TU-URL",
+  "tls": "",
+  "persist": false,
+  "proxy": "",
+  "insecureHTTPParser": false,
+  "authType": "",
+  "senderr": false,
+  "headers": [],
+  "d": true
+ }
+]

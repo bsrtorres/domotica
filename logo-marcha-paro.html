@@ -1,0 +1,495 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>LOGO transparente: marcha-paro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --bg:#e8eeec; --panel:#f7f9f8; --ink:#17201e; --muted:#566662; --line:#c4cfcb;
+  --off:#8d9b97; --on:#e8590c; --on-soft:rgba(232,89,12,.28);
+  --go:#2b8a3e; --stop:#c92a2a; --accent:#0e6a68;
+  --shell:rgba(176,194,189,.22); --shell-edge:#8aa09a; --strip:rgba(150,168,163,.35);
+  --gate:#ffffffd9; --gate-edge:#5d6f6a; --pcb:rgba(14,106,104,.08);
+  --lcd:#bccda4; --lcd-ink:#233019; --screw:#b8c2bf; --screw-edge:#6f7d79;
+  --hl:rgba(232,89,12,.12);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1513; --panel:#171f1d; --ink:#e2eae7; --muted:#95a5a1; --line:#2b3734;
+    --off:#4b5955; --on:#ff8d45; --on-soft:rgba(255,141,69,.30);
+    --go:#51cf66; --stop:#ff6b6b; --accent:#4fb5ac;
+    --shell:rgba(120,150,144,.10); --shell-edge:#4e6660; --strip:rgba(90,112,107,.35);
+    --gate:#1c2624e6; --gate-edge:#8aa19b; --pcb:rgba(79,181,172,.07);
+    --lcd:#27361f; --lcd-ink:#c6f59a; --screw:#55625f; --screw-edge:#8a9894;
+    --hl:rgba(255,141,69,.14);
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1513; --panel:#171f1d; --ink:#e2eae7; --muted:#95a5a1; --line:#2b3734;
+  --off:#4b5955; --on:#ff8d45; --on-soft:rgba(255,141,69,.30);
+  --go:#51cf66; --stop:#ff6b6b; --accent:#4fb5ac;
+  --shell:rgba(120,150,144,.10); --shell-edge:#4e6660; --strip:rgba(90,112,107,.35);
+  --gate:#1c2624e6; --gate-edge:#8aa19b; --pcb:rgba(79,181,172,.07);
+  --lcd:#27361f; --lcd-ink:#c6f59a; --screw:#55625f; --screw-edge:#8a9894;
+  --hl:rgba(255,141,69,.14);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Barlow",system-ui,sans-serif;padding:0 16px}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 40px;display:grid;gap:22px}
+header{display:grid;gap:6px}
+.eyebrow{font:600 12px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(30px,4.4vw,46px)/1.02 "Barlow Condensed","Arial Narrow",sans-serif;margin:0;text-wrap:balance;letter-spacing:.005em}
+.lead{margin:0;color:var(--muted);max-width:68ch}
+.lead b{color:var(--ink);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:22px;align-items:start}
+@media (max-width:900px){.grid{grid-template-columns:1fr}}
+.stage{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;overflow-x:auto}
+.stage svg{display:block;width:100%;height:auto;min-width:520px}
+aside{display:grid;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:12px}
+h2{font:600 13px/1 "IBM Plex Mono",ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:0}
+.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pb{appearance:none;border:2px solid var(--c);background:transparent;color:var(--ink);border-radius:10px;padding:12px 10px;cursor:pointer;display:grid;gap:2px;text-align:left;font:inherit;user-select:none;-webkit-user-select:none;touch-action:none;transition:background .08s,transform .08s}
+.pb .k{font:700 20px/1 "Barlow Condensed",sans-serif;color:var(--c)}
+.pb .s{font:500 12px/1.2 "IBM Plex Mono",monospace;color:var(--muted)}
+.pb.active{background:var(--c);transform:translateY(1px)}
+.pb.active .k,.pb.active .s{color:#fff}
+.pb:focus-visible,.small:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.pb.go{--c:var(--go)} .pb.stop{--c:var(--stop)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+label.chk{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+.small{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 12px;font:500 13px "Barlow",sans-serif;cursor:pointer}
+.small:hover{border-color:var(--accent)}
+.hint{font-size:13px;color:var(--muted);margin:0}
+kbd{font:500 12px "IBM Plex Mono",monospace;border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px}
+.chips{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.chip{border:1px solid var(--line);border-radius:8px;padding:8px;display:grid;gap:2px;text-align:center;font-variant-numeric:tabular-nums}
+.chip .n{font:600 12px "IBM Plex Mono",monospace;color:var(--muted)}
+.chip .v{font:700 26px/1 "Barlow Condensed",sans-serif;color:var(--off)}
+.chip.on{border-color:var(--on);background:var(--hl)}
+.chip.on .v{color:var(--on)}
+.eq{font:500 15px/1.7 "IBM Plex Mono",monospace;display:grid;gap:4px}
+.eq .live{color:var(--muted);font-size:13px}
+.eq .one{color:var(--on);font-weight:600}
+.ov{text-decoration:overline}
+.explain{margin:0;padding:10px 12px;border-left:3px solid var(--accent);background:var(--hl);border-radius:0 8px 8px 0;font-size:14px}
+table{border-collapse:collapse;width:100%;font:500 13px "IBM Plex Mono",monospace;font-variant-numeric:tabular-nums}
+th,td{padding:5px 6px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:12px}
+td:last-child,th:last-child{text-align:left;font-family:"Barlow",sans-serif;font-size:13px}
+tr.cur td{background:var(--hl);color:var(--ink);font-weight:600}
+tr.cur td:first-child{box-shadow:inset 3px 0 0 var(--on)}
+.log{list-style:none;margin:0;padding:0;display:grid;gap:4px;font:400 12.5px/1.4 "IBM Plex Mono",monospace;max-height:170px;overflow:auto}
+.log li{display:flex;gap:10px;color:var(--muted)}
+.log li b{color:var(--ink);font-weight:500}
+.log time{color:var(--accent)}
+
+/* ---------- SVG ---------- */
+svg text{font-family:"IBM Plex Mono",ui-monospace,monospace;fill:var(--ink)}
+.t-lab{font-size:12px;fill:var(--muted)}
+.t-big{font:700 17px "Barlow Condensed",sans-serif;fill:var(--ink)}
+.t-blk{font-size:10.5px;fill:var(--muted);letter-spacing:.04em}
+.t-sym{font:600 17px "IBM Plex Mono",monospace;fill:var(--ink)}
+.shell{fill:var(--shell);stroke:var(--shell-edge);stroke-width:2}
+.strip{fill:var(--strip);stroke:var(--shell-edge);stroke-width:1}
+.screw{fill:var(--screw);stroke:var(--screw-edge);stroke-width:1.5}
+.screw.on{fill:var(--on);stroke:var(--on)}
+.wire{fill:none;stroke:var(--off);stroke-width:3;stroke-linejoin:round;stroke-linecap:round;transition:stroke .12s}
+.wire.on{stroke:var(--on);filter:drop-shadow(0 0 3px var(--on-soft))}
+.flow{fill:none;stroke:#fff;stroke-width:1.6;stroke-dasharray:3 13;stroke-linecap:round;opacity:0;stroke-linejoin:round}
+.flow.on{opacity:.85;animation:flow .6s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.pwr{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-dasharray:6 4}
+.gate rect{fill:var(--gate);stroke:var(--gate-edge);stroke-width:1.6;transition:stroke .12s}
+.gate.on rect{stroke:var(--on);stroke-width:2.4}
+.bub{fill:var(--gate);stroke:var(--gate-edge);stroke-width:1.6}
+.gate.on .bub{stroke:var(--on)}
+.val{font:600 11px "IBM Plex Mono",monospace;fill:var(--off)}
+.val.on{fill:var(--on)}
+.dot{fill:var(--off)} .dot.on{fill:var(--on)}
+.lcd{fill:var(--lcd);stroke:var(--shell-edge);stroke-width:1.2}
+.lcd-t{font:600 15px "IBM Plex Mono",monospace;fill:var(--lcd-ink);letter-spacing:.14em}
+.lcd-s{font:500 9px "IBM Plex Mono",monospace;fill:var(--lcd-ink);opacity:.7;letter-spacing:.1em}
+.sensor{cursor:pointer}
+.sensor .body{fill:var(--panel);stroke:var(--gate-edge);stroke-width:1.6}
+.sensor .pad{stroke-width:3;fill:transparent;transition:fill .08s}
+.sensor.go .pad{stroke:var(--go)} .sensor.stop .pad{stroke:var(--stop)}
+.sensor.go.on .pad{fill:var(--go)} .sensor.stop.on .pad{fill:var(--stop)}
+.sensor .led{fill:var(--off)} .sensor.on .led{fill:var(--on)}
+.pcb{fill:url(#pcb)}
+.motor circle.m{fill:var(--panel);stroke:var(--gate-edge);stroke-width:2}
+.motor.on circle.m{stroke:var(--on);stroke-width:3}
+.rotor{transform-box:fill-box;transform-origin:center}
+.motor.on .rotor{animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rotor path{fill:var(--off)} .motor.on .rotor path{fill:var(--on)}
+.lamp circle{fill:var(--panel);stroke:var(--gate-edge);stroke-width:2;transition:fill .12s}
+.lamp line{stroke:var(--gate-edge);stroke-width:2}
+.lamp.on circle{fill:var(--stop);stroke:var(--stop);filter:drop-shadow(0 0 10px var(--stop))}
+.lamp.on line{stroke:#fff}
+.glass{fill:url(#glass);pointer-events:none}
+@media (prefers-reduced-motion:reduce){
+  .flow.on,.motor.on .rotor{animation:none}
+}
+</style>
+
+<div class="wrap">
+  <header>
+    <span class="eyebrow">Automatismos · LOGO! · Marcha-paro con enclavamiento</span>
+    <h1>Marcha-paro en un LOGO transparente</h1>
+    <p class="lead">Dos sensores entran por <b>I1 (marcha)</b> e <b>I2 (paro)</b>. Dentro del LOGO, una puerta OR, una AND y dos NOT forman el circuito de autorretención. <b>Q1</b> alimenta el motor y <b>Q2</b> enciende el piloto rojo mientras la máquina está parada. El naranja indica señal a 1.</p>
+  </header>
+
+  <div class="grid">
+    <div class="stage">
+      <svg viewBox="150 14 650 770" role="img" aria-label="Esquema del LOGO transparente con puertas lógicas, sensores de marcha y paro, motor en Q1 y piloto en Q2">
+        <defs>
+          <pattern id="pcb" width="18" height="18" patternUnits="userSpaceOnUse">
+            <path d="M18 0H0V18" style="fill:none;stroke:var(--pcb);stroke-width:1"/>
+          </pattern>
+          <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+            <stop offset=".35" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset=".8" stop-color="#ffffff" stop-opacity="0"/>
+            <stop offset="1" stop-color="#ffffff" stop-opacity=".10"/>
+          </linearGradient>
+        </defs>
+
+        <!-- Fuente -->
+        <rect x="170" y="56" width="120" height="54" rx="6" style="fill:var(--panel);stroke:var(--accent);stroke-width:1.6"/>
+        <text x="230" y="80" text-anchor="middle" class="t-big">24 V DC</text>
+        <text x="230" y="98" text-anchor="middle" class="t-lab">Fuente</text>
+        <path class="pwr" d="M210 110V183"/>
+        <path class="pwr" d="M260 110V183"/>
+
+        <!-- Sensores -->
+        <g class="sensor go" id="sv1" data-in="I1">
+          <text x="350" y="38" text-anchor="middle" class="t-big" style="fill:var(--go)">S1 · Marcha</text>
+          <rect class="body" x="314" y="48" width="72" height="74" rx="10"/>
+          <circle class="pad" cx="350" cy="82" r="22"/>
+          <circle class="led" cx="376" cy="58" r="4"/>
+          <text x="350" y="116" text-anchor="middle" class="t-blk">NA</text>
+        </g>
+        <g class="sensor stop" id="sv2" data-in="I2">
+          <text x="450" y="38" text-anchor="middle" class="t-big" style="fill:var(--stop)">S2 · Paro</text>
+          <rect class="body" x="414" y="48" width="72" height="74" rx="10"/>
+          <circle class="pad" cx="450" cy="82" r="22"/>
+          <circle class="led" cx="476" cy="58" r="4"/>
+          <text x="450" y="116" text-anchor="middle" class="t-blk">NA</text>
+        </g>
+
+        <!-- Carcasa transparente -->
+        <rect class="shell" x="160" y="150" width="620" height="470" rx="14"/>
+        <rect class="pcb" x="172" y="228" width="596" height="322"/>
+        <rect class="strip" x="160" y="150" width="620" height="75" rx="14"/>
+        <rect class="strip" x="160" y="552" width="620" height="68" rx="14"/>
+
+        <!-- Bornes superiores -->
+        <g>
+          <text x="210" y="170" text-anchor="middle" class="t-lab">L+</text>
+          <text x="260" y="170" text-anchor="middle" class="t-lab">M</text>
+          <text x="350" y="170" text-anchor="middle" class="t-lab" style="fill:var(--ink)">I1</text>
+          <text x="450" y="170" text-anchor="middle" class="t-lab" style="fill:var(--ink)">I2</text>
+          <text x="550" y="170" text-anchor="middle" class="t-lab">I3</text>
+          <text x="650" y="170" text-anchor="middle" class="t-lab">I4</text>
+          <circle class="screw" cx="210" cy="195" r="12"/>
+          <circle class="screw" cx="260" cy="195" r="12"/>
+          <circle class="screw" data-sig="I1" cx="350" cy="195" r="12"/>
+          <circle class="screw" data-sig="I2" cx="450" cy="195" r="12"/>
+          <circle class="screw" cx="550" cy="195" r="12"/>
+          <circle class="screw" cx="650" cy="195" r="12"/>
+        </g>
+
+        <!-- Cables (señal) -->
+        <g id="wires">
+          <path data-sig="I1" d="M350 122V183"/>
+          <path data-sig="I2" d="M450 122V183"/>
+          <path data-sig="I1" d="M350 207V255H220V310H240"/>
+          <path data-sig="I2" d="M450 207V270H480"/>
+          <path data-sig="NI2" d="M540 270H565V340H590"/>
+          <path data-sig="OR" d="M300 325H320V380H590"/>
+          <path data-sig="Q1" d="M660 360H720V450H200V340H240"/>
+          <path data-sig="Q1" d="M520 450V568"/>
+          <path data-sig="Q1" d="M580 450V510H610"/>
+          <path data-sig="Q2" d="M670 510H700V568"/>
+          <path data-sig="Q1" d="M520 592V660"/>
+          <path data-sig="Q2" d="M700 592V660"/>
+        </g>
+        <circle class="dot" data-sig="Q1" cx="520" cy="450" r="5"/>
+        <circle class="dot" data-sig="Q1" cx="580" cy="450" r="5"/>
+        <text x="206" y="400" class="t-blk" transform="rotate(-90 206 400)">realimentación Q1</text>
+
+        <!-- Puertas lógicas -->
+        <g class="gate" data-sig="OR">
+          <text x="270" y="283" text-anchor="middle" class="t-blk">B001</text>
+          <rect x="240" y="290" width="60" height="70" rx="3"/>
+          <text x="270" y="331" text-anchor="middle" class="t-sym">≥1</text>
+        </g>
+        <g class="gate" data-sig="NI2">
+          <text x="505" y="244" text-anchor="middle" class="t-blk">B003</text>
+          <rect x="480" y="250" width="50" height="40" rx="3"/>
+          <text x="505" y="276" text-anchor="middle" class="t-sym">1</text>
+          <circle class="bub" cx="535" cy="270" r="5"/>
+        </g>
+        <g class="gate" data-sig="Q1">
+          <text x="625" y="313" text-anchor="middle" class="t-blk">B002</text>
+          <rect x="590" y="320" width="70" height="80" rx="3"/>
+          <text x="625" y="366" text-anchor="middle" class="t-sym">&amp;</text>
+        </g>
+        <g class="gate" data-sig="Q2">
+          <text x="635" y="484" text-anchor="middle" class="t-blk">B004</text>
+          <rect x="610" y="490" width="50" height="40" rx="3"/>
+          <text x="635" y="516" text-anchor="middle" class="t-sym">1</text>
+          <circle class="bub" cx="665" cy="510" r="5"/>
+        </g>
+
+        <!-- Valores en salidas de bloque -->
+        <text class="val" data-sig="OR" x="326" y="318">0</text>
+        <text class="val" data-sig="NI2" x="548" y="262">0</text>
+        <text class="val" data-sig="Q1" x="668" y="352">0</text>
+        <text class="val" data-sig="Q2" x="676" y="502">0</text>
+
+        <!-- Pantalla -->
+        <rect class="lcd" x="604" y="234" width="150" height="66" rx="4"/>
+        <text x="614" y="248" class="lcd-s">LOGO! · RUN</text>
+        <text id="lcd1" x="614" y="269" class="lcd-t">I:0000</text>
+        <text id="lcd2" x="614" y="290" class="lcd-t">Q:0000</text>
+
+        <!-- Bornes inferiores -->
+        <g>
+          <circle class="screw" data-sig="Q1" cx="520" cy="580" r="12"/>
+          <circle class="screw" data-sig="Q2" cx="700" cy="580" r="12"/>
+          <circle class="screw" cx="340" cy="580" r="12"/>
+          <circle class="screw" cx="430" cy="580" r="12"/>
+          <text x="500" y="584" text-anchor="end" class="t-lab" style="fill:var(--ink)">Q1</text>
+          <text x="680" y="584" text-anchor="end" class="t-lab" style="fill:var(--ink)">Q2</text>
+          <text x="320" y="584" text-anchor="end" class="t-lab">Q3</text>
+          <text x="410" y="584" text-anchor="end" class="t-lab">Q4</text>
+          <text x="760" y="608" text-anchor="end" class="t-blk">salidas a relé</text>
+        </g>
+
+        <rect class="glass" x="160" y="150" width="620" height="470" rx="14"/>
+
+        <!-- Cargas -->
+        <g class="motor" id="motor">
+          <circle class="m" cx="520" cy="700" r="38"/>
+          <g class="rotor">
+            <path d="M520 700 L514 670 A30 30 0 0 1 526 670Z"/>
+            <path d="M520 700 L514 670 A30 30 0 0 1 526 670Z" transform="rotate(120 520 700)"/>
+            <path d="M520 700 L514 670 A30 30 0 0 1 526 670Z" transform="rotate(240 520 700)"/>
+          </g>
+          <circle cx="520" cy="700" r="11" style="fill:var(--panel);stroke:var(--gate-edge)"/>
+          <text x="520" y="705" text-anchor="middle" style="font:700 13px 'Barlow Condensed',sans-serif">M</text>
+          <text x="520" y="762" text-anchor="middle" class="t-lab">M1 · Motor</text>
+        </g>
+        <g class="lamp" id="lamp">
+          <circle cx="700" cy="700" r="30"/>
+          <line x1="679" y1="679" x2="721" y2="721"/>
+          <line x1="721" y1="679" x2="679" y2="721"/>
+          <text x="700" y="762" text-anchor="middle" class="t-lab">H1 · Piloto de paro</text>
+        </g>
+      </svg>
+    </div>
+
+    <aside>
+      <section class="card">
+        <h2>Sensores</h2>
+        <div class="btns">
+          <button class="pb go" id="b1" data-in="I1" type="button"><span class="k">S1 · Marcha</span><span class="s">entrada I1 · tecla 1</span></button>
+          <button class="pb stop" id="b2" data-in="I2" type="button"><span class="k">S2 · Paro</span><span class="s">entrada I2 · tecla 2</span></button>
+        </div>
+        <div class="row">
+          <label class="chk"><input type="checkbox" id="latch"> Modo interruptor (un clic fija la señal)</label>
+          <button class="small" id="reset" type="button">Reiniciar</button>
+        </div>
+        <p class="hint">Mantén pulsado un botón, o el sensor en el dibujo, para activar la entrada. Pulsa ambos a la vez: el paro tiene prioridad.</p>
+      </section>
+
+      <section class="card">
+        <h2>Estado</h2>
+        <div class="chips">
+          <div class="chip" data-sig="I1"><span class="n">I1</span><span class="v">0</span></div>
+          <div class="chip" data-sig="I2"><span class="n">I2</span><span class="v">0</span></div>
+          <div class="chip" data-sig="Q1"><span class="n">Q1</span><span class="v">0</span></div>
+          <div class="chip" data-sig="Q2"><span class="n">Q2</span><span class="v">0</span></div>
+        </div>
+        <p class="explain" id="explain"></p>
+      </section>
+
+      <section class="card">
+        <h2>Ecuaciones</h2>
+        <div class="eq">
+          <div>Q1 = (I1 + Q1) · <span class="ov">I2</span></div>
+          <div class="live" id="eq1"></div>
+          <div>Q2 = <span class="ov">Q1</span></div>
+          <div class="live" id="eq2"></div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Tabla de verdad</h2>
+        <div style="overflow-x:auto">
+          <table>
+            <thead><tr><th>I1</th><th>I2</th><th>Q1 ant.</th><th>Q1</th><th>Q2</th><th>Situación</th></tr></thead>
+            <tbody id="tt"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Registro</h2>
+        <ul class="log" id="log"></ul>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<script>
+(function(){
+  const S = {I1:0, I2:0, Q1:0, Q2:1, OR:0, NI2:1};
+  let prevQ1 = 0;
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+
+  // Duplicate every signal wire with a "flow" overlay
+  $$('#wires path').forEach(p => {
+    p.classList.add('wire');
+    const f = p.cloneNode();
+    f.setAttribute('class','flow');
+    p.after(f);
+  });
+
+  function evaluate(){
+    prevQ1 = S.Q1;
+    // LOGO scan: recompute until stable (feedback loop)
+    for (let i = 0; i < 3; i++){
+      S.NI2 = S.I2 ? 0 : 1;
+      S.OR  = (S.I1 || S.Q1) ? 1 : 0;
+      S.Q1  = (S.OR && S.NI2) ? 1 : 0;
+    }
+    S.Q2 = S.Q1 ? 0 : 1;
+  }
+
+  const rows = [];
+  (function buildTable(){
+    const desc = {
+      '000':'Reposo, parada','001':'Enclavado (autorretención)',
+      '010':'Paro sin marcha','011':'Paro: se desenclava',
+      '100':'Marcha: arranca','101':'Marcha mantenida',
+      '110':'Ambos: gana el paro','111':'Ambos: gana el paro'
+    };
+    const tb = $('#tt');
+    for (let i1=0;i1<2;i1++) for (let i2=0;i2<2;i2++) for (let q=0;q<2;q++){
+      const q1 = ((i1||q) && !i2) ? 1 : 0;
+      const tr = document.createElement('tr');
+      tr.dataset.k = ''+i1+i2+q;
+      tr.innerHTML = `<td>${i1}</td><td>${i2}</td><td>${q}</td><td>${q1}</td><td>${q1?0:1}</td><td>${desc[''+i1+i2+q]}</td>`;
+      tb.appendChild(tr); rows.push(tr);
+    }
+  })();
+
+  function explain(){
+    if (S.I1 && S.I2) return 'Marcha y paro a la vez: la NOT (B003) pone un 0 en la AND y Q1 no puede activarse. El paro tiene prioridad.';
+    if (S.I2) return 'I2 = 1 → la NOT (B003) entrega 0 → la AND (B002) cae a 0. Q1 se desactiva, se corta la realimentación y Q2 enciende el piloto.';
+    if (S.I1 && S.Q1) return 'I1 = 1 → la OR (B001) da 1 y la AND (B002) activa Q1. La señal de Q1 vuelve a la OR: ya puedes soltar la marcha.';
+    if (S.Q1) return 'Autorretención: la salida Q1 realimenta la OR (B001), así que el motor sigue en marcha aunque I1 vuelva a 0.';
+    return 'Máquina parada. Q2 = NOT Q1 = 1, el piloto rojo indica paro. Activa S1 para arrancar.';
+  }
+
+  const t0 = performance.now();
+  function log(msg){
+    const li = document.createElement('li');
+    const s = ((performance.now()-t0)/1000).toFixed(1).padStart(5,' ');
+    li.innerHTML = `<time>${s}s</time><b>${msg}</b>`;
+    const ul = $('#log');
+    ul.prepend(li);
+    while (ul.children.length > 30) ul.lastChild.remove();
+  }
+
+  function render(){
+    $$('[data-sig]').forEach(el => {
+      const v = S[el.dataset.sig];
+      if (v === undefined) return;
+      el.classList.toggle('on', !!v);
+    });
+    $$('.flow').forEach(f => f.classList.toggle('on', !!S[f.dataset.sig]));
+    $$('text.val').forEach(t => {
+      const k = t.dataset.sig, v = S[k];
+      t.textContent = v;
+    });
+    $$('.chip').forEach(c => c.querySelector('.v').textContent = S[c.dataset.sig]);
+    $('#sv1').classList.toggle('on', !!S.I1);
+    $('#sv2').classList.toggle('on', !!S.I2);
+    $('#b1').classList.toggle('active', !!S.I1);
+    $('#b2').classList.toggle('active', !!S.I2);
+    $('#b1').setAttribute('aria-pressed', !!S.I1);
+    $('#b2').setAttribute('aria-pressed', !!S.I2);
+    $('#motor').classList.toggle('on', !!S.Q1);
+    $('#lamp').classList.toggle('on', !!S.Q2);
+    $('#lcd1').textContent = `I:${S.I1}${S.I2}00`;
+    $('#lcd2').textContent = `Q:${S.Q1}${S.Q2}00`;
+    const w = v => v ? `<span class="one">${v}</span>` : v;
+    $('#eq1').innerHTML = `   = (${w(S.I1)} + ${w(prevQ1)}) · ${w(S.NI2)} = ${w(S.Q1)}`;
+    $('#eq2').innerHTML = `   = NOT ${w(S.Q1)} = ${w(S.Q2)}`;
+    const key = ''+S.I1+S.I2+prevQ1;
+    rows.forEach(r => r.classList.toggle('cur', r.dataset.k === key));
+    $('#explain').textContent = explain();
+  }
+
+  function setIn(name, v){
+    v = v ? 1 : 0;
+    if (S[name] === v) return;
+    const oldQ1 = S.Q1;
+    S[name] = v;
+    evaluate();
+    log(`${name} → ${v}` + (S.Q1 !== oldQ1 ? (S.Q1 ? ' · Q1 ON (motor)' : ' · Q1 OFF, Q2 ON') : ''));
+    render();
+    prevQ1 = S.Q1; // la fila actual se muestra con el estado previo al cambio
+  }
+
+  const latch = $('#latch');
+  function bind(el){
+    const name = el.dataset.in;
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      if (latch.checked) { setIn(name, !S[name]); return; }
+      try { el.setPointerCapture(e.pointerId); } catch(_){}
+      setIn(name, 1);
+    });
+    const up = () => { if (!latch.checked) setIn(name, 0); };
+    el.addEventListener('pointerup', up);
+    el.addEventListener('pointercancel', up);
+    el.addEventListener('lostpointercapture', up);
+  }
+  [$('#b1'), $('#b2'), $('#sv1'), $('#sv2')].forEach(bind);
+
+  // Keyboard: 1/2 anywhere, Space/Enter on focused button
+  const keyMap = {'1':'I1','2':'I2'};
+  document.addEventListener('keydown', e => {
+    let name = keyMap[e.key];
+    if (!name && (e.key === ' ' || e.key === 'Enter') && document.activeElement?.dataset?.in) name = document.activeElement.dataset.in;
+    if (!name || e.repeat) { if (name) e.preventDefault(); return; }
+    e.preventDefault();
+    if (latch.checked) setIn(name, !S[name]); else setIn(name, 1);
+  });
+  document.addEventListener('keyup', e => {
+    let name = keyMap[e.key];
+    if (!name && (e.key === ' ' || e.key === 'Enter') && document.activeElement?.dataset?.in) name = document.activeElement.dataset.in;
+    if (name && !latch.checked) setIn(name, 0);
+  });
+
+  latch.addEventListener('change', () => { setIn('I1',0); setIn('I2',0); });
+  $('#reset').addEventListener('click', () => {
+    S.I1 = 0; S.I2 = 0; S.Q1 = 0; prevQ1 = 0; evaluate(); prevQ1 = 0;
+    $('#log').innerHTML = ''; log('Reinicio: todo a 0'); render();
+  });
+
+  evaluate(); prevQ1 = 0; render();
+  log('LOGO en RUN · Q2 = 1 (máquina parada)');
+})();
+</script>
+
+</body></html>

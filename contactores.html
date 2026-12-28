@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Automatismos con contactores</title>
+<style>*,*::before,*::after{box-sizing:border-box}html{color-scheme:light}body{margin:0}[hidden]{display:none!important}</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;600&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&display=swap">
+<style>
+:root{
+  --bg:#EDF0F3;--paper:#FBFCFD;--ink:#18212C;--muted:#586473;--rule:#C9D2DB;--grid:#E2E8EE;
+  --accent:#1D5AA6;--live:#D2461C;--neu:#2D6FC4;--coil:#F0B429;--lamp:#FFD43B;
+  --stop:#C4302B;--go:#2A8740;--code:#E3E9EF;--chip:#DAE1E8;
+  --display:"Barlow Semi Condensed","Arial Narrow",sans-serif;
+  --sans:"Source Sans 3","Segoe UI",system-ui,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+
+body{background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans)}
+.wrap{max-width:880px;margin:0 auto;padding-inline:20px;padding-block:28px 90px}
+h1,h2,h3{font-family:var(--display);line-height:1.15;text-wrap:balance;margin:0}
+h2{font-size:31px;font-weight:700;margin-top:64px;margin-bottom:14px;display:flex;gap:12px;align-items:baseline}
+h2 .n{font:600 16px var(--mono);color:var(--accent)}
+h3{font-size:22px;font-weight:600;margin-top:36px;margin-bottom:8px}
+p,ul,ol{max-width:68ch}
+p{margin:10px 0}
+li{margin:4px 0}
+a{color:var(--accent)}
+code,.m{font-family:var(--mono);font-size:.88em}
+strong{font-weight:700}
+
+/* cajetín */
+.cajetin{border:2px solid var(--ink);display:grid;grid-template-columns:1fr auto;background:var(--paper)}
+.cajetin .t{padding:18px 20px;border-right:2px solid var(--ink)}
+.cajetin .t small{font:600 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.cajetin h1{font-size:46px;font-weight:700;margin-top:4px}
+.cajetin .t p{margin:8px 0 0;color:var(--muted);font-size:16px}
+.cajetin dl{margin:0;display:grid;grid-template-columns:auto auto;font-size:13px;min-width:250px}
+.cajetin dt,.cajetin dd{margin:0;padding:6px 12px;border-bottom:1px solid var(--rule)}
+.cajetin dt{font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);border-right:1px solid var(--rule)}
+.cajetin dl>*:nth-last-child(-n+2){border-bottom:0}
+@media (max-width:640px){.cajetin{grid-template-columns:1fr}.cajetin .t{border-right:0;border-bottom:2px solid var(--ink)}.cajetin h1{font-size:36px}}
+
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin:18px 0 0;padding:0;list-style:none;font-size:15px}
+.toc a{text-decoration:none;color:var(--ink);border-bottom:1px solid var(--rule)}
+.toc a:hover{border-color:var(--accent)}
+.toc span{font-family:var(--mono);color:var(--accent);font-size:13px;margin-right:4px}
+
+/* ecuaciones */
+.eq{font:500 18px/1.9 var(--mono);background:var(--code);padding:12px 18px;border-radius:4px;overflow-x:auto;white-space:nowrap;margin:14px 0}
+.eq .c{color:var(--muted);font:italic 14px var(--sans);margin-left:14px}
+.eq.big{font-size:22px;text-align:center;padding:22px}
+.ov{display:inline-block;border-top:1.6px solid currentColor;padding-top:1px;line-height:1.2}
+.pp{color:var(--accent);font-weight:600}
+
+/* cajas */
+.box{border:1px solid var(--rule);background:var(--paper);padding:14px 18px;margin:18px 0;border-radius:4px}
+.box .lab{font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent);display:block;margin-bottom:4px}
+.box p:first-of-type{margin-top:0}.box>*:last-child{margin-bottom:0}
+
+/* tablas */
+.tw{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;font-size:15px;min-width:100%}
+th,td{border-bottom:1px solid var(--rule);padding:6px 12px;text-align:left;vertical-align:top}
+th{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+td.b,th.b{text-align:center;font-family:var(--mono);font-variant-numeric:tabular-nums}
+td.hi{font-weight:700;color:var(--accent)}
+tr.sep td{border-bottom:2px solid var(--ink)}
+
+/* símbolos */
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:12px;margin:16px 0}
+.sym-card{background:var(--paper);border:1px solid var(--rule);border-radius:4px;padding:8px 12px 12px}
+.sym-card svg{display:block;margin:0 auto}
+.sym-card b{display:block;font-size:15px;line-height:1.3}
+.sym-card span{display:block;font-size:13.5px;color:var(--muted);line-height:1.35;margin-top:2px}
+
+/* esquemas */
+figure.ladder{margin:22px 0 30px}
+.sheet{background-color:var(--paper);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border:1px solid var(--rule);border-radius:4px;overflow-x:auto}
+.sv svg{display:block;margin:0 auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.wires line{stroke:var(--ink);stroke-width:1.7;stroke-linecap:round}
+.wires.on line{stroke:var(--live);stroke-width:2.9}
+.rail{stroke-width:3.2;stroke-linecap:round}.rail.l{stroke:var(--live)}.rail.n{stroke:var(--neu)}
+.dash{stroke:var(--ink);stroke-width:1.2;stroke-dasharray:4 3}
+.sy{fill:none;stroke:var(--ink);stroke-width:1.6;stroke-linejoin:round}
+.coil{fill:var(--paper);stroke:var(--ink);stroke-width:1.7}.coil.on{fill:var(--coil)}
+.lamp{fill:var(--paper);stroke:var(--ink);stroke-width:1.7}.lamp.on{fill:var(--lamp);filter:drop-shadow(0 0 5px var(--lamp))}
+.dots circle{fill:var(--ink)}.dots circle.on{fill:var(--live)}
+text.dev{font:700 12.5px var(--sans);fill:var(--ink)}
+text.big{font-size:14px}
+text.note{font:italic 11px var(--sans);fill:var(--muted)}
+text.term{font:10px var(--mono);fill:var(--muted)}
+text.colnum{font:600 11px var(--mono);fill:var(--muted);text-anchor:middle}
+text.rl{font:700 13px var(--mono)}text.rl.l{fill:var(--live)}text.rl.n{fill:var(--neu)}
+text.xref{font:9.5px var(--mono);fill:var(--muted)}
+.hit{fill:transparent;cursor:pointer}
+.hit:hover{fill:color-mix(in srgb,var(--accent) 12%,transparent)}
+
+.panel{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 2px 0}
+.pbs,.outs{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.pb{font:600 14px var(--sans);display:inline-flex;align-items:center;gap:7px;padding:6px 12px 6px 8px;border-radius:999px;border:1.5px solid var(--rule);background:var(--paper);color:var(--ink);cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.pb b{font-family:var(--mono);font-size:13px}
+.pb .led{width:15px;height:15px;border-radius:50%;background:var(--muted);box-shadow:inset 0 -2px 0 rgba(0,0,0,.28);flex:none}
+.pb.red .led{background:var(--stop)}.pb.green .led{background:var(--go)}
+.pb.toggle .led,.pb.sensor .led{background:var(--chip);box-shadow:inset 0 0 0 1.5px var(--muted)}
+.pb.toggle.act .led,.pb.sensor.act .led{background:var(--live);box-shadow:none}
+.pb.act{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 16%,var(--paper));transform:translateY(1px)}
+.pb.sensor{cursor:default;border-style:dashed}
+.pb:focus-visible,.ghost:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chip{font:600 13px var(--mono);padding:4px 10px;border-radius:4px;background:var(--chip);color:var(--ink)}
+.chip.on{background:var(--coil);color:#241a00}
+.tools{display:flex;gap:14px;align-items:center;margin-left:auto;font-size:14px;color:var(--muted)}
+.tools label{display:inline-flex;gap:6px;align-items:center;cursor:pointer}
+.ghost{font:600 13px var(--sans);background:none;border:1px solid var(--rule);color:var(--ink);padding:4px 10px;border-radius:4px;cursor:pointer}
+.status{width:100%;font-size:14px;color:var(--muted);display:flex;gap:10px;align-items:center}
+.door{width:200px;max-width:50%;height:10px;background:var(--chip);border-radius:2px;overflow:hidden}
+.door span{display:block;height:100%;background:var(--accent)}
+figcaption{font-size:14px;color:var(--muted);margin-top:8px;max-width:72ch}
+
+details{border:1px solid var(--rule);border-radius:4px;background:var(--paper);padding:10px 16px;margin:10px 0 16px}
+summary{cursor:pointer;font-weight:600;color:var(--accent)}
+details[open] summary{margin-bottom:6px}
+.ex{margin-top:26px}
+.ex h3{margin-top:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media (max-width:700px){.two{grid-template-columns:1fr}}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{counter-increment:s;padding-left:38px;position:relative;margin:10px 0}
+.steps li::before{content:counter(s);position:absolute;left:0;top:1px;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--accent);color:var(--accent);font:600 13px/23px var(--mono);text-align:center}
+@media (prefers-reduced-motion:reduce){.pb.act{transform:none}}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="cajetin">
+  <div class="t">
+    <small>Apuntes · Automatismos eléctricos</small>
+    <h1>Automatismos con contactores</h1>
+    <p>Esquemas desarrollados verticales, álgebra de contactos, leyes de De Morgan y la ecuación de mando del contactor.</p>
+  </div>
+  <dl>
+    <dt>Norma</dt><dd>UNE-EN 60617 / IEC 61082</dd>
+    <dt>Esquema</dt><dd>Desarrollado vertical</dd>
+    <dt>Tensión mando</dt><dd>230 V c.a. (L–N)</dd>
+    <dt>Curso</dt><dd>2026-27</dd>
+  </dl>
+</header>
+
+<ul class="toc">
+  <li><a href="#simbolos"><span>1</span>Elementos y símbolos</a></li>
+  <li><a href="#vertical"><span>2</span>El esquema vertical</a></li>
+  <li><a href="#algebra"><span>3</span>Álgebra de contactos</a></li>
+  <li><a href="#morgan"><span>4</span>Leyes de De Morgan</a></li>
+  <li><a href="#formula"><span>5</span>La ecuación del contactor</a></li>
+  <li><a href="#ejemplos"><span>6</span>Ejemplos</a></li>
+  <li><a href="#ejercicios"><span>7</span>Ejercicios</a></li>
+  <li><a href="#resumen"><span>8</span>Resumen</a></li>
+</ul>
+
+<div class="box" style="margin-top:26px">
+  <span class="lab">Cómo usar los esquemas</span>
+  <p>Todos los esquemas son simulables: pulsa los botones de debajo (o directamente sobre el pulsador en el dibujo). Los conductores que quedan con tensión (a potencial de fase L) se dibujan en <strong style="color:var(--live)">naranja</strong>; las bobinas con tensión se rellenan en amarillo. Activa <em>Retener pulsadores</em> si quieres mantener varios pulsados a la vez.</p>
+</div>
+
+<!-- 1 -->
+<h2 id="simbolos"><span class="n">1</span>Elementos y símbolos</h2>
+<p>Un <strong>contactor</strong> es un interruptor accionado por electroimán. Cuando su <strong>bobina</strong> (bornes A1–A2) recibe tensión, todos sus contactos cambian de estado a la vez: los principales cierran el circuito de potencia del motor y los <strong>auxiliares</strong> se usan en el circuito de mando.</p>
+<ul>
+  <li><strong>Contacto NO</strong> (normalmente abierto, del inglés <em>normally open</em>): abierto en reposo, se cierra al accionarlo.</li>
+  <li><strong>Contacto NC</strong> (normalmente cerrado): cerrado en reposo, se abre al accionarlo.</li>
+</ul>
+<p>“Reposo” significa <em>sin accionar</em>: pulsador sin pulsar, bobina sin tensión, térmico sin disparar. <strong>Los esquemas siempre se dibujan en reposo.</strong></p>
+
+<div class="symgrid" id="symgrid"></div>
+
+<div class="box">
+  <span class="lab">Numeración de bornes de contactos auxiliares</span>
+  <p>Dos cifras: la <strong>decena</strong> es el número de orden del contacto y la <strong>unidad</strong> su función.</p>
+  <ul>
+    <li><span class="m">1–2</span> → NC &nbsp;·&nbsp; <span class="m">3–4</span> → NO &nbsp;(ej.: <span class="m">13–14</span> primer contacto NO, <span class="m">21–22</span> segundo contacto, NC).</li>
+    <li><span class="m">5–6</span> y <span class="m">7–8</span> → NC y NO de funciones especiales (temporizados).</li>
+    <li>Relé térmico: <span class="m">95–96</span> NC y <span class="m">97–98</span> NO.</li>
+    <li>Bobinas: <span class="m">A1–A2</span>. Pilotos: <span class="m">X1–X2</span>.</li>
+  </ul>
+</div>
+
+<!-- 2 -->
+<h2 id="vertical"><span class="n">2</span>El esquema desarrollado vertical</h2>
+<p>En el esquema desarrollado cada circuito se dibuja como una <strong>columna</strong> entre dos líneas horizontales de alimentación. Es la forma más cómoda para leer el funcionamiento y para traducirlo a ecuaciones.</p>
+<ul>
+  <li>Arriba la <strong>fase (L)</strong>, abajo el <strong>neutro (N)</strong>. La corriente “baja” por cada columna.</li>
+  <li>Las columnas se <strong>numeran</strong> de izquierda a derecha (números sobre la línea L).</li>
+  <li>Las <strong>bobinas y pilotos</strong> van siempre abajo, alineados, junto al neutro. Los <strong>contactos</strong> van encima.</li>
+  <li>Un contacto se identifica con el <strong>mismo nombre</strong> que el aparato que lo acciona (el contacto <span class="m">KM 13–14</span> pertenece al contactor KM, aunque esté en otra columna).</li>
+  <li>Bajo cada bobina se indican las <strong>referencias cruzadas</strong>: qué contactos suyos se usan y en qué columna están.</li>
+  <li>Se lee de arriba abajo y de izquierda a derecha.</li>
+</ul>
+
+<!-- 3 -->
+<h2 id="algebra"><span class="n">3</span>Álgebra de contactos</h2>
+<p>A cada aparato le asociamos una <strong>variable binaria</strong> que vale <span class="m">1</span> cuando está accionado (pulsador pulsado, térmico disparado, bobina con tensión) y <span class="m">0</span> en reposo. Así, un circuito de contactos se convierte en una expresión del álgebra de Boole:</p>
+<div class="tw"><table>
+  <thead><tr><th>En el esquema</th><th>En la ecuación</th><th>Operación lógica</th></tr></thead>
+  <tbody>
+    <tr><td>Contacto NO de A</td><td class="m">A</td><td>Variable directa</td></tr>
+    <tr><td>Contacto NC de A</td><td class="m"><span class="ov">A</span> &nbsp;o&nbsp; /A</td><td>Negación (NOT)</td></tr>
+    <tr><td>Contactos en <strong>serie</strong></td><td class="m">A · B</td><td>Producto (Y, AND): pasa corriente si están cerrados los dos</td></tr>
+    <tr><td>Contactos en <strong>paralelo</strong></td><td class="m">A + B</td><td>Suma (O, OR): pasa corriente si está cerrado alguno</td></tr>
+    <tr><td>Bobina o piloto</td><td class="m">KM = …</td><td>Resultado de la función</td></tr>
+  </tbody>
+</table></div>
+<p>En estos apuntes la negación se escribe con barra encima (<span class="m"><span class="ov">A</span></span>) o, cuando se escribe en una sola línea, con barra inclinada delante: <span class="m">/A</span>, <span class="m">/(A+B)</span>.</p>
+<figure class="ladder" id="f-alg"></figure>
+
+<!-- 4 -->
+<h2 id="morgan"><span class="n">4</span>Leyes de De Morgan</h2>
+<p>Permiten transformar la negación de una suma en un producto de negaciones, y al revés. Son la herramienta que convierte “lo que detiene” en contactos NC.</p>
+
+<div class="two">
+  <div class="box">
+    <span class="lab">1.ª ley</span>
+    <div class="eq big" style="margin:6px 0"><span class="ov">A + B</span> = <span class="ov">A</span> · <span class="ov">B</span></div>
+    <p>“No ocurre ni A ni B” = “no A <em>y</em> no B”.<br><strong>Contactos NC en serie.</strong></p>
+  </div>
+  <div class="box">
+    <span class="lab">2.ª ley</span>
+    <div class="eq big" style="margin:6px 0"><span class="ov">A · B</span> = <span class="ov">A</span> + <span class="ov">B</span></div>
+    <p>“No ocurren A y B a la vez” = “no A <em>o</em> no B”.<br><strong>Contactos NC en paralelo.</strong></p>
+  </div>
+</div>
+
+<div class="tw"><table>
+  <thead><tr><th class="b">A</th><th class="b">B</th><th class="b">A+B</th><th class="b"><span class="ov">A+B</span></th><th class="b"><span class="ov">A</span>·<span class="ov">B</span></th><th class="b">A·B</th><th class="b"><span class="ov">A·B</span></th><th class="b"><span class="ov">A</span>+<span class="ov">B</span></th></tr></thead>
+  <tbody>
+    <tr><td class="b">0</td><td class="b">0</td><td class="b">0</td><td class="b hi">1</td><td class="b hi">1</td><td class="b">0</td><td class="b hi">1</td><td class="b hi">1</td></tr>
+    <tr><td class="b">0</td><td class="b">1</td><td class="b">1</td><td class="b hi">0</td><td class="b hi">0</td><td class="b">0</td><td class="b hi">1</td><td class="b hi">1</td></tr>
+    <tr><td class="b">1</td><td class="b">0</td><td class="b">1</td><td class="b hi">0</td><td class="b hi">0</td><td class="b">0</td><td class="b hi">1</td><td class="b hi">1</td></tr>
+    <tr><td class="b">1</td><td class="b">1</td><td class="b">1</td><td class="b hi">0</td><td class="b hi">0</td><td class="b">1</td><td class="b hi">0</td><td class="b hi">0</td></tr>
+  </tbody>
+</table></div>
+<p>Las columnas resaltadas coinciden dos a dos: eso es lo que dicen las leyes. Las leyes se generalizan a cualquier número de variables:</p>
+<div class="eq"><span class="ov">A + B + C + …</span> = <span class="ov">A</span> · <span class="ov">B</span> · <span class="ov">C</span> · …<span class="c">varios paros → varios NC en serie</span></div>
+<p>Y una regla más que usaremos: la <strong>doble negación</strong> se anula, <span class="m"><span class="ov"><span class="ov">A</span></span> = A</span>. Si algo detiene “cuando A <em>no</em> está activo”, en el esquema aparece un contacto <strong>NO</strong> de A en serie.</p>
+
+<h3>Comprobación con contactos: 1.ª ley</h3>
+<p>Columnas 1 y 2: se calcula <span class="m">A+B</span> con un relé auxiliar KA y se niega con su contacto NC → <span class="m"><span class="ov">A+B</span></span>. Columna 3: dos NC en serie → <span class="m"><span class="ov">A</span>·<span class="ov">B</span></span>. Prueba todas las combinaciones: H1 y H2 siempre se encienden y apagan a la vez.</p>
+<figure class="ladder" id="f-m1"></figure>
+
+<h3>Comprobación con contactos: 2.ª ley</h3>
+<p>Ahora KB calcula <span class="m">A·B</span> y su NC lo niega (H3); dos NC en paralelo dan <span class="m"><span class="ov">A</span>+<span class="ov">B</span></span> (H4). Solo se apagan los dos pilotos cuando A y B están accionados a la vez.</p>
+<figure class="ladder" id="f-m2"></figure>
+
+<!-- 5 -->
+<h2 id="formula"><span class="n">5</span>La ecuación del contactor</h2>
+<p>Casi cualquier contactor gobernado por pulsadores responde a esta estructura:</p>
+<div class="eq big">KM = <span class="ov">lo que detiene</span> · (marcha + mantenimiento)</div>
+<p>O, escrita en una línea: <span class="m">KM = /(lo que detiene) · (marcha + mantenimiento)</span>.</p>
+<div class="tw"><table>
+  <thead><tr><th>Término</th><th>Qué incluye</th><th>Cómo se dibuja</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Lo que detiene</strong></td><td>Todas las condiciones que deben desconectar el contactor o impedir que conecte, unidas con <span class="m">+</span> (basta una): pulsadores de paro, relé térmico, finales de carrera, seta de emergencia, enclavamientos con otros contactores, condiciones previas no cumplidas…</td><td>Aplicando De Morgan: cada condición es un <strong>NC en serie</strong> (o un NO en serie si la condición ya estaba negada).</td></tr>
+    <tr><td><strong>Marcha</strong></td><td>Todas las órdenes de puesta en marcha, unidas con <span class="m">+</span>: pulsadores de marcha, sensores, contactos de otros aparatos…</td><td>Contactos <strong>NO en paralelo</strong>.</td></tr>
+    <tr><td><strong>Mantenimiento</strong></td><td>El propio contactor: <span class="m">KM</span>. Recuerda la orden de marcha cuando se suelta el pulsador (<em>autoenclavamiento</em> o <em>realimentación</em>).</td><td>Contacto <strong>NO de KM (13–14)</strong> en paralelo con la marcha.</td></tr>
+  </tbody>
+</table></div>
+<div class="box">
+  <span class="lab">Prioridad al paro</span>
+  <p>El factor <span class="m"><span class="ov">lo que detiene</span></span> multiplica a todo lo demás: si cualquier condición de paro está activa, <span class="m">KM = 0</span> aunque se esté pulsando marcha. Es la solución segura y la que exige la norma de seguridad de máquinas UNE-EN 60204-1: <em>la orden de paro prevalece sobre la de marcha</em>.</p>
+</div>
+
+<h3>Método en cinco pasos</h3>
+<ol class="steps">
+  <li><strong>Enumera todo lo que detiene</strong> el contactor y únelo con <span class="m">+</span>.</li>
+  <li><strong>Enumera todo lo que lo pone en marcha</strong> y únelo con <span class="m">+</span>; añade el mantenimiento <span class="m">KM</span>.</li>
+  <li><strong>Escribe la ecuación</strong> <span class="m">KM = /(detiene) · (marcha + KM)</span>.</li>
+  <li><strong>Aplica De Morgan</strong> para eliminar la barra larga: <span class="m">/(A+B+C) = /A·/B·/C</span>, y anula dobles negaciones.</li>
+  <li><strong>Dibuja</strong>: cada producto es serie, cada suma es paralelo; variable negada → NC, directa → NO. La bobina al final de la columna.</li>
+</ol>
+
+<!-- 6 -->
+<h2 id="ejemplos"><span class="n">6</span>Ejemplos</h2>
+
+<div class="ex">
+<h3>Ejemplo 1 · Marcha-paro con autoenclavamiento y señalización</h3>
+<p>Un motor se pone en marcha con S1 y se para con S0. Debe pararse también si dispara el relé térmico F1. Un piloto H1 indica “en marcha” y otro H2 “disparo del térmico”.</p>
+<ul>
+  <li>Lo que detiene = <span class="m">S0 + F1</span> &nbsp;·&nbsp; Marcha = <span class="m">S1</span> &nbsp;·&nbsp; Mantenimiento = <span class="m">KM</span></li>
+</ul>
+<div class="eq">KM = <span class="ov">S0 + F1</span> · (S1 + KM)<br>KM = <span class="ov">S0</span> · <span class="ov">F1</span> · (S1 + KM)<span class="c">← De Morgan: NC de S0 y NC de F1 en serie</span><br>H1 = KM &nbsp;&nbsp;&nbsp; H2 = F1<span class="c">← contactos NO: KM 23–24 y F1 97–98</span></div>
+<figure class="ladder" id="f-e1"></figure>
+<div class="tw"><table>
+  <thead><tr><th>Secuencia</th><th class="b">S0</th><th class="b">S1</th><th class="b">F1</th><th class="b">KM</th><th>Explicación</th></tr></thead>
+  <tbody>
+    <tr><td>Reposo</td><td class="b">0</td><td class="b">0</td><td class="b">0</td><td class="b">0</td><td>Ninguna orden de marcha</td></tr>
+    <tr><td>Se pulsa S1</td><td class="b">0</td><td class="b">1</td><td class="b">0</td><td class="b hi">1</td><td>Marcha</td></tr>
+    <tr><td>Se suelta S1</td><td class="b">0</td><td class="b">0</td><td class="b">0</td><td class="b hi">1</td><td>Sigue por el mantenimiento (KM 13–14)</td></tr>
+    <tr><td>Se pulsa S0</td><td class="b">1</td><td class="b">0</td><td class="b">0</td><td class="b">0</td><td>Paro; se abre el mantenimiento</td></tr>
+    <tr><td>Se suelta S0</td><td class="b">0</td><td class="b">0</td><td class="b">0</td><td class="b">0</td><td>Queda parado: hay que volver a pulsar S1</td></tr>
+    <tr><td>S0 y S1 a la vez</td><td class="b">1</td><td class="b">1</td><td class="b">0</td><td class="b">0</td><td>Prioridad al paro</td></tr>
+    <tr><td>Dispara F1</td><td class="b">0</td><td class="b">0</td><td class="b">1</td><td class="b">0</td><td>Paro por sobrecarga; se enciende H2</td></tr>
+  </tbody>
+</table></div>
+</div>
+
+<div class="ex">
+<h3>Ejemplo 2 · Mando desde dos puntos</h3>
+<p>El mismo motor se puede arrancar y parar desde dos cuadros distintos: S0/S1 en el punto A y S2/S3 en el punto B.</p>
+<ul><li>Lo que detiene = <span class="m">S0 + S2 + F1</span> &nbsp;·&nbsp; Marcha = <span class="m">S1 + S3</span> &nbsp;·&nbsp; Mantenimiento = <span class="m">KM</span></li></ul>
+<div class="eq">KM = <span class="ov">S0 + S2 + F1</span> · (S1 + S3 + KM)<br>KM = <span class="ov">S0</span> · <span class="ov">S2</span> · <span class="ov">F1</span> · (S1 + S3 + KM)<span class="c">← paros NC en serie, marchas NO en paralelo</span></div>
+<figure class="ladder" id="f-e2"></figure>
+<p>Regla práctica que sale directamente de la fórmula: <strong>los pulsadores de paro se añaden en serie y los de marcha en paralelo</strong>, da igual cuántos puntos de mando haya.</p>
+</div>
+
+<div class="ex">
+<h3>Ejemplo 3 · Inversión de giro con finales de carrera (puerta de garaje)</h3>
+<p>El motor de una puerta abre con KM1 y cierra con KM2. S1 ordena abrir y S2 cerrar; S0 para en cualquier momento. El final de carrera S3 se acciona con la puerta totalmente abierta y S4 con la puerta cerrada. KM1 y KM2 <strong>nunca</strong> deben conectar a la vez (sería un cortocircuito entre fases): cada uno es “algo que detiene” al otro. Es el <strong>enclavamiento eléctrico</strong>.</p>
+<ul>
+  <li>KM1 — lo que detiene = <span class="m">S0 + F1 + S3 + KM2</span> &nbsp;·&nbsp; Marcha = <span class="m">S1</span> &nbsp;·&nbsp; Mantenimiento = <span class="m">KM1</span></li>
+  <li>KM2 — lo que detiene = <span class="m">S0 + F1 + S4 + KM1</span> &nbsp;·&nbsp; Marcha = <span class="m">S2</span> &nbsp;·&nbsp; Mantenimiento = <span class="m">KM2</span></li>
+</ul>
+<div class="eq">KM1 = <span class="ov">S0 + F1 + S3 + KM2</span> · (S1 + KM1) = <span class="pp"><span class="ov">S0</span>·<span class="ov">F1</span></span> · <span class="ov">S3</span> · <span class="ov">KM2</span> · (S1 + KM1)<br>KM2 = <span class="ov">S0 + F1 + S4 + KM1</span> · (S2 + KM2) = <span class="pp"><span class="ov">S0</span>·<span class="ov">F1</span></span> · <span class="ov">S4</span> · <span class="ov">KM1</span> · (S2 + KM2)</div>
+<p>El factor <span class="pp m"><span class="ov">S0</span>·<span class="ov">F1</span></span> es común a las dos ecuaciones: se <strong>saca factor común</strong> y se dibuja una sola vez en un tramo compartido (el relé térmico solo tiene un contacto 95–96). En la simulación la puerta se mueve sola y acciona los finales de carrera.</p>
+<figure class="ladder" id="f-e3"></figure>
+</div>
+
+<div class="ex">
+<h3>Ejemplo 4 · Arranque secuencial de dos cintas transportadoras</h3>
+<p>La cinta 2 (KM2) descarga sobre la cinta 1 (KM1). Para que no se acumule material, <strong>KM2 solo puede funcionar si KM1 está en marcha</strong>. S0 es un paro general, S1 arranca la cinta 1, S2 arranca la cinta 2 y S3 para solo la cinta 2. Cada motor tiene su térmico (F1 y F2).</p>
+<ul>
+  <li>KM1 — lo que detiene = <span class="m">S0 + F1</span> &nbsp;·&nbsp; Marcha = <span class="m">S1</span> &nbsp;·&nbsp; Mantenimiento = <span class="m">KM1</span></li>
+  <li>KM2 — lo que detiene = <span class="m">S0 + F2 + S3 + <span class="ov">KM1</span></span> &nbsp;·&nbsp; Marcha = <span class="m">S2</span> &nbsp;·&nbsp; Mantenimiento = <span class="m">KM2</span></li>
+</ul>
+<p>La condición nueva es: “detiene a KM2 que KM1 <em>no</em> esté activo”, es decir <span class="m"><span class="ov">KM1</span></span> dentro de lo que detiene. La doble negación la convierte en un NO:</p>
+<div class="eq">KM1 = <span class="ov">S0 + F1</span> · (S1 + KM1) = <span class="ov">S0</span> · <span class="ov">F1</span> · (S1 + KM1)<br>KM2 = <span class="ov">S0 + F2 + S3 + <span class="ov">KM1</span></span> · (S2 + KM2)<br>KM2 = <span class="ov">S0</span> · <span class="ov">F2</span> · <span class="ov">S3</span> · KM1 · (S2 + KM2)<span class="c">← <span class="ov"><span class="ov">KM1</span></span> = KM1: NO de KM1 en serie</span></div>
+<figure class="ladder" id="f-e4"></figure>
+<p>Prueba a arrancar primero la cinta 2: no es posible. Y si se para la cinta 1 (con S0 o por F1), la cinta 2 se para también.</p>
+</div>
+
+<div class="ex">
+<h3>Ejemplo 5 · ¿Y si la marcha tuviera prioridad?</h3>
+<p>Comparamos dos contactores gobernados por los mismos pulsadores. KA sigue la fórmula (prioridad al paro). KB se ha montado con el paro solo en la rama del mantenimiento:</p>
+<div class="eq">KA = <span class="ov">S0</span> · (S1 + KA)<span class="c">prioridad al paro</span><br>KB = S1 + <span class="ov">S0</span> · KB<span class="c">prioridad a la marcha</span></div>
+<figure class="ladder" id="f-e5"></figure>
+<p>Con <em>Retener pulsadores</em> activado, pulsa S0 y S1 a la vez: KA se desconecta, pero KB sigue funcionando mientras S1 esté pulsado (por ejemplo, un pulsador de marcha atascado). Por eso en máquinas se usa siempre la forma <span class="m">/(detiene)·(marcha + mantenimiento)</span>.</p>
+</div>
+
+<!-- 7 -->
+<h2 id="ejercicios"><span class="n">7</span>Ejercicios propuestos</h2>
+<p>Resuelve cada uno con el método de cinco pasos antes de abrir la solución.</p>
+
+<div class="ex">
+<h3>Ejercicio 1 · Tres puntos de marcha y dos de paro</h3>
+<p>Un motor se arranca desde S1, S2 o S3 y se para desde S0 o S4. Tiene relé térmico F1.</p>
+<details><summary>Ver solución</summary>
+<p>Lo que detiene = <span class="m">S0 + S4 + F1</span> &nbsp;·&nbsp; Marcha = <span class="m">S1 + S2 + S3</span> &nbsp;·&nbsp; Mantenimiento = <span class="m">KM</span></p>
+<div class="eq">KM = <span class="ov">S0 + S4 + F1</span> · (S1 + S2 + S3 + KM) = <span class="ov">S0</span>·<span class="ov">S4</span>·<span class="ov">F1</span>·(S1 + S2 + S3 + KM)</div>
+<figure class="ladder" id="f-x1"></figure>
+</details>
+</div>
+
+<div class="ex">
+<h3>Ejercicio 2 · Máquina con resguardo de seguridad</h3>
+<p>Una sierra (KM) arranca con S1 y para con S0 o por el térmico F1. Solo puede funcionar con la tapa de protección cerrada, detectada por el final de carrera S5, que está accionado cuando la tapa está <strong>cerrada</strong>. Si se abre la tapa, la sierra se para.</p>
+<details><summary>Ver solución</summary>
+<p>Lo que detiene = <span class="m">S0 + F1 + <span class="ov">S5</span></span> (“tapa abierta” es <span class="m"><span class="ov">S5</span></span>) &nbsp;·&nbsp; Marcha = <span class="m">S1</span> &nbsp;·&nbsp; Mantenimiento = <span class="m">KM</span>. Por doble negación aparece un NO de S5 en serie.</p>
+<div class="eq">KM = <span class="ov">S0 + F1 + <span class="ov">S5</span></span> · (S1 + KM) = <span class="ov">S0</span>·<span class="ov">F1</span>·S5·(S1 + KM)</div>
+<figure class="ladder" id="f-x2"></figure>
+</details>
+</div>
+
+<div class="ex">
+<h3>Ejercicio 3 · Bomba de llenado de un depósito</h3>
+<p>La bomba KM arranca manualmente con S1 o automáticamente cuando la boya de mínimo B1 detecta nivel bajo. Se para con S0, por el térmico F1 o cuando la boya de máximo B2 detecta depósito lleno.</p>
+<details><summary>Ver solución</summary>
+<p>Lo que detiene = <span class="m">S0 + F1 + B2</span> &nbsp;·&nbsp; Marcha = <span class="m">S1 + B1</span> &nbsp;·&nbsp; Mantenimiento = <span class="m">KM</span></p>
+<div class="eq">KM = <span class="ov">S0 + F1 + B2</span> · (S1 + B1 + KM) = <span class="ov">S0</span>·<span class="ov">F1</span>·<span class="ov">B2</span>·(S1 + B1 + KM)</div>
+<p>Gracias al mantenimiento, la bomba sigue llenando aunque B1 deje de estar accionada, hasta que llega a B2: el nivel oscila entre mínimo y máximo (histéresis) en vez de arrancar y parar continuamente.</p>
+<figure class="ladder" id="f-x3"></figure>
+</details>
+</div>
+
+<div class="ex">
+<h3>Ejercicio 4 · Simplificar con De Morgan</h3>
+<p>Simplifica y dibuja con contactos: <span class="m">KA = /( /A + B + /C )</span>, es decir <span class="m">KA = <span class="ov"><span class="ov">A</span> + B + <span class="ov">C</span></span></span>.</p>
+<details><summary>Ver solución</summary>
+<div class="eq">KA = <span class="ov"><span class="ov">A</span></span> · <span class="ov">B</span> · <span class="ov"><span class="ov">C</span></span> = A · <span class="ov">B</span> · C<span class="c">NO de A, NC de B y NO de C en serie</span></div>
+<figure class="ladder" id="f-x4"></figure>
+</details>
+</div>
+
+<!-- 8 -->
+<h2 id="resumen"><span class="n">8</span>Resumen</h2>
+<div class="box">
+  <span class="lab">Para llevar al examen</span>
+  <ul>
+    <li>NO = variable directa · NC = variable negada · serie = producto (Y) · paralelo = suma (O).</li>
+    <li>De Morgan: <span class="m"><span class="ov">A+B</span> = <span class="ov">A</span>·<span class="ov">B</span></span> &nbsp;y&nbsp; <span class="m"><span class="ov">A·B</span> = <span class="ov">A</span>+<span class="ov">B</span></span>. Doble negación: <span class="m"><span class="ov"><span class="ov">A</span></span> = A</span>.</li>
+    <li><strong><span class="m">KM = /(lo que detiene) · (marcha + mantenimiento)</span></strong></li>
+    <li>Todo lo que detiene → NC en serie (NO si la condición es “no está activo X”).</li>
+    <li>Todas las marchas y el mantenimiento → NO en paralelo.</li>
+    <li>Enclavamiento entre dos contactores: el NC de cada uno está en lo que detiene al otro.</li>
+    <li>Condición previa (“solo si KM1 funciona”): NO de KM1 en serie.</li>
+    <li>El paro siempre tiene prioridad sobre la marcha.</li>
+  </ul>
+</div>
+
+</div>
+
+<script>
+(function(){
+const CW=110, EH=72, BG=14, AX=50, LM=34, RM=34, TOP=38;
+let C;
+const L=(x1,y1,x2,y2,on)=>{const s=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`; if(on)C.lw+=s; else C.w+=s;};
+const D=(x,y,on)=>{C.dots+=`<circle cx="${x}" cy="${y}" r="3.2" class="${on?'on':''}"/>`;};
+const T=(x,y,t,cls)=>{C.txt+=`<text x="${x}" y="${y}" class="${cls}">${t}</text>`;};
+
+const na=(dev,a,b,act,note)=>({t:'NO',dev,a,b,act,note});
+const nc=(dev,a,b,act,note)=>({t:'NC',dev,a,b,act,note});
+const S=(...c)=>({t:'S',c}), P=(...c)=>({t:'P',c});
+const coil=(dev,note)=>({t:'coil',dev,note}), lamp=(dev,note)=>({t:'lamp',dev,note});
+
+const isAct=(n,st)=>!!st[n.dev];
+const closed=(n,st)=>n.t==='NO'?isAct(n,st):!isAct(n,st);
+
+function sz(n){
+  if(n.t==='S'){let w=0,h=0;n.c.forEach(c=>{const s=sz(c);w=Math.max(w,s.w);h+=s.h;});return{w,h};}
+  if(n.t==='P'){let w=0,h=0;n.c.forEach(c=>{const s=sz(c);w+=s.w;h=Math.max(h,s.h);});return{w,h:h+2*BG};}
+  return{w:1,h:EH};
+}
+function ev(n,live,st){
+  if(n.t==='S')return n.c.reduce((a,c)=>ev(c,a,st),live);
+  if(n.t==='P'){let o=false;n.c.forEach(c=>{if(ev(c,live,st))o=true;});return o;}
+  return live&&closed(n,st);
+}
+function head(k,hx,cy){
+  if(k==='push')return `<path class="sy" d="M${hx-5} ${cy-8} H${hx} V${cy+8} H${hx-5}"/>`;
+  if(k==='thermal')return `<path class="sy" d="M${hx} ${cy} h-3 v-6 h-6 v6 h-3"/>`;
+  if(k==='limit')return `<circle class="sy" cx="${hx-4}" cy="${cy}" r="4"/>`;
+  return `<path class="sy" d="M${hx} ${cy-7} V${cy+7}"/>`;
+}
+function drEl(n,x,y,live){
+  const cy=y+EH/2, st=C.st, a=isAct(n,st), cl=closed(n,st), out=live&&cl;
+  L(x,y,x,cy-12,live); L(x,cy+12,x,y+EH,out);
+  let bx,by;
+  if(n.t==='NO'){[bx,by]=cl?[x,cy-12]:[x-13,cy-13];}
+  else{L(x,cy-12,x+12,cy-12,live);[bx,by]=cl?[x+14,cy-15]:[x+20,cy-3];}
+  L(x,cy+12,bx,by,out);
+  if(n.act){
+    const mx=(x+bx)/2,my=(cy+12+by)/2,hx=x-30+(n.act==='push'&&a?5:0);
+    C.sym+=`<line class="dash" x1="${hx}" y1="${cy}" x2="${mx}" y2="${my}"/>`+head(n.act,hx,cy);
+  }
+  T(x+20,cy+4,n.dev,'dev'); if(n.note)T(x+20,cy+17,n.note,'note');
+  T(x+5,cy-20,n.a,'term'); T(x+5,cy+29,n.b,'term');
+  const inp=C.inputs[n.dev];
+  if(inp&&inp.kind!=='sensor')C.hit+=`<rect class="hit" data-v="${n.dev}" x="${x-42}" y="${y+4}" width="58" height="${EH-8}" rx="6"/>`;
+  C.contacts.push({dev:n.dev,t:n.t,a:n.a,b:n.b,col:C.col});
+  return out;
+}
+function drP(n,x,y,live){
+  const H=sz(n).h,yt=y+BG/2,yb=y+H-BG/2,xs=[],outs=[];let xx=x;
+  for(const c of n.c){const s=sz(c);xs.push(xx);L(xx,yt,xx,y+BG,live);const o=drawNode(c,xx,y+BG,live);L(xx,y+BG+s.h,xx,yb,o);outs.push(o);xx+=s.w*CW;}
+  const any=outs.some(Boolean);
+  L(x,y,x,yt,live); L(xs[0],yt,xs[xs.length-1],yt,live);
+  for(let i=0;i<xs.length-1;i++){L(xs[i],yb,xs[i+1],yb,outs.slice(i+1).some(Boolean));D(xs[i],yt,live);D(xs[i],yb,any);}
+  L(x,yb,x,y+H,any);
+  return any;
+}
+function drawNode(n,x,y,live){
+  if(n.t==='S'){let cur=live,yy=y;for(const c of n.c){cur=drawNode(c,x,yy,cur);yy+=sz(c).h;}return cur;}
+  if(n.t==='P')return drP(n,x,y,live);
+  return drEl(n,x,y,live);
+}
+function drOut(o,x,y,live){
+  const cy=y+EH/2;
+  L(x,y,x,cy-11,live); L(x,cy+11,x,y+EH,false);
+  if(o.t==='coil'){
+    C.sym+=`<rect class="coil${live?' on':''}" x="${x-16}" y="${cy-11}" width="32" height="22" rx="1"/>`;
+    T(x+5,cy-16,'A1','term'); T(x+5,cy+26,'A2','term');
+  }else{
+    const d=7.8;
+    C.sym+=`<circle class="lamp${live?' on':''}" cx="${x}" cy="${cy}" r="11"/><path class="sy" d="M${x-d} ${cy-d} L${x+d} ${cy+d} M${x+d} ${cy-d} L${x-d} ${cy+d}"/>`;
+    T(x+5,cy-16,'X1','term'); T(x+5,cy+26,'X2','term');
+  }
+  T(x+22,cy+4,o.dev,'dev big'); if(o.note)T(x+22,cy+18,o.note,'note');
+}
+function fresh(st,inputs){C={w:'',lw:'',sym:'',dots:'',txt:'',hit:'',st,inputs:inputs||{},contacts:[],col:1};}
+
+function drawDiagram(cfg,st){
+  fresh(st,cfg.inMap);
+  const R=cfg.rungs,n=cfg.trunk?(cfg.trunkCount||R.length):0;
+  const rw=R.map((r,i)=>Math.max(r.body?sz(r.body).w:1,(i===0&&cfg.trunk)?sz(cfg.trunk).w:1));
+  const ax=[];let acc=0;rw.forEach(w=>{ax.push(LM+AX+acc*CW);acc+=w;});
+  const W=LM+acc*CW+RM;
+  const Ht=cfg.trunk?sz(cfg.trunk).h:0,t0=TOP+10,busY=t0+Ht+BG/2,rs=t0+Ht+BG;
+  const start=R.map((r,i)=>i<n?rs:t0);
+  const end=R.map((r,i)=>start[i]+(r.body?sz(r.body).h:0));
+  const cTop=Math.max(...end)+16,bot=cTop+EH;
+  let tOut=true;
+  if(cfg.trunk){
+    C.col=1;L(ax[0],TOP,ax[0],t0,true);D(ax[0],TOP,true);
+    tOut=drawNode(cfg.trunk,ax[0],t0,true);
+    L(ax[0],t0+Ht,ax[0],busY,tOut);
+    for(let i=0;i<n-1;i++){L(ax[i],busY,ax[i+1],busY,tOut);D(ax[i],busY,tOut);}
+  }
+  R.forEach((r,i)=>{
+    C.col=i+1;const x=ax[i];let inL;
+    if(i<n){inL=tOut;L(x,busY,x,start[i],tOut);}
+    else{inL=true;L(x,TOP,x,start[i],true);D(x,TOP,true);}
+    const out=r.body?drawNode(r.body,x,start[i],inL):inL;
+    L(x,end[i],x,cTop,out);drOut(r.out,x,cTop,out);D(x,bot,false);
+    T(x,TOP-14,String(i+1),'colnum');
+  });
+  let maxLines=0;
+  R.forEach((r,i)=>{
+    if(r.out.t!=='coil')return;
+    const list=C.contacts.filter(c=>c.dev===r.out.dev);
+    list.forEach((c,k)=>T(ax[i]-26,bot+20+k*13,`${c.t} ${c.a}-${c.b} → ${c.col}`,'xref'));
+    maxLines=Math.max(maxLines,list.length);
+  });
+  const H=bot+(maxLines?16+maxLines*13:14);
+  const rails=`<line class="rail l" x1="${LM-6}" y1="${TOP}" x2="${W-12}" y2="${TOP}"/><line class="rail n" x1="${LM-6}" y1="${bot}" x2="${W-12}" y2="${bot}"/>`+
+    `<text class="rl l" x="10" y="${TOP+5}">L</text><text class="rl n" x="10" y="${bot+5}">N</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="${cfg.aria||'Esquema de mando'}">${rails}<g class="wires">${C.w}</g><g class="wires on">${C.lw}</g><g>${C.sym}</g><g class="dots">${C.dots}</g><g>${C.txt}</g>${C.hit}</svg>`;
+}
+
+function mount(id,cfg){
+  const fig=document.getElementById(id);if(!fig)return;
+  const st=Object.assign({},cfg.init||{});
+  const inMap={};(cfg.inputs||[]).forEach(i=>inMap[i.v]=i);cfg.inMap=inMap;
+  let latch=!!cfg.latch,held=null;
+  const hasPush=(cfg.inputs||[]).some(i=>i.kind==='push');
+  fig.innerHTML=`<div class="sheet"><div class="sv"></div></div>`+
+    (cfg.inputs?`<div class="panel"><div class="pbs">${cfg.inputs.map(i=>`<button type="button" class="pb ${i.kind} ${i.color||''}" data-v="${i.v}" aria-pressed="false"${i.kind==='sensor'?' tabindex="-1"':''}><span class="led"></span><b>${i.v}</b>${i.label}</button>`).join('')}</div>
+    <div class="outs"></div>
+    <div class="tools">${hasPush?`<label><input type="checkbox" id="${id}-latch"${latch?' checked':''}> Retener pulsadores</label>`:''}<button type="button" class="ghost" id="${id}-reset">Reiniciar</button></div>
+    ${cfg.status?'<div class="status"></div>':''}</div>`:'')+
+    (cfg.caption?`<figcaption>${cfg.caption}</figcaption>`:'');
+  const sv=fig.querySelector('.sv'),outs=fig.querySelector('.outs'),stat=fig.querySelector('.status');
+  function solve(){
+    const n=cfg.trunk?(cfg.trunkCount||cfg.rungs.length):0;
+    for(let k=0;k<12;k++){
+      let ch=false;
+      cfg.rungs.forEach((r,i)=>{
+        const inL=i<n?ev(cfg.trunk,true,st):true;
+        const v=r.body?ev(r.body,inL,st):inL;
+        if(!!st[r.out.dev]!==v){st[r.out.dev]=v;ch=true;}
+      });
+      if(!ch)break;
+    }
+  }
+  function render(){
+    sv.innerHTML=drawDiagram(cfg,st);
+    fig.querySelectorAll('.pb').forEach(b=>{const on=!!st[b.dataset.v];b.classList.toggle('act',on);b.setAttribute('aria-pressed',on);});
+    if(outs)outs.innerHTML=cfg.rungs.map(r=>`<span class="chip${st[r.out.dev]?' on':''}">${r.out.dev} = ${st[r.out.dev]?1:0}</span>`).join('');
+    if(stat)stat.innerHTML=cfg.status(st);
+  }
+  const set=(v,val)=>{if(!!st[v]===val)return;st[v]=val;solve();render();};
+  function down(v){const i=inMap[v];if(!i||i.kind==='sensor')return;if(i.kind==='push'&&!latch){held=v;set(v,true);}else set(v,!st[v]);}
+  function up(){if(held){const v=held;held=null;set(v,false);}}
+  fig.addEventListener('pointerdown',e=>{const t=e.target.closest('[data-v]');if(!t)return;e.preventDefault();down(t.dataset.v);});
+  window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+  fig.addEventListener('keydown',e=>{const t=e.target.closest('button.pb');if(!t||e.repeat)return;if(e.key===' '||e.key==='Enter'){e.preventDefault();down(t.dataset.v);}});
+  fig.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')up();});
+  const lc=document.getElementById(id+'-latch');
+  if(lc)lc.addEventListener('change',()=>{latch=lc.checked;up();});
+  const rb=document.getElementById(id+'-reset');
+  if(rb)rb.addEventListener('click',()=>{held=null;Object.keys(st).forEach(k=>delete st[k]);Object.assign(st,cfg.init||{});solve();render();});
+  if(cfg.tick)setInterval(()=>{if(cfg.tick(st,0.1)){solve();render();}},100);
+  solve();render();
+}
+
+/* galería de símbolos */
+const gallery=[
+  [na('S1','13','14','push'),'Pulsador NO (marcha)','Abierto en reposo. Se lee S1.'],
+  [nc('S0','11','12','push'),'Pulsador NC (paro)','Cerrado en reposo. Se lee /S0.'],
+  [na('KM','13','14'),'Contacto auxiliar NO','Lo acciona la bobina KM. Se lee KM.'],
+  [nc('KM','21','22'),'Contacto auxiliar NC','Se abre cuando KM tiene tensión. Se lee /KM.'],
+  [nc('F1','95','96','thermal'),'Relé térmico, contacto NC','Se abre por sobrecarga. Se lee /F1.'],
+  [na('F1','97','98','thermal'),'Relé térmico, contacto NO','Se cierra por sobrecarga (señalización).'],
+  [nc('S3','11','12','limit'),'Final de carrera NC','Se abre cuando la máquina llega al tope.'],
+  [coil('KM'),'Bobina de contactor','A1–A2. Es la salida de la ecuación.'],
+  [lamp('H1'),'Piloto de señalización','X1–X2. Se enciende con tensión.']
+];
+const gg=document.getElementById('symgrid');
+gg.innerHTML=gallery.map(([el,name,txt])=>{
+  fresh({},{});const x=64,y=6;
+  if(el.t==='coil'||el.t==='lamp')drOut(el,x,y,false);else drEl(el,x,y,false);
+  return `<div class="sym-card"><svg viewBox="0 0 150 84" width="150" height="84" aria-hidden="true"><g class="wires">${C.w}</g><g>${C.sym}</g><g>${C.txt}</g></svg><b>${name}</b><span>${txt}</span></div>`;
+}).join('');
+
+/* configuraciones */
+const AB=[{v:'A',label:' Interruptor A',kind:'toggle'},{v:'B',label:' Interruptor B',kind:'toggle'}];
+
+mount('f-alg',{aria:'Serie, paralelo y negación',inputs:AB,
+  rungs:[{body:S(na('A','13','14','man'),na('B','13','14','man')),out:lamp('H1','A·B')},
+         {body:P(na('A','23','24','man'),na('B','23','24','man')),out:lamp('H2','A+B')},
+         {body:nc('A','31','32','man'),out:lamp('H3','no A')}],
+  caption:'Serie (Y), paralelo (O) y negación con contactos. Acciona A y B para comprobar las tablas de verdad.'});
+
+mount('f-m1',{aria:'Primera ley de De Morgan',inputs:AB,
+  rungs:[{body:P(na('A','13','14','man'),na('B','13','14','man')),out:coil('KA','A+B')},
+         {body:nc('KA','21','22'),out:lamp('H1','no(A+B)')},
+         {body:S(nc('A','21','22','man'),nc('B','21','22','man')),out:lamp('H2','noA·noB')}],
+  caption:'H1 = /(A+B) y H2 = /A·/B se comportan igual en las cuatro combinaciones.'});
+
+mount('f-m2',{aria:'Segunda ley de De Morgan',inputs:AB,
+  rungs:[{body:S(na('A','13','14','man'),na('B','13','14','man')),out:coil('KB','A·B')},
+         {body:nc('KB','21','22'),out:lamp('H3','no(A·B)')},
+         {body:P(nc('A','21','22','man'),nc('B','21','22','man')),out:lamp('H4','noA+noB')}],
+  caption:'H3 = /(A·B) y H4 = /A + /B: solo se apagan con A y B accionados a la vez.'});
+
+const s0={v:'S0',label:' Paro',kind:'push',color:'red'};
+const s1={v:'S1',label:' Marcha',kind:'push',color:'green'};
+const f1={v:'F1',label:' Disparo térmico',kind:'toggle'};
+
+mount('f-e1',{aria:'Marcha-paro con autoenclavamiento',inputs:[s0,s1,f1],
+  rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro'),P(na('S1','13','14','push','Marcha'),na('KM','13','14'))),out:coil('KM','Motor')},
+         {body:na('KM','23','24'),out:lamp('H1','Marcha')},
+         {body:na('F1','97','98','thermal'),out:lamp('H2','Disparo')}],
+  caption:'KM = /S0·/F1·(S1+KM). Bajo la bobina, las referencias cruzadas: contacto NO 13–14 en la columna 1 y NO 23–24 en la columna 2.'});
+
+mount('f-e2',{aria:'Mando desde dos puntos',inputs:[{v:'S0',label:' Paro A',kind:'push',color:'red'},{v:'S1',label:' Marcha A',kind:'push',color:'green'},{v:'S2',label:' Paro B',kind:'push',color:'red'},{v:'S3',label:' Marcha B',kind:'push',color:'green'},f1],
+  rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro A'),nc('S2','11','12','push','Paro B'),P(na('S1','13','14','push','Marcha A'),na('S3','13','14','push','Marcha B'),na('KM','13','14'))),out:coil('KM','Motor')}],
+  caption:'Paros NC en serie, marchas NO en paralelo, y el mantenimiento KM 13–14 en paralelo con ellas.'});
+
+mount('f-e3',{aria:'Inversión de giro con finales de carrera',
+  inputs:[s0,{v:'S1',label:' Abrir',kind:'push',color:'green'},{v:'S2',label:' Cerrar',kind:'push',color:'green'},f1,{v:'S3',label:' FC abierta',kind:'sensor'},{v:'S4',label:' FC cerrada',kind:'sensor'}],
+  trunk:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro')),trunkCount:2,
+  rungs:[{body:S(nc('S3','11','12','limit','FC abierta'),nc('KM2','21','22'),P(na('S1','13','14','push','Abrir'),na('KM1','13','14'))),out:coil('KM1','Abrir')},
+         {body:S(nc('S4','11','12','limit','FC cerrada'),nc('KM1','21','22'),P(na('S2','13','14','push','Cerrar'),na('KM2','13','14'))),out:coil('KM2','Cerrar')}],
+  init:{pos:0,S4:true},
+  tick:(st,dt)=>{let p=st.pos;if(st.KM1&&!st.KM2)p+=dt*20;if(st.KM2&&!st.KM1)p-=dt*20;p=Math.max(0,Math.min(100,p));
+    const s3=p>=100,s4=p<=0,ch=p!==st.pos||s3!==!!st.S3||s4!==!!st.S4;st.pos=p;st.S3=s3;st.S4=s4;return ch;},
+  status:st=>`Puerta <div class="door"><span style="width:${st.pos}%"></span></div> ${Math.round(st.pos)} % abierta`,
+  caption:'Tramo común /S0·/F1 en la columna 1 y derivación a las dos bobinas. El NC de KM2 en la columna 1 y el de KM1 en la columna 2 forman el enclavamiento eléctrico.'});
+
+mount('f-e4',{aria:'Arranque secuencial de dos cintas',
+  inputs:[{v:'S0',label:' Paro general',kind:'push',color:'red'},{v:'S1',label:' Marcha cinta 1',kind:'push',color:'green'},{v:'S2',label:' Marcha cinta 2',kind:'push',color:'green'},{v:'S3',label:' Paro cinta 2',kind:'push',color:'red'},f1,{v:'F2',label:' Disparo térmico 2',kind:'toggle'}],
+  trunk:nc('S0','11','12','push','Paro gral.'),trunkCount:2,
+  rungs:[{body:S(nc('F1','95','96','thermal'),P(na('S1','13','14','push','Marcha 1'),na('KM1','13','14'))),out:coil('KM1','Cinta 1')},
+         {body:S(nc('F2','95','96','thermal'),nc('S3','11','12','push','Paro 2'),na('KM1','23','24'),P(na('S2','13','14','push','Marcha 2'),na('KM2','13','14'))),out:coil('KM2','Cinta 2')}],
+  caption:'El contacto NO 23–24 de KM1 en la columna 2 es la condición previa: sin KM1 no hay tensión para KM2.'});
+
+mount('f-e5',{aria:'Prioridad al paro frente a prioridad a la marcha',inputs:[s0,s1],latch:true,
+  rungs:[{body:S(nc('S0','11','12','push'),P(na('S1','13','14','push'),na('KA','13','14'))),out:coil('KA','Paro prior.')},
+         {body:P(na('S1','23','24','push'),S(nc('S0','21','22','push'),na('KB','13','14'))),out:coil('KB','Marcha prior.')}],
+  caption:'Mismos pulsadores (cada uno con dos bloques de contactos), dos montajes distintos.'});
+
+mount('f-x1',{aria:'Solución ejercicio 1',
+  inputs:[{v:'S0',label:' Paro',kind:'push',color:'red'},{v:'S4',label:' Paro',kind:'push',color:'red'},{v:'S1',label:' Marcha',kind:'push',color:'green'},{v:'S2',label:' Marcha',kind:'push',color:'green'},{v:'S3',label:' Marcha',kind:'push',color:'green'},f1],
+  rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push'),nc('S4','11','12','push'),P(na('S1','13','14','push'),na('S2','13','14','push'),na('S3','13','14','push'),na('KM','13','14'))),out:coil('KM','Motor')}]});
+
+mount('f-x2',{aria:'Solución ejercicio 2',
+  inputs:[s0,s1,f1,{v:'S5',label:' Tapa cerrada',kind:'toggle'}],
+  rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro'),na('S5','13','14','limit','Tapa'),P(na('S1','13','14','push','Marcha'),na('KM','13','14'))),out:coil('KM','Sierra')}]});
+
+mount('f-x3',{aria:'Solución ejercicio 3',
+  inputs:[s0,s1,f1,{v:'B1',label:' Nivel mínimo',kind:'toggle'},{v:'B2',label:' Nivel máximo',kind:'toggle'}],
+  rungs:[{body:S(nc('F1','95','96','thermal'),nc('S0','11','12','push','Paro'),nc('B2','11','12','limit','Máximo'),P(na('S1','13','14','push','Marcha'),na('B1','13','14','limit','Mínimo'),na('KM','13','14'))),out:coil('KM','Bomba')}]});
+
+mount('f-x4',{aria:'Solución ejercicio 4',
+  inputs:[{v:'A',label:' A',kind:'toggle'},{v:'B',label:' B',kind:'toggle'},{v:'C',label:' C',kind:'toggle'}],
+  rungs:[{body:S(na('A','13','14','man'),nc('B','11','12','man'),na('C','13','14','man')),out:coil('KA')}]});
+})();
+</script>
+
+</body>
+</html>

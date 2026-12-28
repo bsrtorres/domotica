@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LOGO! y GRAFCET · Domótica</title>
+<meta name="description" content="Animaciones, apuntes y conexión con Node-RED.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#logo">Inicio</a><a href="mqtt.html">MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html">ESPHome</a><a href="alexa.html">Alexa</a><a href="logo.html" aria-current=page>LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html">Test</a></nav><h1>LOGO! y GRAFCET</h1><p>Animaciones, apuntes y conexión con Node-RED.</p></header>
+<main class="doc">
+<h2 id="animaciones-y-apuntes">Animaciones y apuntes</h2>
+<ul>
+<li><strong><a href="grafcet-animaciones.html">Animaciones GRAFCET</a>:</strong> siete máquinas en movimiento con su GRAFCET al lado: clasificadora, mezcladora, taladradora, montacargas, túnel de lavado, prensa y puerta de garaje.</li>
+<li><strong><a href="logo-marcha-paro.html">Marcha-paro en un LOGO! transparente</a>:</strong> pulsa los botones y mira cómo pasa la señal por las puertas lógicas.</li>
+<li><strong><a href="contactores.html">Automatismos con contactores</a>:</strong> esquemas simulables, álgebra de contactos y ejercicios.</li>
+<li><strong><a href="sensores-pnp-npn.html">Sensores PNP y NPN en el LOGO! 24RCE</a>:</strong> el cableado paso a paso, con sus <a href="apuntes-sensores.pdf">apuntes en PDF</a>.</li>
+</ul>
+<h2 id="del-grafcet-al-logo">Del GRAFCET al LOGO!</h2>
+<p>En un GRAFCET, cada <strong>etapa</strong> es un cuadrado numerado y cada <strong>transición</strong> es la condición para pasar a la siguiente. En LOGO!, cada etapa se hace con un <strong>relé autoenclavador (RS)</strong>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Entrada del bloque</th>
+<th>Qué se conecta</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>S</strong> (activar)</td>
+<td>La etapa anterior <strong>y</strong> la condición de la transición</td>
+</tr>
+<tr>
+<td><strong>R</strong> (borrar)</td>
+<td>La etapa siguiente</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tres reglas para que funcione:</p>
+<ol>
+<li>Al arrancar, solo la <strong>etapa 0</strong> está activa.</li>
+<li>Una etapa se activa cuando estaba activa la anterior <strong>y</strong> se cumple la condición.</li>
+<li>Al activarse una etapa, se borra la anterior.</li>
+</ol>
+<p>Las salidas se activan desde las etapas, nunca desde las transiciones. Si dos etapas usan la misma salida, se unen con una puerta <strong>OR</strong>.</p>
+<h2 id="conectarlo-con-node-red">Conectarlo con Node-RED</h2>
+<p>Node-RED puede leer las entradas y salidas de un LOGO! 8.3 y darle órdenes por la red. Hace falta el nodo <code>node-red-contrib-s7</code>, que se instala desde <strong>Manage palette</strong> (Administrar paleta).</p>
+<p>Descarga el <a download href="logo-node-red.json">flujo de ejemplo</a>, impórtalo y cambia la IP por la de tu LOGO!.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Node-RED escribe en</th>
+<th>El LOGO! lo lee con</th>
+<th>Y activa</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>V0.0</td>
+<td>NI1</td>
+<td>Q1</td>
+</tr>
+<tr>
+<td>V0.1</td>
+<td>NI2</td>
+<td>Q2</td>
+</tr>
+<tr>
+<td>V0.2</td>
+<td>NI3</td>
+<td>Q3</td>
+</tr>
+<tr>
+<td>V0.3</td>
+<td>NI4</td>
+<td>Q4</td>
+</tr>
+</tbody>
+</table></div>
+<p>Desde fuera no se escribe directamente en las salidas: se deja la orden en la memoria V, y el programa del LOGO! la recoge con una entrada de red (NI).</p>
+<blockquote>
+<p>Las paradas de emergencia y los resguardos se hacen con cableado y relés de seguridad, nunca por la red ni solo con el LOGO!.</p>
+</blockquote>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>

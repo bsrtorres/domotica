@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESPHome · Domótica</title>
+<meta name="description" content="Programa un ESP32 describiendo lo que tiene conectado.">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
+<link rel="stylesheet" href="fuentes.css">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="extra.css">
+</head>
+<body>
+<header class="cab"><nav class="nav"><a href="index.html#esphome">Inicio</a><a href="mqtt.html">MQTT</a><a href="node-red.html">Node-RED</a><a href="esphome.html" aria-current=page>ESPHome</a><a href="alexa.html">Alexa</a><a href="logo.html">LOGO! y GRAFCET</a><a href="home-assistant.html">Home Assistant</a><a href="proyecto.html">Proyecto</a><a href="test.html">Test</a></nav><h1>ESPHome</h1><p>Programa un ESP32 describiendo lo que tiene conectado.</p></header>
+<style>.gen{display:grid;gap:20px;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr)}.ops{display:grid;gap:8px;align-content:start}.ops label{display:flex;gap:12px;align-items:flex-start;border:2px solid #c5d3e6;border-radius:10px;padding:10px 12px;cursor:pointer;line-height:1.3}.ops label:has(:checked){border-color:#0f5fc9;background:#e8eef6}.ops input{width:20px;height:20px;margin:2px 0 0;flex:none}.ops small{display:block;font-weight:400;color:#4a5d7c;font-size:15.5px}.gen pre{margin:0;max-height:600px;overflow:auto}.gen .fila{margin:0 0 10px}@media(max-width:760px){.gen{grid-template-columns:minmax(0,1fr)}}</style>
+<section class="juego"><h2>Generador de YAML</h2><p>Marca lo que tiene tu montaje y copia el archivo. Fíjate en qué bloque añade cada casilla.</p>
+<div class="gen"><div class="ops" id="ops"></div><div><div class="fila"><button class="b1" id="cop">Copiar</button><span id="av" aria-live="polite"></span></div><pre><code id="y"></code></pre></div></div><p style="margin:14px 0 0" id="exp" aria-live="polite"></p></section>
+<script>{
+/* Genera el YAML según las casillas marcadas */
+function yaml(o){
+ const L=['# Archivo generado en la página de ESPHome. La wifi va en secrets.yaml.','esphome:','  name: aula-1','  friendly_name: Aula 1','','esp32:','  board: esp32dev','','logger:','','ota:','  - platform: esphome','','wifi:','  ssid: !secret wifi_ssid','  password: !secret wifi_password'];
+ const mas=(...x)=>L.push('',...x);
+ if(o.api)mas('api:                      # conexión con Home Assistant');
+ if(o.web)mas('web_server:               # página propia y órdenes HTTP','  port: 80');
+ if(o.mqtt)mas('mqtt:','  broker: 192.168.1.10    # IP del ordenador con Mosquitto');
+ if(o.shelly)mas('http_request:             # para llamar a otros aparatos','  verify_ssl: false');
+ if(o.rele)mas('switch:','  - platform: gpio','    pin: GPIO23','    id: luz','    name: Luz');
+ if(o.boton||o.pir){mas('binary_sensor:');
+  if(o.boton){L.push('  - platform: gpio','    name: Pulsador','    pin:','      number: GPIO4       # pulsador entre GPIO4 y GND','      inverted: true','      mode:','        input: true','        pullup: true','    filters:','      - delayed_on: 20ms  # quita los rebotes');
+   const a=[];if(o.rele)a.push('      - switch.toggle: luz');if(o.shelly)a.push('      - http_request.get:','          url: http://192.168.1.50/rpc/Switch.Toggle?id=0');
+   if(a.length)L.push('    on_press:',...a)}
+  if(o.pir){L.push('  - platform: gpio','    name: Movimiento','    pin: GPIO27           # salida del sensor PIR','    device_class: motion');
+   if(o.rele)L.push('    on_press:','      - switch.turn_on: luz','    on_release:','      - switch.turn_off: luz')}}
+ if(o.dht)mas('sensor:','  - platform: dht','    model: DHT22','    pin: GPIO22','    temperature:','      name: Temperatura','    humidity:','      name: Humedad','    update_interval: 30s');
+ return L.join('\n')+'\n'}
+
+const $=i=>document.getElementById(i),O=[['rele','Relé','Módulo de relé en GPIO23',1],['boton','Pulsador','Entre GPIO4 y GND',1],['pir','Sensor de movimiento','PIR en GPIO27'],['dht','Temperatura y humedad','DHT22 en GPIO22'],['web','Página web y HTTP','Entra en http://aula-1.local',1],['mqtt','MQTT','Avisa al broker del aula'],['shelly','Mandar sobre un Shelly','El pulsador le envía una petición HTTP'],['api','Home Assistant','Para que lo encuentre solo']];
+$('ops').innerHTML=O.map(([k,t,d,m])=>`<label><input type="checkbox" id="o-${k}" ${m?'checked':''}><span><b>${t}</b><small>${d}</small></span></label>`).join('');
+function ver(){const o={};O.forEach(([k])=>o[k]=$('o-'+k).checked);$('y').textContent=yaml(o);
+ const q=[];if(o.boton)q.push(o.rele&&o.shelly?'El pulsador alterna el relé y el Shelly.':o.rele?'El pulsador alterna el relé.':o.shelly?'El pulsador alterna el Shelly.':'El pulsador solo informa de su estado: marca el relé o el Shelly para que mande sobre algo.');else if(o.shelly)q.push('Para mandar sobre el Shelly hace falta el pulsador.');
+ if(o.pir&&o.rele)q.push('El movimiento enciende el relé y lo apaga al terminar.');if(o.mqtt)q.push('Por MQTT publica solo, con topics que empiezan por aula-1/.');if(!o.web&&!o.mqtt&&!o.api)q.push('No hay forma de verlo desde fuera: marca la página web, MQTT o Home Assistant.');$('exp').textContent=q.join(' ')}
+$('ops').onchange=ver;$('cop').onclick=async()=>{try{await navigator.clipboard.writeText($('y').textContent);$('av').textContent='Copiado. Pégalo en aula-1.yaml'}catch{getSelection().selectAllChildren($('y'));$('av').textContent='Seleccionado: pulsa Ctrl+C'}};ver();
+}</script>
+<main class="doc">
+<h2 id="qué-es-esphome">Qué es ESPHome</h2>
+<p>Con ESPHome no se programa el ESP32: <strong>se describe</strong>. Escribes en un archivo YAML qué tiene conectado y qué debe hacer, y ESPHome genera el programa y lo graba en la placa.</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th></th>
+<th>Arduino</th>
+<th>ESPHome</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Qué escribes</td>
+<td>Código en C++</td>
+<td>Una descripción en YAML</td>
+</tr>
+<tr>
+<td>Wifi y reconexión</td>
+<td>Las programas tú</td>
+<td>Ya vienen hechas</td>
+</tr>
+<tr>
+<td>Actualizar sin cable</td>
+<td>Hay que añadirlo</td>
+<td>Con el bloque <code>ota</code></td>
+</tr>
+<tr>
+<td>Hacer algo muy especial</td>
+<td>Sin límites</td>
+<td>Hay que recurrir a trozos de código</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="las-tres-reglas-del-yaml">Las tres reglas del YAML</h2>
+<ol>
+<li><strong>Los espacios mandan.</strong> Lo que va más a la derecha pertenece a lo de encima. Usa dos espacios, nunca tabuladores.</li>
+<li><strong>Dos puntos y un espacio:</strong> <code>name: Luz</code>.</li>
+<li><strong>El guion</strong> empieza cada elemento de una lista: <code>- platform: gpio</code>.</li>
+</ol>
+<p>Casi todos los errores de los primeros días son de sangrado.</p>
+<h2 id="instalarlo-y-grabar-la-placa">Instalarlo y grabar la placa</h2>
+<ol>
+<li>Con Python instalado, en PowerShell:</li>
+</ol>
+<pre><code class="language-powershell">pip install esphome
+esphome version
+</code></pre>
+<ol start="2">
+<li>Crea una carpeta con dos archivos: <code>aula-1.yaml</code> (cópialo del generador de arriba) y <code>secrets.yaml</code>:</li>
+</ol>
+<pre><code class="language-yaml">wifi_ssid: &quot;TU_WIFI&quot;
+wifi_password: &quot;TU_CLAVE&quot;
+</code></pre>
+<ol start="3">
+<li>Comprueba que no hay errores, sin tocar la placa:</li>
+</ol>
+<pre><code class="language-powershell">esphome config aula-1.yaml
+</code></pre>
+<ol start="4">
+<li>Conecta el ESP32 por USB y grábalo:</li>
+</ol>
+<pre><code class="language-powershell">esphome run aula-1.yaml
+</code></pre>
+<p>La primera vez tarda varios minutos. Las siguientes se pueden grabar por wifi.</p>
+<blockquote>
+<p>La clave de la wifi va en <code>secrets.yaml</code> para poder compartir el otro archivo sin enseñarla. No repartas nunca <code>secrets.yaml</code>.</p>
+</blockquote>
+<h2 id="manejarlo-por-http">Manejarlo por HTTP</h2>
+<p>Con el bloque <code>web_server</code>, el ESP32 tiene su propia página en <code>http://aula-1.local</code> y acepta órdenes HTTP. La dirección se forma con el <strong>tipo</strong> y el <strong>nombre</strong> que pusiste en <code>name</code>:</p>
+<div class="tabla"><table>
+<thead>
+<tr>
+<th>Quiero</th>
+<th>Método</th>
+<th>Dirección</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ver el estado</td>
+<td><code>GET</code></td>
+<td><code>/switch/Luz</code></td>
+</tr>
+<tr>
+<td>Encender</td>
+<td><code>POST</code></td>
+<td><code>/switch/Luz/turn_on</code></td>
+</tr>
+<tr>
+<td>Apagar</td>
+<td><code>POST</code></td>
+<td><code>/switch/Luz/turn_off</code></td>
+</tr>
+<tr>
+<td>Alternar</td>
+<td><code>POST</code></td>
+<td><code>/switch/Luz/toggle</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-powershell">curl.exe &quot;http://aula-1.local/switch/Luz&quot;
+curl.exe -X POST &quot;http://aula-1.local/switch/Luz/turn_on&quot; -d &quot;&quot;
+</code></pre>
+<p>Aquí, a diferencia de Shelly, <strong>GET solo lee y POST da la orden</strong>. Si el nombre tiene espacios, se escriben como <code>%20</code>.</p>
+<h2 id="cuidado-al-cablear">Cuidado al cablear</h2>
+<ul>
+<li>Los pines del ESP32 trabajan a <strong>3,3 V</strong>. Nunca les conectes 5 V ni 24 V directamente.</li>
+<li>Un pin no puede mover la bobina de un relé. Usa un módulo de relé con su transistor.</li>
+<li>Evita GPIO0, 2, 5, 12 y 15 (intervienen en el arranque) y del 6 al 11 (los usa la memoria).</li>
+<li>Los GPIO34, 35, 36 y 39 son solo de entrada y no tienen resistencia interna.</li>
+<li>La parte de 230 V, siempre sin tensión y con supervisión del profesor.</li>
+</ul>
+<h2 id="práctica">Práctica</h2>
+<ol>
+<li>Genera un archivo con relé y pulsador y compruébalo con <code>esphome config</code>.</li>
+<li>Quita dos espacios de una línea y repite. ¿Qué dice el error?</li>
+<li>Añade la página web y enciende el relé con un <code>POST</code>.</li>
+<li>¿Qué pasa si abres <code>/switch/Luz/turn_on</code> en la barra del navegador? ¿Por qué?</li>
+</ol>
+<details>
+<summary><strong>Soluciones</strong></summary>
+<ol>
+<li>Si todo está bien, enseña la configuración completa y termina con <code>Configuration is valid!</code>.</li>
+<li>Señala la línea aproximada y suele hablar de <em>mapping</em> o de una opción que no corresponde a ese bloque.</li>
+<li><code>curl.exe -X POST &quot;http://aula-1.local/switch/Luz/turn_on&quot; -d &quot;&quot;</code></li>
+<li>No enciende: el navegador envía un <code>GET</code>, y esa acción solo se acepta con <code>POST</code>.</li>
+</ol>
+</details>
+</main>
+<footer class="pie">© 2026 Benito Sánchez</footer>
+</body>
+</html>

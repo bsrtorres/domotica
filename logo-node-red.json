@@ -1,0 +1,44 @@
+[
+  {"id":"tab_logo83","type":"tab","label":"LOGO 8.3","disabled":false,"info":"Lee I1-I8 y Q1-Q4 del LOGO! 8.3 y escribe V0.0-V0.3 (conectadas a Q1-Q4 en el programa del LOGO! con bloques NI)."},
+  {"id":"ep_logo83","type":"s7 endpoint","transport":"iso-on-tcp","address":"192.168.0.3","port":"102","rack":"0","slot":"1","localtsaphi":"01","localtsaplo":"00","remotetsaphi":"02","remotetsaplo":"00","connmode":"tsap","adapter":"","busaddr":"2","cycletime":"500","timeout":"1500","name":"LOGO 8.3","vartable":[
+    {"addr":"DB1,X923.0","name":"I1"},
+    {"addr":"DB1,X923.1","name":"I2"},
+    {"addr":"DB1,X923.2","name":"I3"},
+    {"addr":"DB1,X923.3","name":"I4"},
+    {"addr":"DB1,X923.4","name":"I5"},
+    {"addr":"DB1,X923.5","name":"I6"},
+    {"addr":"DB1,X923.6","name":"I7"},
+    {"addr":"DB1,X923.7","name":"I8"},
+    {"addr":"DB1,X942.0","name":"Q1"},
+    {"addr":"DB1,X942.1","name":"Q2"},
+    {"addr":"DB1,X942.2","name":"Q3"},
+    {"addr":"DB1,X942.3","name":"Q4"},
+    {"addr":"DB1,X0.0","name":"Q1_cmd"},
+    {"addr":"DB1,X0.1","name":"Q2_cmd"},
+    {"addr":"DB1,X0.2","name":"Q3_cmd"},
+    {"addr":"DB1,X0.3","name":"Q4_cmd"}
+  ]},
+  {"id":"cm_info","type":"comment","z":"tab_logo83","name":"Cambia la IP en el nodo de conexion 'LOGO 8.3'. Escritura: V0.0-V0.3 -> NI1-NI4 -> Q1-Q4","info":"","x":360,"y":40,"wires":[]},
+
+  {"id":"s7in_all","type":"s7 in","z":"tab_logo83","endpoint":"ep_logo83","mode":"all","variable":"","diff":true,"name":"Leer LOGO (cambios)","x":170,"y":100,"wires":[["dbg_all"]]},
+  {"id":"dbg_all","type":"debug","z":"tab_logo83","name":"Estado LOGO","active":true,"tosidebar":true,"console":false,"tostatus":false,"complete":"payload","targetType":"msg","statusVal":"","statusType":"auto","x":420,"y":100,"wires":[]},
+
+  {"id":"s7in_split","type":"s7 in","z":"tab_logo83","endpoint":"ep_logo83","mode":"all-split","variable":"","diff":true,"name":"Una señal por variable","x":180,"y":160,"wires":[["dbg_split"]]},
+  {"id":"dbg_split","type":"debug","z":"tab_logo83","name":"Cambio (topic = señal)","active":false,"tosidebar":true,"console":false,"tostatus":false,"complete":"true","targetType":"full","statusVal":"","statusType":"auto","x":440,"y":160,"wires":[]},
+
+  {"id":"inj_q1_on","type":"inject","z":"tab_logo83","name":"Q1 ON","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"true","payloadType":"bool","x":130,"y":240,"wires":[["out_q1"]]},
+  {"id":"inj_q1_off","type":"inject","z":"tab_logo83","name":"Q1 OFF","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"false","payloadType":"bool","x":130,"y":280,"wires":[["out_q1"]]},
+  {"id":"out_q1","type":"s7 out","z":"tab_logo83","endpoint":"ep_logo83","variable":"Q1_cmd","name":"V0.0 -> Q1","x":340,"y":260,"wires":[]},
+
+  {"id":"inj_q2_on","type":"inject","z":"tab_logo83","name":"Q2 ON","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"true","payloadType":"bool","x":130,"y":340,"wires":[["out_q2"]]},
+  {"id":"inj_q2_off","type":"inject","z":"tab_logo83","name":"Q2 OFF","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"false","payloadType":"bool","x":130,"y":380,"wires":[["out_q2"]]},
+  {"id":"out_q2","type":"s7 out","z":"tab_logo83","endpoint":"ep_logo83","variable":"Q2_cmd","name":"V0.1 -> Q2","x":340,"y":360,"wires":[]},
+
+  {"id":"inj_q3_on","type":"inject","z":"tab_logo83","name":"Q3 ON","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"true","payloadType":"bool","x":130,"y":440,"wires":[["out_q3"]]},
+  {"id":"inj_q3_off","type":"inject","z":"tab_logo83","name":"Q3 OFF","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"false","payloadType":"bool","x":130,"y":480,"wires":[["out_q3"]]},
+  {"id":"out_q3","type":"s7 out","z":"tab_logo83","endpoint":"ep_logo83","variable":"Q3_cmd","name":"V0.2 -> Q3","x":340,"y":460,"wires":[]},
+
+  {"id":"inj_q4_on","type":"inject","z":"tab_logo83","name":"Q4 ON","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"true","payloadType":"bool","x":130,"y":540,"wires":[["out_q4"]]},
+  {"id":"inj_q4_off","type":"inject","z":"tab_logo83","name":"Q4 OFF","props":[{"p":"payload"}],"repeat":"","crontab":"","once":false,"onceDelay":0.1,"topic":"","payload":"false","payloadType":"bool","x":130,"y":580,"wires":[["out_q4"]]},
+  {"id":"out_q4","type":"s7 out","z":"tab_logo83","endpoint":"ep_logo83","variable":"Q4_cmd","name":"V0.3 -> Q4","x":340,"y":560,"wires":[]}
+]

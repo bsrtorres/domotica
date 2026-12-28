@@ -1,0 +1,51 @@
+# Pasillo: movimiento y luz por MQTT
+# Cambia la IP del broker. La wifi va en secrets.yaml.
+esphome:
+  name: pasillo
+  friendly_name: Pasillo
+
+esp32:
+  board: esp32dev
+
+logger:
+
+ota:
+  - platform: esphome
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+
+mqtt:
+  broker: 192.168.1.10
+  discovery: false
+
+binary_sensor:
+  - platform: gpio
+    pin: GPIO27
+    name: Movimiento
+    device_class: motion
+    on_press:
+      - mqtt.publish:
+          topic: aula/pasillo/movimiento
+          payload: "ON"
+    on_release:
+      - mqtt.publish:
+          topic: aula/pasillo/movimiento
+          payload: "OFF"
+
+sensor:
+  - platform: adc
+    pin: GPIO34
+    name: Luz
+    attenuation: 12db
+    update_interval: 5s
+    unit_of_measurement: "%"
+    accuracy_decimals: 0
+    filters:
+      - lambda: return clamp(x / 3.3f * 100.0f, 0.0f, 100.0f);
+    on_value:
+      - mqtt.publish:
+          topic: aula/pasillo/luz
+          payload: !lambda return str_sprintf("%.0f", x);
+          retain: true
