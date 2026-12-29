@@ -4,7 +4,7 @@
 
 - `index.html`: portada con una pestaña por tema; cada una se abre directamente con su nombre, como `#shelly` o `#node-red`.
 - `simulador-knx.html`: programa una vivienda KNX simulada con dos Shelly (equipos, direcciones de grupo, vínculos, descarga, monitor de telegramas, guía, mapa de direcciones imprimible y 8 prácticas).
-- `juego-shelly.html`: 10 pantallas para conexionar módulos Shelly. Cada una se desbloquea al dar tensión con el cableado correcto.
+- `juego-shelly.html`: 11 pantallas para conexionar módulos Shelly; la última es una Wall Display con temperatura, humedad, luz, persiana y ventilación. Cada una se desbloquea al dar tensión con el cableado correcto.
 - `simulador-shelly.html`: Shelly y Philips Hue simulados dentro de la página, con registro de peticiones y editor de GET, POST y PUT.
 - `http-teoria.html`, `http-practicas.html`, `shelly-manejo.html`, `philips-hue.html`: apuntes de HTTP.
 - `practicas-shelly.zip`: simulador en Python y web de control para practicar con `curl` en el ordenador.
